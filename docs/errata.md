@@ -1,13 +1,37 @@
 # Errata
 
-## Concept DOI line in the first three records
+On 28 November 2026 every image record was republished as a **documentation revision** (`<tag>+doc2`): a corrected New version of the same Zenodo record with the **same image and the same registry digest**. Zenodo files cannot be changed after publication, so corrected files need a new version.
 
-The first three Zenodo records, published on 28 November 2026, state the **version DOI** where their `README.md` and `CITATION.cff` say "Concept DOI". Zenodo files cannot be changed after publication.
+## What was corrected
 
-| Record | Version DOI (correct everywhere) | Concept DOI (correct value) |
-| --- | --- | --- |
-| foldseek `10-avx2-r1` | [10.5281/zenodo.24615784](https://doi.org/10.5281/zenodo.24615784) | [10.5281/zenodo.24615783](https://doi.org/10.5281/zenodo.24615783) |
-| phylo `1.0-r1` | [10.5281/zenodo.24615802](https://doi.org/10.5281/zenodo.24615802) | [10.5281/zenodo.24615801](https://doi.org/10.5281/zenodo.24615801) |
-| phylo `1.0-hmmer-r1` | [10.5281/zenodo.24615809](https://doi.org/10.5281/zenodo.24615809) | [10.5281/zenodo.24615808](https://doi.org/10.5281/zenodo.24615808) |
+- **Primary and secondary references.** The record files now put the Zenodo record of the container image first (primary reference) and the original publications of the programs second. The author name is written as on the Zenodo page ("Noor, D. H."), and `MANUAL.pdf` was added to every record.
+- **Concept DOI line (first three records only).** In the first versions of `foldseek`, `phylo` and `phylo-hmmer`, `README.md` and `CITATION.cff` showed the version DOI on the line "Concept DOI". It is correct in the revisions.
 
-The Zenodo record pages, the DataCite metadata, the release notes on this site and the Docker Hub text show the correct concept DOI. Cite the **version DOI** in papers; it is correct in every place. The pipeline now takes the concept DOI from the Zenodo draft itself, and all later records are written correctly.
+## Which DOI to use
+
+Use the **corrected version DOI** (fourth column) for new work. The earlier version DOIs stay valid and resolve; they identify the same image and are marked "superseded" in the release notes of this site. The concept DOI (last column) is the same for all versions of a line.
+
+| Image line | Tag | Earlier version DOI (superseded) | Corrected version DOI | Concept DOI (all versions) |
+| --- | --- | --- | --- | --- |
+| gromacs-cpu | `2026.4-auto-r1` | [10.5281/zenodo.24615954](https://doi.org/10.5281/zenodo.24615954) | [10.5281/zenodo.24628429](https://doi.org/10.5281/zenodo.24628429) | [10.5281/zenodo.24615953](https://doi.org/10.5281/zenodo.24615953) |
+| gromacs-cuda | `2026.4-cuda12.9.1-auto-r1` | [10.5281/zenodo.24616300](https://doi.org/10.5281/zenodo.24616300) | [10.5281/zenodo.24628435](https://doi.org/10.5281/zenodo.24628435) | [10.5281/zenodo.24616299](https://doi.org/10.5281/zenodo.24616299) |
+| cp2k | `cp2k2026.2-r1` | [10.5281/zenodo.24615969](https://doi.org/10.5281/zenodo.24615969) | [10.5281/zenodo.24628446](https://doi.org/10.5281/zenodo.24628446) | [10.5281/zenodo.24615968](https://doi.org/10.5281/zenodo.24615968) |
+| gromacs-cp2k | `2026.4-cp2k2026.2-r1` | [10.5281/zenodo.24615979](https://doi.org/10.5281/zenodo.24615979) | [10.5281/zenodo.24628466](https://doi.org/10.5281/zenodo.24628466) | [10.5281/zenodo.24615978](https://doi.org/10.5281/zenodo.24615978) |
+| gmxapi | `gmxapi2026.4-r1` | [10.5281/zenodo.24615964](https://doi.org/10.5281/zenodo.24615964) | [10.5281/zenodo.24628486](https://doi.org/10.5281/zenodo.24628486) | [10.5281/zenodo.24615963](https://doi.org/10.5281/zenodo.24615963) |
+| mmpbsa | `mmpbsa1.7.1-r1` | [10.5281/zenodo.24616390](https://doi.org/10.5281/zenodo.24616390) | [10.5281/zenodo.24628430](https://doi.org/10.5281/zenodo.24628430) | [10.5281/zenodo.24616389](https://doi.org/10.5281/zenodo.24616389) |
+| cadd-prep | `26.0-r1` | [10.5281/zenodo.24617097](https://doi.org/10.5281/zenodo.24617097) | [10.5281/zenodo.24628449](https://doi.org/10.5281/zenodo.24628449) | [10.5281/zenodo.24617096](https://doi.org/10.5281/zenodo.24617096) |
+| cadd-prep-adfr | `26.0-adfr-r1` | [10.5281/zenodo.24617102](https://doi.org/10.5281/zenodo.24617102) | [10.5281/zenodo.24628468](https://doi.org/10.5281/zenodo.24628468) | [10.5281/zenodo.24617101](https://doi.org/10.5281/zenodo.24617101) |
+| cadd-prep-vinacarb | `26.0-vinacarb-r1` | [10.5281/zenodo.24617112](https://doi.org/10.5281/zenodo.24617112) | [10.5281/zenodo.24628487](https://doi.org/10.5281/zenodo.24628487) | [10.5281/zenodo.24617111](https://doi.org/10.5281/zenodo.24617111) |
+| md-analysis | `2.11.0-r1` | [10.5281/zenodo.24616014](https://doi.org/10.5281/zenodo.24616014) | [10.5281/zenodo.24628522](https://doi.org/10.5281/zenodo.24628522) | [10.5281/zenodo.24616013](https://doi.org/10.5281/zenodo.24616013) |
+| interaction-profiler | `3.0.1-r1` | [10.5281/zenodo.24616058](https://doi.org/10.5281/zenodo.24616058) | [10.5281/zenodo.24628531](https://doi.org/10.5281/zenodo.24628531) | [10.5281/zenodo.24616057](https://doi.org/10.5281/zenodo.24616057) |
+| tunnel-analysis | `3.0.3-r1` | [10.5281/zenodo.24616131](https://doi.org/10.5281/zenodo.24616131) | [10.5281/zenodo.24628540](https://doi.org/10.5281/zenodo.24628540) | [10.5281/zenodo.24616130](https://doi.org/10.5281/zenodo.24616130) |
+| qm-param | `1.11-r1` | [10.5281/zenodo.24617117](https://doi.org/10.5281/zenodo.24617117) | [10.5281/zenodo.24628519](https://doi.org/10.5281/zenodo.24628519) | [10.5281/zenodo.24617116](https://doi.org/10.5281/zenodo.24617116) |
+| free-energy | `1.13.0-cuda11.8-r1` | [10.5281/zenodo.24616692](https://doi.org/10.5281/zenodo.24616692) | [10.5281/zenodo.24628445](https://doi.org/10.5281/zenodo.24628445) | [10.5281/zenodo.24616691](https://doi.org/10.5281/zenodo.24616691) |
+| ml-qsar | `1.0-cuda12.8-r1` | [10.5281/zenodo.24617196](https://doi.org/10.5281/zenodo.24617196) | [10.5281/zenodo.24628442](https://doi.org/10.5281/zenodo.24628442) | [10.5281/zenodo.24617195](https://doi.org/10.5281/zenodo.24617195) |
+| esm | `2-cuda12.8-r1` | [10.5281/zenodo.24617762](https://doi.org/10.5281/zenodo.24617762) | [10.5281/zenodo.24628467](https://doi.org/10.5281/zenodo.24628467) | [10.5281/zenodo.24617761](https://doi.org/10.5281/zenodo.24617761) |
+| gnina | `1.3.3-cuda12.8-r1` | [10.5281/zenodo.24618631](https://doi.org/10.5281/zenodo.24618631) | [10.5281/zenodo.24628488](https://doi.org/10.5281/zenodo.24628488) | [10.5281/zenodo.24618630](https://doi.org/10.5281/zenodo.24618630) |
+| foldseek | `10-avx2-r1` | [10.5281/zenodo.24615784](https://doi.org/10.5281/zenodo.24615784) | [10.5281/zenodo.24627992](https://doi.org/10.5281/zenodo.24627992) | [10.5281/zenodo.24615783](https://doi.org/10.5281/zenodo.24615783) |
+| phylo | `1.0-r1` | [10.5281/zenodo.24615802](https://doi.org/10.5281/zenodo.24615802) | [10.5281/zenodo.24628031](https://doi.org/10.5281/zenodo.24628031) | [10.5281/zenodo.24615801](https://doi.org/10.5281/zenodo.24615801) |
+| phylo-hmmer | `1.0-hmmer-r1` | [10.5281/zenodo.24615809](https://doi.org/10.5281/zenodo.24615809) | [10.5281/zenodo.24628087](https://doi.org/10.5281/zenodo.24628087) | [10.5281/zenodo.24615808](https://doi.org/10.5281/zenodo.24615808) |
+
+The registry digest of every tag is unchanged. The release notes of each tag list both records.
