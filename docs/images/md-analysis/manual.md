@@ -112,17 +112,17 @@ Record: the tag, the digest and the version DOI of the release note; the exact c
 <!-- BEGIN cite -->
 **Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
 
-> Noor, D. H. (2026). *MDAnalysis 2.11.0 trajectory analysis container image* (Version 2.11.0-r1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24616014
+> Noor, D. H. (2026). *MDAnalysis 2.11.0 trajectory analysis container image* (Version 2.11.0-r1+doc2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24628522
 
 ```bibtex
-@software{scdoc_md_analysis_2_11_0_r1,
+@software{scdoc_md_analysis_2_11_0_r1_doc2,
   author    = {Noor, Dilwar Hossain},
   title     = {MDAnalysis 2.11.0 trajectory analysis container image},
-  version   = {2.11.0-r1},
+  version   = {2.11.0-r1+doc2},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.24616014},
-  url       = {https://doi.org/10.5281/zenodo.24616014}
+  doi       = {10.5281/zenodo.24628522},
+  url       = {https://doi.org/10.5281/zenodo.24628522}
 }
 ```
 

@@ -1,7 +1,7 @@
 line: md-analysis
 repository: firesimulations/md-analysis
 tag: 2.11.0-r1
-status: published
+status: superseded
 digest_index: sha256:0bddd25317e63003253243406440d95ead7a4e6949bc4d30b35302008d676912
 platforms:
   linux/amd64: sha256:81ec0c179939b010656c0be9e353237aa8d3213ac8f0c21f735865749256345d
@@ -23,4 +23,4 @@ verified:
   smoke_uid4242_readonly: pass
   scan: pass
 licence_policy: full
-superseded_by: null
+superseded_by: 10.5281/zenodo.24628522
