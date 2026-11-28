@@ -1,0 +1,29 @@
+line: cadd-prep
+repository: firesimulations/cadd-prep
+tag: 26.0-r1
+status: published
+digest_index: sha256:960c5ad2de7fe149b11ea82dac89561e3db1d017edf3f7b9774a9abc2ffc5512
+platforms:
+  linux/amd64: sha256:fc8a15d3c021890937dc6c2c1f68a391e92b9d3885833910d07fc107e4233da6
+image_id: sha256:fc8a15d3c021890937dc6c2c1f68a391e92b9d3885833910d07fc107e4233da6
+archive: null
+zenodo:
+  env: prod
+  record_id: 24628449
+  version_doi: 10.5281/zenodo.24628449
+  concept_doi: 10.5281/zenodo.24617096
+manual: images/cadd-prep/manual/
+release_note: images/cadd-prep/releases/26.0-r1-doc2/
+verified:
+  date: '2026-11-28'
+  smoke: pass
+  smoke_uid4242_readonly: pass
+  scan: pass
+licence_policy: docs-only
+superseded_by: null
+version_label: 26.0-r1+doc2
+doc_revision: 2
+supersedes: 10.5281/zenodo.24617097
+doc_revision_reason: the citation section of the manual now names this record first
+  and the programs second; README.md uses the same author name form as Zenodo; the
+  reference wording is aligned in all files

@@ -8,6 +8,10 @@
       "frozen_sha256": "3ef3d397492d4b1f397c18baf4ab4f9087a0ada9d6dc57c61d38a073a01e6ff7",
       "release_note_sha256": "691222ac4c741d80aa515383b2e60763b679099a7219a0032ab038dc28edd9f0"
     },
+    "catalog/ledger/cadd-prep/26.0-r1+doc2.yaml": {
+      "frozen_sha256": "4c34b23cd010976a212386a73668f1b04ae211230bd6ce96f5542cd5dbf897a6",
+      "release_note_sha256": "2fc85fe659522fd234b533278201624c3e472865b4c47298c66ba56c76e78c7a"
+    },
     "catalog/ledger/cadd-prep/26.0-r1.yaml": {
       "frozen_sha256": "df3c94ec607761a513fe60fc04a371d693fad953124eaed5e8631fba1c8b63f0",
       "release_note_sha256": "a909b86a7cf86fa107d7542107d5419841df42c23799e00a74c226ac6f13eeb3"
