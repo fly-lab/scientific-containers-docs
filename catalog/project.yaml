@@ -1,0 +1,18 @@
+# Project-wide settings. Replace every TODO before the first production publish.
+site_url: https://fly-lab.github.io/scientific-containers-docs/
+docs_repo: fly-lab/scientific-containers-docs
+dockerhub_namespace: firesimulations
+publisher: Zenodo
+docs_licence: CC-BY-4.0
+code_licence: MIT
+language: eng
+authors:
+  - family_name: TODO
+    given_names: TODO
+    orcid: "TODO"            # 0000-0000-0000-0000
+    affiliation: TODO
+keywords_common:
+  - Docker
+  - reproducibility
+  - computational chemistry
+  - research software

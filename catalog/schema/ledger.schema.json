@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ledger entry of one released tag",
+  "type": "object",
+  "required": ["line", "repository", "tag", "status", "digest_index", "zenodo", "verified"],
+  "additionalProperties": false,
+  "properties": {
+    "line": {"type": "string"},
+    "repository": {"type": "string"},
+    "tag": {"type": "string"},
+    "status": {"enum": ["pending", "draft", "published", "superseded"]},
+    "digest_index": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "platforms": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}},
+    "image_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "archive": {"type": ["object", "null"], "required": ["file", "sha256", "bytes"], "properties": {"file": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "bytes": {"type": "integer"}}},
+    "zenodo": {"type": "object", "required": ["env", "record_id", "version_doi", "concept_doi"], "properties": {"env": {"enum": ["sandbox", "prod"]}, "record_id": {"type": ["integer", "string"]}, "version_doi": {"type": "string", "pattern": "^10\\.[0-9]+/zenodo\\.[0-9]+$"}, "concept_doi": {"type": "string", "pattern": "^10\\.[0-9]+/zenodo\\.[0-9]+$"}}},
+    "manual": {"type": "string"},
+    "release_note": {"type": "string"},
+    "verified": {"type": "object", "required": ["date", "smoke"], "properties": {"date": {"type": "string"}, "smoke": {"enum": ["pass", "fail", "none"]}, "smoke_uid4242_readonly": {"enum": ["pass", "fail", "none"]}, "scan": {"enum": ["pass", "fail", "none"]}}},
+    "licence_policy": {"enum": ["full", "docs-only", "hold"]},
+    "superseded_by": {"type": ["string", "null"]}
+  }
+}

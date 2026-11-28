@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "image lines",
+  "type": "object",
+  "required": ["lines"],
+  "properties": {
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "repository", "tag", "title", "gpu", "archive_policy", "programs", "licences"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+          "repository": {"type": "string", "pattern": "^firesimulations/[a-z0-9-]+$"},
+          "tag": {"type": "string", "pattern": "^([a-z][a-z0-9]*[a-z])?[0-9]+(\\.[0-9]+)*(-[a-z][a-z0-9.]*)*-r[0-9]+$"},
+          "title": {"type": "string", "minLength": 5},
+          "gpu": {"type": "boolean"},
+          "archive_policy": {"enum": ["full", "docs-only", "hold"]},
+          "hold_reason": {"type": "string"},
+          "programs": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["name", "version"], "additionalProperties": false, "properties": {"name": {"type": "string"}, "version": {"type": "string"}}}},
+          "licences": {"type": "string", "minLength": 3},
+          "keywords": {"type": "array", "items": {"type": "string"}}
+        },
+        "if": {"properties": {"archive_policy": {"const": "hold"}}},
+        "then": {"required": ["hold_reason"]}
+      }
+    }
+  }
+}

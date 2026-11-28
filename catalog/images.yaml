@@ -1,0 +1,188 @@
+# One entry per image line = one Zenodo record (concept DOI). `tag` is the current immutable release tag.
+# archive_policy: full = upload image archive | docs-only = manifest and manuals only | hold = no publish until the licence question is answered
+lines:
+  - id: gromacs-cpu
+    repository: firesimulations/gromacs
+    tag: 2026.4-auto-r1
+    title: GROMACS 2026.4 CPU container image
+    gpu: false
+    archive_policy: full
+    programs: [{name: GROMACS, version: "2026.4"}]
+    licences: "LGPL-2.1-or-later (GROMACS); FFTW GPL-2.0-or-later; Open MPI BSD-3-Clause; Ubuntu packages"
+    keywords: [molecular dynamics, GROMACS]
+  - id: gromacs-cuda
+    repository: firesimulations/gromacs
+    tag: 2026.4-cuda12.9.1-auto-r1
+    title: GROMACS 2026.4 CUDA 12.9.1 container image
+    gpu: true
+    archive_policy: full
+    programs: [{name: GROMACS, version: "2026.4"}, {name: CUDA runtime, version: "12.9.1"}]
+    licences: "LGPL-2.1-or-later (GROMACS); FFTW GPL-2.0-or-later; NVIDIA CUDA EULA (runtime); Ubuntu packages"
+    keywords: [molecular dynamics, GROMACS, CUDA, GPU]
+  - id: cp2k
+    repository: firesimulations/gromacs
+    tag: cp2k2026.2-r1
+    title: CP2K 2026.2 container image
+    gpu: false
+    archive_policy: full
+    programs: [{name: CP2K, version: "2026.2"}]
+    licences: "GPL-2.0-or-later (CP2K, built in this image); libraries per package list"
+    keywords: [DFT, QM/MM, CP2K]
+  - id: gromacs-cp2k
+    repository: firesimulations/gromacs
+    tag: 2026.4-cp2k2026.2-r1
+    title: GROMACS 2026.4 with CP2K 2026.2 (QM/MM) container image
+    gpu: false
+    archive_policy: full
+    programs: [{name: GROMACS, version: "2026.4"}, {name: CP2K, version: "2026.2"}]
+    licences: "LGPL-2.1-or-later (GROMACS); GPL-2.0-or-later (CP2K, FFTW)"
+    keywords: [QM/MM, molecular dynamics, GROMACS, CP2K]
+  - id: gmxapi
+    repository: firesimulations/gromacs
+    tag: gmxapi2026.4-r1
+    title: GROMACS 2026.4 with gmxapi container image
+    gpu: false
+    archive_policy: full
+    programs: [{name: GROMACS, version: "2026.4"}, {name: gmxapi, version: "see manual"}]
+    licences: "LGPL-2.1-or-later (GROMACS, gmxapi); Python packages per package list"
+    keywords: [molecular dynamics, GROMACS, Python]
+  - id: mmpbsa
+    repository: firesimulations/gromacs
+    tag: mmpbsa1.7.1-r1
+    title: gmx_MMPBSA 1.7.1 container image
+    gpu: false
+    archive_policy: hold
+    hold_reason: "AmberTools component licences must be read for redistribution"
+    programs: [{name: gmx_MMPBSA, version: "1.7.1"}, {name: AmberTools, version: "see manual"}]
+    licences: "GPL (gmx_MMPBSA); AmberTools components with their own licences"
+    keywords: [binding free energy, MM/PBSA, GROMACS]
+  - id: cadd-prep
+    repository: firesimulations/cadd-prep
+    tag: 26.0-r1
+    title: cadd-prep 26.0 container image (docking and MD preparation)
+    gpu: false
+    archive_policy: hold
+    hold_reason: "AmberTools 26 component licences must be read for redistribution"
+    programs: [{name: AmberTools, version: "26.0"}]
+    licences: "AmberTools mixed licences; RDKit BSD-3-Clause; OpenMM MIT; per package list"
+    keywords: [docking, ligand preparation, AmberTools]
+  - id: cadd-prep-adfr
+    repository: firesimulations/cadd-prep
+    tag: 26.0-adfr-r1
+    title: cadd-prep 26.0 with ADFR suite container image
+    gpu: false
+    archive_policy: hold
+    hold_reason: "ADFRsuite licence and AmberTools component licences must be read for redistribution"
+    programs: [{name: AmberTools, version: "26.0"}, {name: ADFRsuite, version: "see manual"}]
+    licences: "as cadd-prep; ADFRsuite under its own licence"
+    keywords: [docking, ADFR, AutoDock]
+  - id: cadd-prep-vinacarb
+    repository: firesimulations/cadd-prep
+    tag: 26.0-vinacarb-r1
+    title: cadd-prep 26.0 with Vina-Carb container image
+    gpu: false
+    archive_policy: hold
+    hold_reason: "AmberTools 26 component licences must be read for redistribution"
+    programs: [{name: AmberTools, version: "26.0"}, {name: Vina-Carb, version: "VinaCarb_CHpi_20230608"}]
+    licences: "as cadd-prep; Vina-Carb Apache-2.0"
+    keywords: [carbohydrate docking, Vina-Carb, GLYCAM]
+  - id: md-analysis
+    repository: firesimulations/md-analysis
+    tag: 2.11.0-r1
+    title: MDAnalysis 2.11.0 trajectory analysis container image
+    gpu: false
+    archive_policy: full
+    programs: [{name: MDAnalysis, version: "2.11.0"}]
+    licences: "BSD/GPL/LGPL/MIT/Apache mix; per package list"
+    keywords: [trajectory analysis, MDAnalysis]
+  - id: interaction-profiler
+    repository: firesimulations/interaction-profiler
+    tag: 3.0.1-r1
+    title: PLIP 3.0.1 interaction profiler container image
+    gpu: false
+    archive_policy: full
+    programs: [{name: PLIP, version: "3.0.1"}]
+    licences: "GPL-2.0 (PLIP, Open Babel); PyMOL licence per package list"
+    keywords: [protein-ligand interactions, PLIP]
+  - id: tunnel-analysis
+    repository: firesimulations/tunnel-analysis
+    tag: 3.0.3-r1
+    title: CAVER 3.0.3 tunnel analysis container image
+    gpu: false
+    archive_policy: full
+    programs: [{name: CAVER, version: "3.0.3"}, {name: OpenJDK, version: "17"}]
+    licences: "GPL-3.0 (CAVER) with LGPL-3.0 and GPL-3.0 libraries; OpenJDK GPL-2.0 with Classpath Exception"
+    keywords: [tunnels, channels, CAVER]
+  - id: qm-param
+    repository: firesimulations/qm-param
+    tag: 1.11-r1
+    title: Psi4 1.11 QM and parameterisation container image
+    gpu: false
+    archive_policy: hold
+    hold_reason: "Intel MKL (ISSL) redistribution in a public archive and AmberTools base licences must be confirmed"
+    programs: [{name: Psi4, version: "1.11"}, {name: xTB, version: "6.7.1"}]
+    licences: "LGPL-3.0 (Psi4, xTB); Intel MKL ISSL; cadd-prep base licences"
+    keywords: [quantum chemistry, RESP, Psi4, xTB]
+  - id: free-energy
+    repository: firesimulations/free-energy
+    tag: 1.13.0-cuda11.8-r1
+    title: OpenFE 1.13.0 free-energy container image (CUDA 11.8)
+    gpu: true
+    archive_policy: full
+    programs: [{name: OpenFE, version: "1.13.0"}, {name: OpenMM, version: "see manual"}]
+    licences: "MIT (OpenFE, OpenMM); NVIDIA CUDA EULA; per package list"
+    keywords: [free energy, OpenFE, OpenMM, GPU]
+  - id: ml-qsar
+    repository: firesimulations/ml-qsar
+    tag: 1.0-cuda12.8-r1
+    title: Machine-learning QSAR and ADMET container image (CUDA 12.8)
+    gpu: true
+    archive_policy: full
+    programs: [{name: PyTorch, version: "2.8.0"}, {name: RDKit, version: "2026.9.2"}]
+    licences: "mixed open-source licences per package; NVIDIA CUDA runtime wheels under the NVIDIA EULA"
+    keywords: [QSAR, ADMET, machine learning, GPU]
+  - id: esm
+    repository: firesimulations/esm
+    tag: 2-cuda12.8-r1
+    title: ESM-2 protein language model container image (CUDA 12.8)
+    gpu: true
+    archive_policy: full
+    programs: [{name: ESM-2 weights, version: "esm2_t33_650M_UR50D, esm2_t12_35M_UR50D"}, {name: Transformers, version: "5.23.0"}]
+    licences: "MIT (ESM-2 weights); Apache-2.0 (Transformers); as ml-qsar"
+    keywords: [protein language model, ESM-2, GPU]
+  - id: gnina
+    repository: firesimulations/gnina
+    tag: 1.3.3-cuda12.8-r1
+    title: GNINA 1.3.3 docking container image (CUDA 12.8)
+    gpu: true
+    archive_policy: full
+    programs: [{name: GNINA, version: "1.3.3"}]
+    licences: "GPL-2.0 and Apache-2.0 (GNINA, unmodified upstream binary); NVIDIA CUDA runtime wheels under the NVIDIA EULA"
+    keywords: [docking, CNN scoring, GNINA, GPU]
+  - id: foldseek
+    repository: firesimulations/foldseek
+    tag: 10-avx2-r1
+    title: Foldseek release 10 container image (AVX2)
+    gpu: false
+    archive_policy: full
+    programs: [{name: Foldseek, version: "10"}]
+    licences: "GPL-3.0 (Foldseek, unmodified upstream binary)"
+    keywords: [structure search, Foldseek]
+  - id: phylo
+    repository: firesimulations/phylo
+    tag: 1.0-r1
+    title: MMseqs2, MAFFT and IQ-TREE 2 container image
+    gpu: false
+    archive_policy: full
+    programs: [{name: MMseqs2, version: "15-6f452"}, {name: MAFFT, version: "7.505"}, {name: IQ-TREE, version: "2.0.7"}]
+    licences: "GPL-3.0-or-later (MMseqs2, IQ-TREE); BSD (MAFFT); Ubuntu packages"
+    keywords: [phylogenetics, alignment, clustering]
+  - id: phylo-hmmer
+    repository: firesimulations/phylo
+    tag: 1.0-hmmer-r1
+    title: MMseqs2, MAFFT, IQ-TREE 2 and HMMER 3 container image
+    gpu: false
+    archive_policy: full
+    programs: [{name: MMseqs2, version: "15-6f452"}, {name: MAFFT, version: "7.505"}, {name: IQ-TREE, version: "2.0.7"}, {name: HMMER, version: "3.4"}]
+    licences: "as phylo; HMMER BSD-3-Clause"
+    keywords: [phylogenetics, profile HMM, HMMER]

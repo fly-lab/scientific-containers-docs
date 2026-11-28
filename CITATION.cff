@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use these manuals, cite the version DOI of the container image you used; this entry cites the documentation collection."
+type: software
+title: "Scientific Containers: manuals and citation records"
+authors:
+  - family-names: "TODO"
+    given-names: "TODO"
+url: "https://fly-lab.github.io/scientific-containers-docs/"
+repository-code: "https://github.com/fly-lab/scientific-containers-docs"
+license: CC-BY-4.0

@@ -1,0 +1,12 @@
+dist/
+state/
+site/
+.env
+.env.*
+*.tar
+*.tar.gz
+*.tar.zst
+__pycache__/
+*.pyc
+.venv/
+.cache/
