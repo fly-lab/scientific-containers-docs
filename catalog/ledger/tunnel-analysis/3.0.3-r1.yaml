@@ -1,7 +1,7 @@
 line: tunnel-analysis
 repository: firesimulations/tunnel-analysis
 tag: 3.0.3-r1
-status: published
+status: superseded
 digest_index: sha256:f7e2d9f6f3f3d2c4d307a40e80c18bf9e59afd5f00763240d0030f1fefc71ff4
 platforms:
   linux/amd64: sha256:73b67b044d2a0e7819ba403108cb9c4ca9813451d7b2ea861af9b0701be67d9a
@@ -23,4 +23,4 @@ verified:
   smoke_uid4242_readonly: pass
   scan: pass
 licence_policy: full
-superseded_by: null
+superseded_by: 10.5281/zenodo.24628540

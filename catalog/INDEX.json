@@ -120,6 +120,10 @@
       "frozen_sha256": "4294aea184c39f55106472bec58d1030165d6d45c3a69a7c283592dfbb22dcb8",
       "release_note_sha256": "dd0fd0a22af9ee87b3f8e6c71380e06616c05dc1301ffcf96024440ccfa2c3bf"
     },
+    "catalog/ledger/tunnel-analysis/3.0.3-r1+doc2.yaml": {
+      "frozen_sha256": "417b274a7a016f2cbe9e1270313d64b778dfe916e2b74bb80226a9aadb84803a",
+      "release_note_sha256": "a652fbd237d11cae203f42cb65444f5eb8db5e8d2134bbb15322eff3a6639f82"
+    },
     "catalog/ledger/tunnel-analysis/3.0.3-r1.yaml": {
       "frozen_sha256": "9329bce169135b3561a2d51d70224e72a8c73898e468e8e228d6b3bc395fa4e9",
       "release_note_sha256": "0673c120742dbe81124c303048f8d087263cf17e50e563b8cc3f1ab36319ab29"
