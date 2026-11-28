@@ -142,17 +142,17 @@ Record: the tag, the digest and the version DOI of the release note; the exact c
 <!-- BEGIN cite -->
 **Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
 
-> Noor, D. H. (2026). *CP2K 2026.2 container image* (Version cp2k2026.2-r1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24615969
+> Noor, D. H. (2026). *CP2K 2026.2 container image* (Version cp2k2026.2-r1+doc2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24628446
 
 ```bibtex
-@software{scdoc_cp2k_cp2k2026_2_r1,
+@software{scdoc_cp2k_cp2k2026_2_r1_doc2,
   author    = {Noor, Dilwar Hossain},
   title     = {CP2K 2026.2 container image},
-  version   = {cp2k2026.2-r1},
+  version   = {cp2k2026.2-r1+doc2},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.24615969},
-  url       = {https://doi.org/10.5281/zenodo.24615969}
+  doi       = {10.5281/zenodo.24628446},
+  url       = {https://doi.org/10.5281/zenodo.24628446}
 }
 ```
 

@@ -12,6 +12,10 @@
       "frozen_sha256": "df3c94ec607761a513fe60fc04a371d693fad953124eaed5e8631fba1c8b63f0",
       "release_note_sha256": "a909b86a7cf86fa107d7542107d5419841df42c23799e00a74c226ac6f13eeb3"
     },
+    "catalog/ledger/cp2k/cp2k2026.2-r1+doc2.yaml": {
+      "frozen_sha256": "0b24ad485191f32f6099f5f3a26e2029f54c244df3946b197a140183b531c03c",
+      "release_note_sha256": "0c830a0539113d763179a794a5a926682816e91341e28cf384356a88e0e21177"
+    },
     "catalog/ledger/cp2k/cp2k2026.2-r1.yaml": {
       "frozen_sha256": "f319055e1e7e0e5fc4bcf4e6719d51b222683e8bc641a74d5c6122f4c3367fc1",
       "release_note_sha256": "ddb048d96b48e541b81539e26833ab38235dcc385296278649f16ef5ace5c7d4"
