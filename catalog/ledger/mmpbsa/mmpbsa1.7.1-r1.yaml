@@ -1,0 +1,26 @@
+line: mmpbsa
+repository: firesimulations/gromacs
+tag: mmpbsa1.7.1-r1
+status: published
+digest_index: sha256:a91119ad83bd185df3c1a6715090245fe3ad879e8fdd3ccb955d7179ff3ad5d2
+platforms:
+  linux/amd64: sha256:6826c7843b2bfe8d30b5528ede566269e9e9187cc6afdd32a2c8e8681d756058
+image_id: sha256:6826c7843b2bfe8d30b5528ede566269e9e9187cc6afdd32a2c8e8681d756058
+archive:
+  file: gromacs_mmpbsa1.7.1-r1.tar.gz
+  sha256: edf1824415088840e197f28c7e9546496c7d591a5c557739308e85e621f2f26c
+  bytes: 1176117559
+zenodo:
+  env: prod
+  record_id: 24616390
+  version_doi: 10.5281/zenodo.24616390
+  concept_doi: 10.5281/zenodo.24616389
+manual: images/mmpbsa/manual/
+release_note: images/mmpbsa/releases/mmpbsa1.7.1-r1/
+verified:
+  date: '2026-11-28'
+  smoke: pass
+  smoke_uid4242_readonly: pass
+  scan: pass
+licence_policy: full
+superseded_by: null

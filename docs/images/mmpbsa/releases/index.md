@@ -1,5 +1,7 @@
 # Releases of gmx_MMPBSA 1.7.1 container image
 
-| Tag | Version DOI | Digest | Status |
+Concept DOI (all versions): [10.5281/zenodo.24616389](https://doi.org/10.5281/zenodo.24616389)
+
+| Tag | Version DOI | Digest (linux/amd64) | Status |
 | --- | --- | --- | --- |
-| `mmpbsa1.7.1-r1` | not yet issued | not yet recorded | pending |
+| [`mmpbsa1.7.1-r1`](mmpbsa1.7.1-r1.md) | [10.5281/zenodo.24616390](https://doi.org/10.5281/zenodo.24616390) | `sha256:6826c7843b2b…` | published |

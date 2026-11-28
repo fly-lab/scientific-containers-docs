@@ -32,6 +32,10 @@
       "frozen_sha256": "3f235fbd732b578158f4b84991f3e4e3690fd2f26fd3bc7aa40defa236b79a46",
       "release_note_sha256": "2368f3bf1bd7a1ba1cdb517706b0f11e88b9a3c06240ca508f09bc56ae8ce3b9"
     },
+    "catalog/ledger/mmpbsa/mmpbsa1.7.1-r1.yaml": {
+      "frozen_sha256": "ae43b46eee6aced6a012c9e2425cf05263ced6b08de1747b8dbd84cece38e713",
+      "release_note_sha256": "79e686b0ad19a127b04ca16cad675274044879501ba4b1e7b560de7d63c06083"
+    },
     "catalog/ledger/phylo-hmmer/1.0-hmmer-r1.yaml": {
       "frozen_sha256": "8c46e12ffebe3c3f312fb272ec8697eaeef94d0ff504036b933e99e19f3cb89d",
       "release_note_sha256": "f7d5d363c150e28d5c00cc33ccc0ec1e257f7ade333f66b7313e8db8c7614d3f"
