@@ -9,7 +9,7 @@ This site holds the **manuals, release notes and citation information** for ever
 1. Pick your image in the [image list](images/README.md).
 2. Install Docker: [Linux](getting-started/install-docker-linux.md) or [Windows with WSL](getting-started/install-docker-windows-wsl.md); for GPU images also the [NVIDIA GPU setup](getting-started/nvidia-gpu-containers.md).
 3. Pull the exact tag, [verify it](getting-started/verify-an-image.md), and follow the manual.
-4. In your paper, [cite the version DOI](concepts/citing.md) of the tag you used and record its digest.
+4. In your paper, [cite the Zenodo record](concepts/citing.md) (version DOI) of the tag you used as the primary reference, add the original programs as secondary references, and record the digest.
 
 ## Why tags, digests and DOIs
 

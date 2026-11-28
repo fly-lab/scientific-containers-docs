@@ -40,7 +40,7 @@ The container build recipes are not part of this repository.
 
 ## Cite
 
-Cite the version DOI of the tag you used; see [How to cite](https://fly-lab.github.io/scientific-containers-docs/concepts/citing/).
+**Primary reference:** the Zenodo record of the container image you used (the version DOI of your tag). **Secondary references:** the original publications of the programs inside the image. Ready-made references are in every manual and release note; see [How to cite](https://fly-lab.github.io/scientific-containers-docs/concepts/citing/).
 
 ## Licence
 

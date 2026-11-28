@@ -67,10 +67,10 @@ def make_archive(line: dict, resolved: dict, rdir: Path) -> dict:
     return {"file": out.name, "sha256": sha256_file(out), "bytes": out.stat().st_size}
 
 
-def package_static(line: dict, resolved: dict, report: dict, project: dict, rdir: Path, workdir: Path, *, env: str) -> dict:
+def package_static(line: dict, resolved: dict, report: dict, project: dict, rdir: Path, workdir: Path, *, env: str, reuse_archive: dict | None = None) -> dict:
     """Everything that does not mention the DOI."""
     rdir.mkdir(parents=True, exist_ok=True)
-    archive = make_archive(line, resolved, rdir) if line["archive_policy"] == "full" else None
+    archive = reuse_archive if reuse_archive else (make_archive(line, resolved, rdir) if line["archive_policy"] == "full" else None)
     (rdir / "registry-manifest.json").write_text(resolved["raw"])
     for name in ("software-versions.txt", "THIRD_PARTY_LICENSES.txt", "sbom.spdx.json"):
         if (workdir / name).is_file():
@@ -107,9 +107,12 @@ def render_doi_files(line: dict, resolved: dict, report: dict, project: dict, rd
     return ctx
 
 
-def write_sums(rdir: Path) -> None:
-    lines = []
+def write_sums(rdir: Path, extra: dict | None = None) -> None:
+    """SHA256SUMS of every file; `extra` adds files that are not local (the archive inherited from the previous version)."""
+    local = {p.name for p in rdir.iterdir() if p.is_file()}
+    lines = [f"{sha}  {name}" for name, sha in (extra or {}).items() if name not in local]
     for p in sorted(rdir.iterdir()):
         if p.is_file() and p.name != "SHA256SUMS.txt":
             lines.append(f"{sha256_file(p)}  {p.name}")
+    lines.sort(key=lambda l: l.split("  ", 1)[1])
     (rdir / "SHA256SUMS.txt").write_text("\n".join(lines) + "\n")

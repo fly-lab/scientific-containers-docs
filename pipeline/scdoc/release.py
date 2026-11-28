@@ -144,7 +144,8 @@ def run(line_id: str, *, env: str, tag: str | None = None, stop_after: str | Non
     if not st.done("package"):
         if rdir.exists():
             shutil.rmtree(rdir)
-        res = pk.package_static(line, resolved, report, project, rdir, workdir, env=env)
+        reuse = base_entry.get("archive") if base_entry else None   # documentation revision: the archive is unchanged and stays in the record
+        res = pk.package_static(line, resolved, report, project, rdir, workdir, env=env, reuse_archive=reuse)
         st.d["archive"] = res["archive"]
         st.mark("package")
     archive = st.d.get("archive")
@@ -162,7 +163,8 @@ def run(line_id: str, *, env: str, tag: str | None = None, stop_after: str | Non
         prev = previous_record(env, line_id, key)
         if prev:
             print(f"   New version of record {prev['zenodo']['record_id']}")
-            dep = zen.new_version(prev["zenodo"]["record_id"])
+            keep = (base_entry["archive"]["file"],) if base_entry and base_entry.get("archive") else ()
+            dep = zen.new_version(prev["zenodo"]["record_id"], keep=keep)
             dep = zen.update_metadata(dep["id"], md)
         else:
             dep = zen.create(md)
@@ -185,7 +187,8 @@ def run(line_id: str, *, env: str, tag: str | None = None, stop_after: str | Non
         return 1
     st.d["concept_doi_draft"] = concept_doi
     pk.render_doi_files(line, resolved, report, project, rdir, archive, env=env, version_doi=st.d["version_doi"], concept_doi=concept_doi)
-    pk.write_sums(rdir)
+    extra = {archive["file"]: archive["sha256"]} if (base_entry and archive) else None
+    pk.write_sums(rdir, extra)
     st.mark("render")
     if stop("render"):
         return 0

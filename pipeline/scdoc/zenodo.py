@@ -52,10 +52,12 @@ class Zenodo:
         md["prereserve_doi"] = True
         return self._req("PUT", f"/api/deposit/depositions/{dep_id}", json={"metadata": md}).json()
 
-    def new_version(self, record_id) -> dict:
+    def new_version(self, record_id, keep=()) -> dict:
         r = self._req("POST", f"/api/deposit/depositions/{record_id}/actions/newversion").json()
         draft = self._req("GET", r["links"]["latest_draft"]).json()
         for f in self._req("GET", f"/api/deposit/depositions/{draft['id']}/files").json():
+            if f["filename"] in keep:
+                continue   # inherited unchanged file (for example the image archive of a documentation revision): no re-upload
             self._req("DELETE", f"/api/deposit/depositions/{draft['id']}/files/{f['id']}")
         return self.get(draft["id"])
 

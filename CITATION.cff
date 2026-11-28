@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use these manuals, cite the version DOI of the container image you used; this entry cites the documentation collection."
+message: "If you use a container image, cite its Zenodo record (version DOI of the tag you used) as the primary reference and the original programs as secondary references; this entry cites the documentation collection."
 type: software
 title: "Scientific Containers: manuals and citation records"
 authors:
