@@ -68,6 +68,10 @@
       "frozen_sha256": "ae43b46eee6aced6a012c9e2425cf05263ced6b08de1747b8dbd84cece38e713",
       "release_note_sha256": "79e686b0ad19a127b04ca16cad675274044879501ba4b1e7b560de7d63c06083"
     },
+    "catalog/ledger/phylo-hmmer/1.0-hmmer-r1+doc2.yaml": {
+      "frozen_sha256": "8ba6b227f8a77014cf8b13f30a85d8114826b7a5720151896241e51713f3c368",
+      "release_note_sha256": "930013c71fb1a70332ce325510e353e79d3f26ab3cb1dbda14bf1e75781982d2"
+    },
     "catalog/ledger/phylo-hmmer/1.0-hmmer-r1.yaml": {
       "frozen_sha256": "8c46e12ffebe3c3f312fb272ec8697eaeef94d0ff504036b933e99e19f3cb89d",
       "release_note_sha256": "f7d5d363c150e28d5c00cc33ccc0ec1e257f7ade333f66b7313e8db8c7614d3f"
