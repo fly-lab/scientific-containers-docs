@@ -94,7 +94,27 @@ Record: the tag, the digest and the version DOI of the release note; the exact c
 
 ## 11. How to cite
 
-Cite the version DOI of the tag from the [release notes](releases/index.md) and the original publications of the programs you used:
+<!-- BEGIN cite -->
+**Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
+
+> Noor, D. H. (2026). *GNINA 1.3.3 docking container image (CUDA 12.8)* (Version 1.3.3-cuda12.8-r1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24618631
+
+```bibtex
+@software{scdoc_gnina_1_3_3_cuda12_8_r1,
+  author    = {Noor, Dilwar Hossain},
+  title     = {GNINA 1.3.3 docking container image (CUDA 12.8)},
+  version   = {1.3.3-cuda12.8-r1},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24618631},
+  url       = {https://doi.org/10.5281/zenodo.24618631}
+}
+```
+
+All versions of this image line: concept DOI [10.5281/zenodo.24618630](https://doi.org/10.5281/zenodo.24618630). Each Zenodo record also contains `CITATION.cff` and `CITATION.bib`; the [release notes](releases/index.md) list every tag.
+<!-- END cite -->
+
+**Secondary references: the programs inside this image.** Please also cite the original publications of the programs you used:
 
 - **GNINA:** McNutt, A. T. et al. (2021). GNINA 1.0: molecular docking with deep learning. *J. Cheminform.* 13, 43. https://doi.org/10.1186/s13321-021-00522-2 and the GNINA 1.3 publication (McNutt et al., 2025, *J. Cheminform.*)
 - the publications of AutoDock Vina and smina on which GNINA builds, as described in the GNINA documentation.

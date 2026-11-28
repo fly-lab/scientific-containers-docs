@@ -94,7 +94,27 @@ Record: the tag, the digest and the version DOI of the release note; the exact c
 
 ## 11. How to cite
 
-Cite the version DOI of the tag from the [release notes](releases/index.md) and the original publications of the programs you used:
+<!-- BEGIN cite -->
+**Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
+
+> Noor, D. H. (2026). *PLIP 3.0.1 interaction profiler container image* (Version 3.0.1-r1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24616058
+
+```bibtex
+@software{scdoc_interaction_profiler_3_0_1_r1,
+  author    = {Noor, Dilwar Hossain},
+  title     = {PLIP 3.0.1 interaction profiler container image},
+  version   = {3.0.1-r1},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24616058},
+  url       = {https://doi.org/10.5281/zenodo.24616058}
+}
+```
+
+All versions of this image line: concept DOI [10.5281/zenodo.24616057](https://doi.org/10.5281/zenodo.24616057). Each Zenodo record also contains `CITATION.cff` and `CITATION.bib`; the [release notes](releases/index.md) list every tag.
+<!-- END cite -->
+
+**Secondary references: the programs inside this image.** Please also cite the original publications of the programs you used:
 
 - **PLIP:** Adasme, M. F. et al. (2021). PLIP 2021: expanding the scope of the protein–ligand interaction profiler to DNA and RNA. *Nucleic Acids Res.* 49, W530–W534. https://doi.org/10.1093/nar/gkab294
 - **PyMOL** and **Open Babel**: cite as requested by their projects.

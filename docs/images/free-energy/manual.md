@@ -100,7 +100,27 @@ Record: the tag, the digest and the version DOI of the release note; the exact c
 
 ## 11. How to cite
 
-Cite the version DOI of the tag from the [release notes](releases/index.md) and the original publications of the programs you used:
+<!-- BEGIN cite -->
+**Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
+
+> Noor, D. H. (2026). *OpenFE 1.13.0 free-energy container image (CUDA 11.8)* (Version 1.13.0-cuda11.8-r1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24616692
+
+```bibtex
+@software{scdoc_free_energy_1_13_0_cuda11_8_r1,
+  author    = {Noor, Dilwar Hossain},
+  title     = {OpenFE 1.13.0 free-energy container image (CUDA 11.8)},
+  version   = {1.13.0-cuda11.8-r1},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24616692},
+  url       = {https://doi.org/10.5281/zenodo.24616692}
+}
+```
+
+All versions of this image line: concept DOI [10.5281/zenodo.24616691](https://doi.org/10.5281/zenodo.24616691). Each Zenodo record also contains `CITATION.cff` and `CITATION.bib`; the [release notes](releases/index.md) list every tag.
+<!-- END cite -->
+
+**Secondary references: the programs inside this image.** Please also cite the original publications of the programs you used:
 
 - **OpenFE:** see https://docs.openfree.energy/ for the current citation recommendation.
 - **OpenMM:** Eastman, P. et al. (2017). OpenMM 7: Rapid development of high performance algorithms for molecular dynamics. *PLoS Comput. Biol.* 13, e1005659. https://doi.org/10.1371/journal.pcbi.1005659

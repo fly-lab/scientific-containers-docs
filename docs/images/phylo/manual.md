@@ -108,7 +108,27 @@ Record: the tag, the digest and the version DOI of the release note, the exact c
 
 ## 11. How to cite
 
-Cite the version DOI of the tag from the [release notes](releases/index.md) and the original publications of the programs you used:
+<!-- BEGIN cite -->
+**Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
+
+> Noor, D. H. (2026). *MMseqs2, MAFFT and IQ-TREE 2 container image* (Version 1.0-r1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24615802
+
+```bibtex
+@software{scdoc_phylo_1_0_r1,
+  author    = {Noor, Dilwar Hossain},
+  title     = {MMseqs2, MAFFT and IQ-TREE 2 container image},
+  version   = {1.0-r1},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24615802},
+  url       = {https://doi.org/10.5281/zenodo.24615802}
+}
+```
+
+All versions of this image line: concept DOI [10.5281/zenodo.24615801](https://doi.org/10.5281/zenodo.24615801). Each Zenodo record also contains `CITATION.cff` and `CITATION.bib`; the [release notes](releases/index.md) list every tag.
+<!-- END cite -->
+
+**Secondary references: the programs inside this image.** Please also cite the original publications of the programs you used:
 
 - **MMseqs2:** Steinegger, M. & Söding, J. (2017). MMseqs2 enables sensitive protein sequence searching for the analysis of massive data sets. *Nature Biotechnology* 35, 1026–1028. https://doi.org/10.1038/nbt.3988
 - **MAFFT:** Katoh, K. & Standley, D. M. (2013). MAFFT multiple sequence alignment software version 7. *Molecular Biology and Evolution* 30, 772–780. https://doi.org/10.1093/molbev/mst010

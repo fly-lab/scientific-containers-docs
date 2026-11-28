@@ -37,6 +37,7 @@ def write_docs(root: Path, line: dict, entry: dict, ctx: dict) -> list[Path]:
     index["published"][rel] = {"frozen_sha256": frozen_digest(entry), "release_note_sha256": sha256_file(note)}
     index_path.write_text(json.dumps(index, indent=2, sort_keys=True) + "\n")
     changed.append(index_path)
+    changed.append(root / "docs" / "images" / line["id"] / "manual.md")   # carries the primary reference written at render time
     return changed
 
 

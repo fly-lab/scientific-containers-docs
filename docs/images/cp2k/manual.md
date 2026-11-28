@@ -139,7 +139,27 @@ Record: the tag, the digest and the version DOI of the release note; the exact c
 
 ## 11. How to cite
 
-Cite the version DOI of the tag from the [release notes](releases/index.md) and the original publications of the programs you used:
+<!-- BEGIN cite -->
+**Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
+
+> Noor, D. H. (2026). *CP2K 2026.2 container image* (Version cp2k2026.2-r1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24615969
+
+```bibtex
+@software{scdoc_cp2k_cp2k2026_2_r1,
+  author    = {Noor, Dilwar Hossain},
+  title     = {CP2K 2026.2 container image},
+  version   = {cp2k2026.2-r1},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24615969},
+  url       = {https://doi.org/10.5281/zenodo.24615969}
+}
+```
+
+All versions of this image line: concept DOI [10.5281/zenodo.24615968](https://doi.org/10.5281/zenodo.24615968). Each Zenodo record also contains `CITATION.cff` and `CITATION.bib`; the [release notes](releases/index.md) list every tag.
+<!-- END cite -->
+
+**Secondary references: the programs inside this image.** Please also cite the original publications of the programs you used:
 
 - **CP2K:** Kühne, T. D. et al. (2020). CP2K: An electronic structure and molecular dynamics software package – Quickstep: Efficient and accurate electronic structure calculations. *J. Chem. Phys.* 152, 194103. https://doi.org/10.1063/5.0007045
 - the publications of the functionals, basis sets, pseudopotentials and dispersion corrections you use.

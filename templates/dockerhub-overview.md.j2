@@ -27,10 +27,22 @@ sha256sum -c SHA256SUMS.txt && gzip -dc {{ archive_name }}.tar.gz | docker load
 
 `<program version>[-<qualifier>]-r<N>`. A published tag is never changed; a changed image gets the next `-rN`. Details: {{ site }}concepts/tags-and-revisions/
 
-## Cite
+## How to cite
 
-Cite the **version DOI** of the tag you used and the original publications of the programs inside. Ready-made citations are in each release note: {{ site }}
+**Primary reference: the Zenodo record of the image you used** (these images were packaged and documented by {{ author_apa }}):
 
-## Source and licences
+{% for r in rows if r.cite -%}
+- {{ r.cite }}
+{% endfor %}
+Each record also provides `CITATION.cff` and `CITATION.bib`; ready-made citations are in the release notes: {{ site }}
+
+**Secondary references:** also cite the original publications of the programs inside the image; they are listed in section 11 of each manual.
+
+{% if notes %}## Licence notes for specific tags
+
+{% for r in notes -%}
+- `{{ r.tag }}`: {{ r.note }}. Pull the image from Docker Hub; the Zenodo record documents it without an image archive.
+{% endfor %}
+{% endif %}## Source and licences
 
 Third-party licences and source locations: {{ site }}concepts/licences-and-source/ and the `THIRD_PARTY_LICENSES.txt` file of each Zenodo record.

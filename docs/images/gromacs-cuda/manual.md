@@ -130,7 +130,27 @@ Record: tag, digest and version DOI of the release note; the `.mdp`, `.tpr` and 
 
 ## 11. How to cite
 
-Cite the version DOI of the tag from the [release notes](releases/index.md) and the GROMACS publications recommended at https://manual.gromacs.org/ , for example:
+<!-- BEGIN cite -->
+**Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
+
+> Noor, D. H. (2026). *GROMACS 2026.4 CUDA 12.9.1 container image* (Version 2026.4-cuda12.9.1-auto-r1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24616300
+
+```bibtex
+@software{scdoc_gromacs_cuda_2026_4_cuda12_9_1_auto_r1,
+  author    = {Noor, Dilwar Hossain},
+  title     = {GROMACS 2026.4 CUDA 12.9.1 container image},
+  version   = {2026.4-cuda12.9.1-auto-r1},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24616300},
+  url       = {https://doi.org/10.5281/zenodo.24616300}
+}
+```
+
+All versions of this image line: concept DOI [10.5281/zenodo.24616299](https://doi.org/10.5281/zenodo.24616299). Each Zenodo record also contains `CITATION.cff` and `CITATION.bib`; the [release notes](releases/index.md) list every tag.
+<!-- END cite -->
+
+**Secondary references: the programs inside this image.** Please also cite the original publications of the programs you used, for example:
 
 > Abraham, M. J., Murtola, T., Schulz, R., Páll, S., Smith, J. C., Hess, B., & Lindahl, E. (2015). GROMACS: High performance molecular simulations through multi-level parallelism from laptops to supercomputers. *SoftwareX* 1–2, 19–25. https://doi.org/10.1016/j.softx.2015.06.001
 

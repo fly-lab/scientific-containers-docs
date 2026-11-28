@@ -109,7 +109,27 @@ Record: the tag, the digest and the version DOI of the release note; the exact c
 
 ## 11. How to cite
 
-Cite the version DOI of the tag from the [release notes](releases/index.md) and the original publications of the programs you used:
+<!-- BEGIN cite -->
+**Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
+
+> Noor, D. H. (2026). *MDAnalysis 2.11.0 trajectory analysis container image* (Version 2.11.0-r1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24616014
+
+```bibtex
+@software{scdoc_md_analysis_2_11_0_r1,
+  author    = {Noor, Dilwar Hossain},
+  title     = {MDAnalysis 2.11.0 trajectory analysis container image},
+  version   = {2.11.0-r1},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24616014},
+  url       = {https://doi.org/10.5281/zenodo.24616014}
+}
+```
+
+All versions of this image line: concept DOI [10.5281/zenodo.24616013](https://doi.org/10.5281/zenodo.24616013). Each Zenodo record also contains `CITATION.cff` and `CITATION.bib`; the [release notes](releases/index.md) list every tag.
+<!-- END cite -->
+
+**Secondary references: the programs inside this image.** Please also cite the original publications of the programs you used:
 
 - **MDAnalysis:** Michaud-Agrawal, N. et al. (2011). *J. Comput. Chem.* 32, 2319–2327. https://doi.org/10.1002/jcc.21787 and Gowers, R. J. et al. (2016). *Proc. 15th Python in Science Conf.*, 98–105. https://doi.org/10.25080/Majora-629e541a-00e
 - **MDTraj:** McGibbon, R. T. et al. (2015). *Biophys. J.* 109, 1528–1532. https://doi.org/10.1016/j.bpj.2015.08.015

@@ -29,6 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     sr = sub.add_parser("source-record", help="deposit the upstream source archives of the GPL/LGPL programs as one Zenodo record")
     sr.add_argument("--env", choices=["sandbox", "prod"], default="sandbox")
     sr.add_argument("--yes-publish", action="store_true")
+    sub.add_parser("cite", help="write the primary reference (the Zenodo record of the image) into every manual from the ledger")
     args = ap.parse_args(argv)
     if args.cmd == "release":
         from .release import run as rrun
@@ -42,6 +43,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "source-record":
         from .sources import run as srun
         return srun(args.env, yes_publish=args.yes_publish)
+    if args.cmd == "cite":
+        from .cite import run as crun
+        return crun()
     if args.cmd == "doctor":
         from .doctor import run
     elif args.cmd == "check":

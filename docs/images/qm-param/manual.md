@@ -107,7 +107,27 @@ Record: the tag, the digest and the version DOI of the release note; the exact c
 
 ## 11. How to cite
 
-Cite the version DOI of the tag from the [release notes](releases/index.md) and the original publications of the programs you used:
+<!-- BEGIN cite -->
+**Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
+
+> Noor, D. H. (2026). *Psi4 1.11 QM and parameterisation container image* (Version 1.11-r1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24617117
+
+```bibtex
+@software{scdoc_qm_param_1_11_r1,
+  author    = {Noor, Dilwar Hossain},
+  title     = {Psi4 1.11 QM and parameterisation container image},
+  version   = {1.11-r1},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24617117},
+  url       = {https://doi.org/10.5281/zenodo.24617117}
+}
+```
+
+All versions of this image line: concept DOI [10.5281/zenodo.24617116](https://doi.org/10.5281/zenodo.24617116). Each Zenodo record also contains `CITATION.cff` and `CITATION.bib`; the [release notes](releases/index.md) list every tag.
+<!-- END cite -->
+
+**Secondary references: the programs inside this image.** Please also cite the original publications of the programs you used:
 
 - **Psi4:** Smith, D. G. A. et al. (2020). Psi4 1.4: Open-source software for high-throughput quantum chemistry. *J. Chem. Phys.* 152, 184108. https://doi.org/10.1063/5.0006002
 - **xTB / GFN2-xTB:** Bannwarth, C., Ehlert, S. & Grimme, S. (2019). *J. Chem. Theory Comput.* 15, 1652–1671. https://doi.org/10.1021/acs.jctc.8b01176

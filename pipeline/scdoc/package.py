@@ -96,6 +96,8 @@ def render_doi_files(line: dict, resolved: dict, report: dict, project: dict, rd
     e = jenv()
     for tpl, out in (("README-zenodo.md.j2", "README.md"), ("CITATION.cff.j2", "CITATION.cff"), ("CITATION.bib.j2", "CITATION.bib")):
         (rdir / out).write_text(e.get_template(tpl).render(**ctx))
+    from . import cite
+    cite.update_manual(line, project, version_doi, concept_doi, int(ctx["year"]))
     manual = DOCS / "images" / line["id"] / "manual.md"
     shutil.copy(manual, rdir / "MANUAL.md")
     from . import pdf

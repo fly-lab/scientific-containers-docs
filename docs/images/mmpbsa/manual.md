@@ -121,7 +121,27 @@ Record: the tag, the digest and the version DOI of the release note; the exact c
 
 ## 11. How to cite
 
-Cite the version DOI of the tag from the [release notes](releases/index.md) and the original publications of the programs you used:
+<!-- BEGIN cite -->
+**Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
+
+> Noor, D. H. (2026). *gmx_MMPBSA 1.7.1 container image* (Version mmpbsa1.7.1-r1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24616390
+
+```bibtex
+@software{scdoc_mmpbsa_mmpbsa1_7_1_r1,
+  author    = {Noor, Dilwar Hossain},
+  title     = {gmx_MMPBSA 1.7.1 container image},
+  version   = {mmpbsa1.7.1-r1},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24616390},
+  url       = {https://doi.org/10.5281/zenodo.24616390}
+}
+```
+
+All versions of this image line: concept DOI [10.5281/zenodo.24616389](https://doi.org/10.5281/zenodo.24616389). Each Zenodo record also contains `CITATION.cff` and `CITATION.bib`; the [release notes](releases/index.md) list every tag.
+<!-- END cite -->
+
+**Secondary references: the programs inside this image.** Please also cite the original publications of the programs you used:
 
 - **gmx_MMPBSA:** Valdés-Tresanco, M. S. et al. (2021). gmx_MMPBSA: A new tool to perform end-state free energy calculations with GROMACS. *J. Chem. Theory Comput.* 17, 6281–6291. https://doi.org/10.1021/acs.jctc.1c00645
 - **MMPBSA.py:** Miller, B. R. et al. (2012). *J. Chem. Theory Comput.* 8, 3314–3321. https://doi.org/10.1021/ct300418h

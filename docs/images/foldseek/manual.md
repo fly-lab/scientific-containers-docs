@@ -107,7 +107,27 @@ Record: the tag `10-avx2-r1`, the digest (section 3), the version DOI of the rel
 
 ## 11. How to cite
 
-Cite the version DOI of the tag from the [release notes](releases/index.md) and the Foldseek paper:
+<!-- BEGIN cite -->
+**Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
+
+> Noor, D. H. (2026). *Foldseek release 10 container image (AVX2)* (Version 10-avx2-r1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24615784
+
+```bibtex
+@software{scdoc_foldseek_10_avx2_r1,
+  author    = {Noor, Dilwar Hossain},
+  title     = {Foldseek release 10 container image (AVX2)},
+  version   = {10-avx2-r1},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24615784},
+  url       = {https://doi.org/10.5281/zenodo.24615784}
+}
+```
+
+All versions of this image line: concept DOI [10.5281/zenodo.24615783](https://doi.org/10.5281/zenodo.24615783). Each Zenodo record also contains `CITATION.cff` and `CITATION.bib`; the [release notes](releases/index.md) list every tag.
+<!-- END cite -->
+
+**Secondary references: the programs inside this image.** Please also cite the original publications of the programs you used:
 
 > van Kempen, M., Kim, S. S., Tumescheit, C., Mirdita, M., Lee, J., Gilchrist, C. L. M., Söding, J., & Steinegger, M. (2024). Fast and accurate protein structure search with Foldseek. *Nature Biotechnology*, 42, 243–246. https://doi.org/10.1038/s41587-023-01773-0
 

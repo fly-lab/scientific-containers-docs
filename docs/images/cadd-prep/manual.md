@@ -120,7 +120,27 @@ Record: the tag, the digest and the version DOI of the release note; the exact c
 
 ## 11. How to cite
 
-Cite the version DOI of the tag from the [release notes](releases/index.md) and the original publications of the programs you used:
+<!-- BEGIN cite -->
+**Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
+
+> Noor, D. H. (2026). *cadd-prep 26.0 container image (docking and MD preparation)* (Version 26.0-r1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24617097
+
+```bibtex
+@software{scdoc_cadd_prep_26_0_r1,
+  author    = {Noor, Dilwar Hossain},
+  title     = {cadd-prep 26.0 container image (docking and MD preparation)},
+  version   = {26.0-r1},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24617097},
+  url       = {https://doi.org/10.5281/zenodo.24617097}
+}
+```
+
+All versions of this image line: concept DOI [10.5281/zenodo.24617096](https://doi.org/10.5281/zenodo.24617096). Each Zenodo record also contains `CITATION.cff` and `CITATION.bib`; the [release notes](releases/index.md) list every tag.
+<!-- END cite -->
+
+**Secondary references: the programs inside this image.** Please also cite the original publications of the programs you used:
 
 - **AmberTools:** Case, D. A. et al. (2023). AmberTools. *J. Chem. Inf. Model.* 63, 6183–6191. https://doi.org/10.1021/acs.jcim.3c01153
 - **ACPYPE:** Sousa da Silva, A. W. & Vranken, W. F. (2012). *BMC Res. Notes* 5, 367. https://doi.org/10.1186/1756-0500-5-367

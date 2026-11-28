@@ -112,7 +112,27 @@ Record: the tag, the digest and the version DOI of the release note; the exact c
 
 ## 11. How to cite
 
-Cite the version DOI of the tag from the [release notes](releases/index.md) and the original publications of the programs you used:
+<!-- BEGIN cite -->
+**Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
+
+> Noor, D. H. (2026). *GROMACS 2026.4 with CP2K 2026.2 (QM/MM) container image* (Version 2026.4-cp2k2026.2-r1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24615979
+
+```bibtex
+@software{scdoc_gromacs_cp2k_2026_4_cp2k2026_2_r1,
+  author    = {Noor, Dilwar Hossain},
+  title     = {GROMACS 2026.4 with CP2K 2026.2 (QM/MM) container image},
+  version   = {2026.4-cp2k2026.2-r1},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24615979},
+  url       = {https://doi.org/10.5281/zenodo.24615979}
+}
+```
+
+All versions of this image line: concept DOI [10.5281/zenodo.24615978](https://doi.org/10.5281/zenodo.24615978). Each Zenodo record also contains `CITATION.cff` and `CITATION.bib`; the [release notes](releases/index.md) list every tag.
+<!-- END cite -->
+
+**Secondary references: the programs inside this image.** Please also cite the original publications of the programs you used:
 
 - **GROMACS:** Abraham, M. J. et al. (2015). *SoftwareX* 1–2, 19–25. https://doi.org/10.1016/j.softx.2015.06.001
 - **CP2K:** Kühne, T. D. et al. (2020). CP2K: An electronic structure and molecular dynamics software package – Quickstep: Efficient and accurate electronic structure calculations. *J. Chem. Phys.* 152, 194103. https://doi.org/10.1063/5.0007045

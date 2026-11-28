@@ -39,13 +39,14 @@ def render(repo: str, *, include_pending: bool) -> tuple[str, str, int]:
             "tag": l["tag"], "title": l["title"], "manual_url": f"{site}images/{l['id']}/manual/",
             "doi_cell": f"[{e['zenodo']['version_doi']}](https://doi.org/{e['zenodo']['version_doi']})" if e else "pending",
             "digest_cell": f"`{e['platforms'].get('linux/amd64', e['digest_index'])}`" if e else "pending",
-            "gpu": l["gpu"], "full": l["archive_policy"] == "full",
+            "gpu": l["gpu"], "full": l["archive_policy"] == "full", "note": l.get("policy_note"),
+            "cite": (f"{project['authors'][0]['name_apa']} ({str(e['verified']['date'])[:4]}). {l['title']} (Version {l['tag']}) [Computer software]. Zenodo. https://doi.org/{e['zenodo']['version_doi']}" if e else None),
         })
     if not rows:
         return "", meta["summary"], 0
     text = jenv().get_template("dockerhub-overview.md.j2").render(
-        repository=repo, intro=meta["intro"], site=site, rows=rows, example_tag=rows[0]["tag"],
-        archive_note=any(r["full"] for r in rows), archive_name=f"{repo_name(repo)}_{rows[0]['tag']}", gpu_note=any(r["gpu"] for r in rows))
+        repository=repo, intro=meta["intro"], site=site, author_apa=project['authors'][0]['name_full'], rows=rows, example_tag=rows[0]["tag"],
+        archive_note=any(r["full"] for r in rows), archive_name=f"{repo_name(repo)}_{rows[0]['tag']}", gpu_note=any(r["gpu"] for r in rows), notes=[r for r in rows if r["note"]])
     return text, meta["summary"], len(rows)
 
 

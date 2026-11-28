@@ -12,6 +12,7 @@ authors:
     # one spelling per use, so records and citations stay consistent
     name_full: Dilwar Hossain Noor        # prose, acknowledgements
     name_zenodo: "Noor, Dilwar Hossain"   # Zenodo creator field, CITATION.cff, DataCite
+    name_apa: "Noor, D. H."               # APA-style reference (as Zenodo shows it)
     name_reference: "Noor, DH"            # reference lists (author-date styles)
     name_inline: DH Noor                  # in-text and Vancouver-style lists
     orcid: "0000-0001-7125-8269"
