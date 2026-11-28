@@ -2,6 +2,10 @@
 
 Public manuals, release notes and citation information for the `firesimulations/*` container images (Docker Hub) and their Zenodo archives.
 
+<p align="center">
+  <img src="assets/Scientific%20Containers%20Infographic.png" alt="Scientific Containers: 20 versioned, citable container images on Docker Hub (firesimulations/*), archived on Zenodo with DOIs, with manuals on GitHub Pages. Research domains: molecular dynamics, quantum chemistry and QM/MM, docking and CADD preparation, free energy, analysis and interaction profiling, ML/QSAR/ADMET, protein language models, structural bioinformatics and phylogeny." width="100%">
+</p>
+
 **Website:** https://fly-lab.github.io/scientific-containers-docs/
 
 - Manuals: one per image line under `docs/images/<line>/manual.md`
