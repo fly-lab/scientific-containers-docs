@@ -1,0 +1,32 @@
+line: gromacs-cuda
+repository: firesimulations/gromacs
+tag: 2026.4-cuda12.9.1-auto-r1
+status: published
+digest_index: sha256:ce5a73590cfaa651a70a0e0f28b7b4381df4aa8597244913f3a1d591afb4b421
+platforms:
+  linux/amd64: sha256:f0753ed09ec9b8f9ec05698449e24b2192512e8e18de39020c296bfa4c310332
+image_id: sha256:f0753ed09ec9b8f9ec05698449e24b2192512e8e18de39020c296bfa4c310332
+archive:
+  file: gromacs_2026.4-cuda12.9.1-auto-r1.tar.gz
+  sha256: 0cdfc0aca06e86532b7e18ea548e3ea363552df67a0b3472676f363ad30b4c30
+  bytes: 808532733
+zenodo:
+  env: prod
+  record_id: 24628435
+  version_doi: 10.5281/zenodo.24628435
+  concept_doi: 10.5281/zenodo.24616299
+manual: images/gromacs-cuda/manual/
+release_note: images/gromacs-cuda/releases/2026.4-cuda12.9.1-auto-r1-doc2/
+verified:
+  date: '2026-11-28'
+  smoke: pass
+  smoke_uid4242_readonly: pass
+  scan: pass
+licence_policy: full
+superseded_by: null
+version_label: 2026.4-cuda12.9.1-auto-r1+doc2
+doc_revision: 2
+supersedes: 10.5281/zenodo.24616300
+doc_revision_reason: the citation section of the manual now names this record first
+  and the programs second; README.md uses the same author name form as Zenodo; the
+  reference wording is aligned in all files
