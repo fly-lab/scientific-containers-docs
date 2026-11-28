@@ -8,6 +8,10 @@
       "frozen_sha256": "2104e7bd6e198975014f4faf01ddd0476221d5136e4860bd017b6e0785c1657d",
       "release_note_sha256": "2cba7a04f8ff4af7ace3db4fbd74245614e6590639b3007a8c08d2f40c542405"
     },
+    "catalog/ledger/cadd-prep-vinacarb/26.0-vinacarb-r1+doc2.yaml": {
+      "frozen_sha256": "333cfd08d7844a4714b51ffa02dcb9d58112056ef3dc3b74843af5c7aafc5b6b",
+      "release_note_sha256": "c433aa6838642ed03cec07cd025f31ae0daa34ef9db2bd36af087fe318945fe6"
+    },
     "catalog/ledger/cadd-prep-vinacarb/26.0-vinacarb-r1.yaml": {
       "frozen_sha256": "3ef3d397492d4b1f397c18baf4ab4f9087a0ada9d6dc57c61d38a073a01e6ff7",
       "release_note_sha256": "691222ac4c741d80aa515383b2e60763b679099a7219a0032ab038dc28edd9f0"

@@ -1,7 +1,7 @@
 line: cadd-prep-vinacarb
 repository: firesimulations/cadd-prep
 tag: 26.0-vinacarb-r1
-status: published
+status: superseded
 digest_index: sha256:1d79dd13d998d99abf14e57c903fa8baff4da806780737c4e3e658d881645925
 platforms:
   linux/amd64: sha256:a4e411a19542c93cde1e58dba3f6bd340fb68b87167a7a8b07a53b4e915b70cb
@@ -20,4 +20,4 @@ verified:
   smoke_uid4242_readonly: pass
   scan: pass
 licence_policy: docs-only
-superseded_by: null
+superseded_by: 10.5281/zenodo.24628487

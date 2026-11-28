@@ -1,0 +1,29 @@
+line: cadd-prep-vinacarb
+repository: firesimulations/cadd-prep
+tag: 26.0-vinacarb-r1
+status: published
+digest_index: sha256:1d79dd13d998d99abf14e57c903fa8baff4da806780737c4e3e658d881645925
+platforms:
+  linux/amd64: sha256:a4e411a19542c93cde1e58dba3f6bd340fb68b87167a7a8b07a53b4e915b70cb
+image_id: sha256:a4e411a19542c93cde1e58dba3f6bd340fb68b87167a7a8b07a53b4e915b70cb
+archive: null
+zenodo:
+  env: prod
+  record_id: 24628487
+  version_doi: 10.5281/zenodo.24628487
+  concept_doi: 10.5281/zenodo.24617111
+manual: images/cadd-prep-vinacarb/manual/
+release_note: images/cadd-prep-vinacarb/releases/26.0-vinacarb-r1-doc2/
+verified:
+  date: '2026-11-28'
+  smoke: pass
+  smoke_uid4242_readonly: pass
+  scan: pass
+licence_policy: docs-only
+superseded_by: null
+version_label: 26.0-vinacarb-r1+doc2
+doc_revision: 2
+supersedes: 10.5281/zenodo.24617112
+doc_revision_reason: the citation section of the manual now names this record first
+  and the programs second; README.md uses the same author name form as Zenodo; the
+  reference wording is aligned in all files
