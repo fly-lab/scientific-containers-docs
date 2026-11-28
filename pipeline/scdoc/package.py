@@ -98,6 +98,8 @@ def render_doi_files(line: dict, resolved: dict, report: dict, project: dict, rd
         (rdir / out).write_text(e.get_template(tpl).render(**ctx))
     manual = DOCS / "images" / line["id"] / "manual.md"
     shutil.copy(manual, rdir / "MANUAL.md")
+    from . import pdf
+    pdf.render(line, project, rdir, version_doi=version_doi, concept_doi=concept_doi, digest=ctx["amd64_digest"], date=ctx["date"])
     return ctx
 
 

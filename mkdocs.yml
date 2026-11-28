@@ -117,3 +117,4 @@ nav:
           - Releases: images/phylo-hmmer/releases/index.md
   # END images-nav
   - Troubleshooting: troubleshooting.md
+  - Errata: errata.md

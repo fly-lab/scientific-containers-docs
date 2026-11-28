@@ -55,7 +55,7 @@ def previous_record(env: str, line_id: str, key: str):
     return best
 
 
-def run(line_id: str, *, env: str, tag: str | None = None, stop_after: str | None = None, yes_publish: bool = False, skip_scan: bool = False, label_suffix: str = "", keep: bool = False, push_docs: bool = False) -> int:
+def run(line_id: str, *, env: str, tag: str | None = None, stop_after: str | None = None, yes_publish: bool = False, skip_scan: bool = False, label_suffix: str = "", keep: bool = False, push_docs: bool = False, refresh: bool = False) -> int:
     ls = {l["id"]: l for l in lines()}
     if line_id not in ls:
         print(f"unknown line {line_id}; see catalog/images.yaml")
@@ -78,6 +78,14 @@ def run(line_id: str, *, env: str, tag: str | None = None, stop_after: str | Non
         return 2
     key = line["tag"] + (f"+{label_suffix}" if label_suffix else "")
     st = State(env, line_id, key)
+    if refresh:
+        if st.done("publish"):
+            print("this release is already published; files of a published record cannot be changed (publish a new version instead)")
+            return 2
+        for stage in ("render", "upload", "preview"):
+            if stage in st.d["done"]:
+                st.d["done"].remove(stage)
+        st.save()
     rdir = pk.release_dir(ROOT, env, line)
     if label_suffix:
         rdir = rdir.with_name(rdir.name + f"+{label_suffix}")
@@ -153,8 +161,13 @@ def run(line_id: str, *, env: str, tag: str | None = None, stop_after: str | Non
 
     # 5 render (needs the DOI)
     say("5 render: README, citation files, manual snapshot, checksums")
-    concept_doi = dep.get("conceptdoi") or dep["metadata"].get("prereserve_doi", {}).get("doi")
-    pk.render_doi_files(line, resolved, report, project, rdir, archive, env=env, version_doi=st.d["version_doi"], concept_doi=concept_doi or st.d["version_doi"])
+    prefix = st.d["version_doi"].split("/", 1)[0]
+    concept_doi = dep.get("conceptdoi") or (f"{prefix}/zenodo.{dep['conceptrecid']}" if dep.get("conceptrecid") else None)
+    if not concept_doi:
+        print("ERROR: the draft does not expose its concept record id; refusing to write a wrong concept DOI")
+        return 1
+    st.d["concept_doi_draft"] = concept_doi
+    pk.render_doi_files(line, resolved, report, project, rdir, archive, env=env, version_doi=st.d["version_doi"], concept_doi=concept_doi)
     pk.write_sums(rdir)
     st.mark("render")
     if stop("render"):
@@ -169,7 +182,11 @@ def run(line_id: str, *, env: str, tag: str | None = None, stop_after: str | Non
         if name in have and have[name].get("checksum") == Zenodo.md5(path):
             print(f"   skip {name} (already uploaded)")
             continue
-        print(f"   upload {name} ({path.stat().st_size} bytes)")
+        if name in have:
+            print(f"   replace {name}")
+            zen._req("DELETE", f"/api/deposit/depositions/{st.d['dep_id']}/files/{have[name]['id']}")
+        else:
+            print(f"   upload {name} ({path.stat().st_size} bytes)")
         zen.upload(dep, path)
     st.mark("upload")
     if stop("upload"):
