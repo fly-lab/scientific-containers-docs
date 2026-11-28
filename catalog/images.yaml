@@ -56,10 +56,9 @@ lines:
     tag: mmpbsa1.7.1-r1
     title: gmx_MMPBSA 1.7.1 container image
     gpu: false
-    archive_policy: hold
-    hold_reason: "AmberTools component licences must be read for redistribution"
+    archive_policy: full
     programs: [{name: gmx_MMPBSA, version: "1.7.1"}, {name: AmberTools, version: "see manual"}]
-    licences: "GPL (gmx_MMPBSA); AmberTools components with their own licences"
+    licences: "GPL (gmx_MMPBSA); AmberTools 26.0 (GPL-3.0-or-later, LGPL-3.0-or-later, BSD-3-Clause, MIT per conda metadata); GROMACS 2026.3 LGPL-2.1; PyQt6 GPL-3.0; Intel MKL (Intel Simplified Software License); Open MPI BSD-3-Clause"
     keywords: [binding free energy, MM/PBSA, GROMACS]
     smoke: {script: mmpbsa.sh}
   - id: cadd-prep
@@ -67,10 +66,10 @@ lines:
     tag: 26.0-r1
     title: cadd-prep 26.0 container image (docking and MD preparation)
     gpu: false
-    archive_policy: hold
-    hold_reason: "AmberTools 26 component licences must be read for redistribution"
+    archive_policy: docs-only
+    policy_note: "The image contains the LeDock suite (academic use only, vendored binaries); no image archive is deposited on Zenodo"
     programs: [{name: AmberTools, version: "26.0"}]
-    licences: "AmberTools mixed licences; RDKit BSD-3-Clause; OpenMM MIT; per package list"
+    licences: "AmberTools 26.0 (GPL-3.0-or-later, LGPL-3.0-or-later, BSD-3-Clause, MIT per conda metadata); RDKit BSD-3-Clause; OpenMM MIT; Intel MKL (Intel Simplified Software License); NVIDIA CUDA runtime packages (NVIDIA EULA); smina GPL-2.0; QuickVina Apache-2.0; LeDock suite (academic use only)"
     keywords: [docking, ligand preparation, AmberTools]
     smoke: {script: cadd-prep.sh}
   - id: cadd-prep-adfr
@@ -78,10 +77,10 @@ lines:
     tag: 26.0-adfr-r1
     title: cadd-prep 26.0 with ADFR suite container image
     gpu: false
-    archive_policy: hold
-    hold_reason: "ADFRsuite licence and AmberTools component licences must be read for redistribution"
+    archive_policy: docs-only
+    policy_note: "The image contains the LeDock suite (academic use only) and ADFRsuite parts (mslib, UTpackages, MSMS) that are free for academic and non-commercial use only; no image archive is deposited on Zenodo"
     programs: [{name: AmberTools, version: "26.0"}, {name: ADFRsuite, version: "see manual"}]
-    licences: "as cadd-prep; ADFRsuite under its own licence"
+    licences: "AmberTools 26.0 (GPL-3.0-or-later, LGPL-3.0-or-later, BSD-3-Clause, MIT per conda metadata); RDKit BSD-3-Clause; OpenMM MIT; Intel MKL (Intel Simplified Software License); NVIDIA CUDA runtime packages (NVIDIA EULA); smina GPL-2.0; QuickVina Apache-2.0; LeDock suite (academic use only); ADFRsuite (LGPL-2 with academic/non-commercial components mslib, UTpackages, MSMS)"
     keywords: [docking, ADFR, AutoDock]
     smoke: {script: cadd-prep.sh}
   - id: cadd-prep-vinacarb
@@ -89,10 +88,10 @@ lines:
     tag: 26.0-vinacarb-r1
     title: cadd-prep 26.0 with Vina-Carb container image
     gpu: false
-    archive_policy: hold
-    hold_reason: "AmberTools 26 component licences must be read for redistribution"
+    archive_policy: docs-only
+    policy_note: "The image contains the LeDock suite (academic use only, vendored binaries); no image archive is deposited on Zenodo"
     programs: [{name: AmberTools, version: "26.0"}, {name: Vina-Carb, version: "VinaCarb_CHpi_20230608"}]
-    licences: "as cadd-prep; Vina-Carb Apache-2.0"
+    licences: "AmberTools 26.0 (GPL-3.0-or-later, LGPL-3.0-or-later, BSD-3-Clause, MIT per conda metadata); RDKit BSD-3-Clause; OpenMM MIT; Intel MKL (Intel Simplified Software License); NVIDIA CUDA runtime packages (NVIDIA EULA); smina GPL-2.0; QuickVina Apache-2.0; LeDock suite (academic use only); Vina-Carb Apache-2.0"
     keywords: [carbohydrate docking, Vina-Carb, GLYCAM]
     smoke: {script: cadd-prep.sh}
   - id: md-analysis
@@ -127,10 +126,10 @@ lines:
     tag: 1.11-r1
     title: Psi4 1.11 QM and parameterisation container image
     gpu: false
-    archive_policy: hold
-    hold_reason: "Intel MKL (ISSL) redistribution in a public archive and AmberTools base licences must be confirmed"
+    archive_policy: docs-only
+    policy_note: "The image is built on cadd-prep and therefore contains the LeDock suite (academic use only); no image archive is deposited on Zenodo"
     programs: [{name: Psi4, version: "1.11"}, {name: xTB, version: "6.7.1"}]
-    licences: "LGPL-3.0 (Psi4, xTB); Intel MKL ISSL; cadd-prep base licences"
+    licences: "LGPL-3.0 (Psi4, xTB); BSD-3-Clause (RDKit, resp); GPL-2.0 (Open Babel); Intel MKL (Intel Simplified Software License); NVIDIA CUDA runtime packages (NVIDIA EULA); the cadd-prep base licences including the LeDock suite (academic use only)"
     keywords: [quantum chemistry, RESP, Psi4, xTB]
   - id: free-energy
     repository: firesimulations/free-energy
