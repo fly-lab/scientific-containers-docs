@@ -1,0 +1,32 @@
+line: gmxapi
+repository: firesimulations/gromacs
+tag: gmxapi2026.4-r1
+status: published
+digest_index: sha256:14d0e287788ab997869d0a1bf32dcb6068abf2528429df467d96e96073436dd8
+platforms:
+  linux/amd64: sha256:b62906ddf2f2441cd35b62ff6c3cce360e77899f8cb815afec1629944d4993d7
+image_id: sha256:b62906ddf2f2441cd35b62ff6c3cce360e77899f8cb815afec1629944d4993d7
+archive:
+  file: gromacs_gmxapi2026.4-r1.tar.gz
+  sha256: d1bf83816eca57b3d231f566d7fd3a8b558d8307e8a8e7ba5d1d887b61d811a2
+  bytes: 283059380
+zenodo:
+  env: prod
+  record_id: 24628486
+  version_doi: 10.5281/zenodo.24628486
+  concept_doi: 10.5281/zenodo.24615963
+manual: images/gmxapi/manual/
+release_note: images/gmxapi/releases/gmxapi2026.4-r1-doc2/
+verified:
+  date: '2026-11-28'
+  smoke: pass
+  smoke_uid4242_readonly: pass
+  scan: pass
+licence_policy: full
+superseded_by: null
+version_label: gmxapi2026.4-r1+doc2
+doc_revision: 2
+supersedes: 10.5281/zenodo.24615964
+doc_revision_reason: the citation section of the manual now names this record first
+  and the programs second; README.md uses the same author name form as Zenodo; the
+  reference wording is aligned in all files

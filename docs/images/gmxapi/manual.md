@@ -102,17 +102,17 @@ Record: the tag, the digest and the version DOI of the release note; the exact c
 <!-- BEGIN cite -->
 **Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
 
-> Noor, D. H. (2026). *GROMACS 2026.4 with gmxapi container image* (Version gmxapi2026.4-r1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24615964
+> Noor, D. H. (2026). *GROMACS 2026.4 with gmxapi container image* (Version gmxapi2026.4-r1+doc2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24628486
 
 ```bibtex
-@software{scdoc_gmxapi_gmxapi2026_4_r1,
+@software{scdoc_gmxapi_gmxapi2026_4_r1_doc2,
   author    = {Noor, Dilwar Hossain},
   title     = {GROMACS 2026.4 with gmxapi container image},
-  version   = {gmxapi2026.4-r1},
+  version   = {gmxapi2026.4-r1+doc2},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.24615964},
-  url       = {https://doi.org/10.5281/zenodo.24615964}
+  doi       = {10.5281/zenodo.24628486},
+  url       = {https://doi.org/10.5281/zenodo.24628486}
 }
 ```
 

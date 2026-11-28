@@ -1,7 +1,7 @@
 line: gmxapi
 repository: firesimulations/gromacs
 tag: gmxapi2026.4-r1
-status: published
+status: superseded
 digest_index: sha256:14d0e287788ab997869d0a1bf32dcb6068abf2528429df467d96e96073436dd8
 platforms:
   linux/amd64: sha256:b62906ddf2f2441cd35b62ff6c3cce360e77899f8cb815afec1629944d4993d7
@@ -23,4 +23,4 @@ verified:
   smoke_uid4242_readonly: pass
   scan: pass
 licence_policy: full
-superseded_by: null
+superseded_by: 10.5281/zenodo.24628486

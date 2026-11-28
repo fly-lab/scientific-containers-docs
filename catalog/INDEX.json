@@ -36,6 +36,10 @@
       "frozen_sha256": "1f747c0aa513f0c39b50bca4350aa529eecffc5a9a8898ce1a9f8ceca7f8a69f",
       "release_note_sha256": "05b45d385a5b4da08789062d7a3c61f415bb7abedec7ddd4b030c5e1dcc16217"
     },
+    "catalog/ledger/gmxapi/gmxapi2026.4-r1+doc2.yaml": {
+      "frozen_sha256": "8a6ec7ac972e940fad7abbe2c61c766da396af3fbb26f8a99735d8e322993be6",
+      "release_note_sha256": "9eec557b1a5b2ad82843570d78188b380650f0029601af9bbf4e6174fe197205"
+    },
     "catalog/ledger/gmxapi/gmxapi2026.4-r1.yaml": {
       "frozen_sha256": "483369000d4aca0577077fd63b063d1a91b6e6853802e12c795360613a03173f",
       "release_note_sha256": "5c0a8eeebb335f8b3be60491d53c599a218c8ea08f47298067b2ca799f11e268"
