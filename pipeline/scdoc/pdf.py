@@ -63,10 +63,10 @@ def _preprocess(md: str, site: str, line_id: str) -> str:
     return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", fix, text)
 
 
-def render(line: dict, project: dict, rdir: Path, *, version_doi: str, concept_doi: str, digest: str, date: str) -> Path:
+def render(line: dict, project: dict, rdir: Path, *, version_doi: str, concept_doi: str, digest: str, date: str, source_text: str | None = None) -> Path:
     from weasyprint import HTML
     site = project["site_url"]
-    src = (DOCS / "images" / line["id"] / "manual.md").read_text(encoding="utf-8")
+    src = source_text if source_text is not None else (DOCS / "images" / line["id"] / "manual.md").read_text(encoding="utf-8")
     body = markdown.markdown(_preprocess(src, site, line["id"]), extensions=["tables", "fenced_code", "admonition", "attr_list", "sane_lists"])
     a = project["authors"][0]
     cover = (f"<table class='cover'><tr><td><b>Image</b></td><td><code>{line['repository']}:{line['tag']}</code></td></tr>"

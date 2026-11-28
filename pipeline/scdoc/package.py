@@ -99,11 +99,13 @@ def render_doi_files(line: dict, resolved: dict, report: dict, project: dict, rd
     for tpl, out in (("README-zenodo.md.j2", "README.md"), ("CITATION.cff.j2", "CITATION.cff"), ("CITATION.bib.j2", "CITATION.bib")):
         (rdir / out).write_text(e.get_template(tpl).render(**ctx))
     from . import cite
-    cite.update_manual(line, project, version_doi, concept_doi, int(ctx["year"]))
-    manual = DOCS / "images" / line["id"] / "manual.md"
-    shutil.copy(manual, rdir / "MANUAL.md")
+    # production: the reference block is written into the manual of this repository (committed at publish); sandbox rehearsals never touch the repository
+    text = cite.manual_text(line, project, version_doi, concept_doi, int(ctx["year"]))
+    if env == "prod":
+        cite.update_manual(line, project, version_doi, concept_doi, int(ctx["year"]))
+    (rdir / "MANUAL.md").write_text(text, encoding="utf-8")
     from . import pdf
-    pdf.render(line, project, rdir, version_doi=version_doi, concept_doi=concept_doi, digest=ctx["amd64_digest"], date=ctx["date"])
+    pdf.render(line, project, rdir, version_doi=version_doi, concept_doi=concept_doi, digest=ctx["amd64_digest"], date=ctx["date"], source_text=text)
     return ctx
 
 

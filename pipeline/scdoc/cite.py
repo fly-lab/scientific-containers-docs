@@ -52,12 +52,16 @@ def ensure_markers(text: str) -> str:
     return text[:m.start()] + sec + text[m.end():]
 
 
-def update_manual(line: dict, project: dict, version_doi: str | None, concept_doi: str | None, year: int, root: Path = ROOT) -> Path:
+def manual_text(line: dict, project: dict, version_doi: str | None, concept_doi: str | None, year: int, root: Path = ROOT) -> str:
     path = root / "docs" / "images" / line["id"] / "manual.md"
     text = ensure_markers(path.read_text(encoding="utf-8"))
     new = f"{BEGIN}\n{block(line, project, version_doi, concept_doi, year)}\n{END}"
-    text = re.sub(re.escape(BEGIN) + ".*?" + re.escape(END), lambda m: new, text, flags=re.S)
-    path.write_text(text, encoding="utf-8")
+    return re.sub(re.escape(BEGIN) + ".*?" + re.escape(END), lambda m: new, text, flags=re.S)
+
+
+def update_manual(line: dict, project: dict, version_doi: str | None, concept_doi: str | None, year: int, root: Path = ROOT) -> Path:
+    path = root / "docs" / "images" / line["id"] / "manual.md"
+    path.write_text(manual_text(line, project, version_doi, concept_doi, year, root), encoding="utf-8")
     return path
 
 
