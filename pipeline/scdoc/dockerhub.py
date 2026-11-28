@@ -40,6 +40,7 @@ def render(repo: str, *, include_pending: bool) -> tuple[str, str, int]:
             "doi_cell": f"[{e['zenodo']['version_doi']}](https://doi.org/{e['zenodo']['version_doi']})" if e else "pending",
             "digest_cell": f"`{e['platforms'].get('linux/amd64', e['digest_index'])}`" if e else "pending",
             "gpu": l["gpu"], "full": l["archive_policy"] == "full", "note": l.get("policy_note"),
+            "bibtex": (__import__("scdoc.cite", fromlist=["bibtex"]).bibtex(l, project, e["zenodo"]["version_doi"], int(str(e["verified"]["date"])[:4])) if e else None),
             "cite": (f"{project['authors'][0]['name_apa']} ({str(e['verified']['date'])[:4]}). {l['title']} (Version {l['tag']}) [Computer software]. Zenodo. https://doi.org/{e['zenodo']['version_doi']}" if e else None),
         })
     if not rows:

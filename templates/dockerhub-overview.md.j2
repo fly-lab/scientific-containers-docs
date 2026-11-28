@@ -29,12 +29,21 @@ sha256sum -c SHA256SUMS.txt && gzip -dc {{ archive_name }}.tar.gz | docker load
 
 ## How to cite
 
-**Primary reference: the Zenodo record of the image you used** (these images were packaged and documented by {{ author_apa }}):
+**Primary reference: the Zenodo record of the image you used** (packaged and documented by {{ author_apa }}). Copy the entry of your tag:
 
 {% for r in rows if r.cite -%}
-- {{ r.cite }}
-{% endfor %}
-Each record also provides `CITATION.cff` and `CITATION.bib`; ready-made citations are in the release notes: {{ site }}
+**`{{ r.tag }}`**
+
+```text
+{{ r.cite }}
+```
+
+```bibtex
+{{ r.bibtex }}
+```
+
+{% endfor -%}
+Each Zenodo record also provides `CITATION.cff` and `CITATION.bib`; ready-made citations are also in the release notes: {{ site }}
 
 **Secondary references:** also cite the original publications of the programs inside the image; they are listed in section 11 of each manual.
 

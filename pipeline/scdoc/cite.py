@@ -9,6 +9,13 @@ from .common import CATALOG, DOCS, ROOT, lines, load_yaml
 BEGIN, END = "<!-- BEGIN cite -->", "<!-- END cite -->"
 
 
+def bibtex(line: dict, project: dict, version_doi: str, year: int) -> str:
+    a = project["authors"][0]
+    key = re.sub(r"[^A-Za-z0-9]+", "_", f"scdoc_{line['id']}_{line['tag']}")
+    return (f"@software{{{key},\n  author    = {{{a['name_zenodo']}}},\n  title     = {{{line['title']}}},\n  version   = {{{line['tag']}}},\n"
+            f"  year      = {{{year}}},\n  publisher = {{Zenodo}},\n  doi       = {{{version_doi}}},\n  url       = {{https://doi.org/{version_doi}}}\n}}")
+
+
 def block(line: dict, project: dict, version_doi: str | None, concept_doi: str | None, year: int) -> str:
     a = project["authors"][0]
     if not version_doi:
