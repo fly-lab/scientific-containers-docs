@@ -101,17 +101,17 @@ Record: the tag, the digest and the version DOI of the release note; the exact c
 <!-- BEGIN cite -->
 **Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
 
-> Noor, D. H. (2026). *Machine-learning QSAR and ADMET container image (CUDA 12.8)* (Version 1.0-cuda12.8-r1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24617196
+> Noor, D. H. (2026). *Machine-learning QSAR and ADMET container image (CUDA 12.8)* (Version 1.0-cuda12.8-r1+doc2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24628442
 
 ```bibtex
-@software{scdoc_ml_qsar_1_0_cuda12_8_r1,
+@software{scdoc_ml_qsar_1_0_cuda12_8_r1_doc2,
   author    = {Noor, Dilwar Hossain},
   title     = {Machine-learning QSAR and ADMET container image (CUDA 12.8)},
-  version   = {1.0-cuda12.8-r1},
+  version   = {1.0-cuda12.8-r1+doc2},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.24617196},
-  url       = {https://doi.org/10.5281/zenodo.24617196}
+  doi       = {10.5281/zenodo.24628442},
+  url       = {https://doi.org/10.5281/zenodo.24628442}
 }
 ```
 
