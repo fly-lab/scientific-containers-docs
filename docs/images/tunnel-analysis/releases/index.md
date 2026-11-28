@@ -1,5 +1,7 @@
 # Releases of CAVER 3.0.3 tunnel analysis container image
 
-| Tag | Version DOI | Digest | Status |
+Concept DOI (all versions): [10.5281/zenodo.24616130](https://doi.org/10.5281/zenodo.24616130)
+
+| Tag | Version DOI | Digest (linux/amd64) | Status |
 | --- | --- | --- | --- |
-| `3.0.3-r1` | not yet issued | not yet recorded | pending |
+| [`3.0.3-r1`](3.0.3-r1.md) | [10.5281/zenodo.24616131](https://doi.org/10.5281/zenodo.24616131) | `sha256:73b67b044d2a…` | published |
