@@ -1,5 +1,9 @@
 {
   "published": {
+    "catalog/ledger/cadd-prep-adfr/26.0-adfr-r1+doc2.yaml": {
+      "frozen_sha256": "3bec8350929590c343d78673a97dcc8111ba0dc355e737140e1831098bf76575",
+      "release_note_sha256": "e4c9e95beeddeb8e35e37da2d92c0279698d901aa5cbc6bb36c7ad3422f0451f"
+    },
     "catalog/ledger/cadd-prep-adfr/26.0-adfr-r1.yaml": {
       "frozen_sha256": "2104e7bd6e198975014f4faf01ddd0476221d5136e4860bd017b6e0785c1657d",
       "release_note_sha256": "2cba7a04f8ff4af7ace3db4fbd74245614e6590639b3007a8c08d2f40c542405"
