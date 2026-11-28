@@ -1,5 +1,7 @@
 # Releases of MMseqs2, MAFFT and IQ-TREE 2 container image
 
-| Tag | Version DOI | Digest | Status |
+Concept DOI (all versions): [10.5281/zenodo.24615801](https://doi.org/10.5281/zenodo.24615801)
+
+| Tag | Version DOI | Digest (linux/amd64) | Status |
 | --- | --- | --- | --- |
-| `1.0-r1` | not yet issued | not yet recorded | pending |
+| [`1.0-r1`](1.0-r1.md) | [10.5281/zenodo.24615802](https://doi.org/10.5281/zenodo.24615802) | `sha256:61dda6b5e269…` | published |
