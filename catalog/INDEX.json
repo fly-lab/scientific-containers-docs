@@ -32,6 +32,10 @@
       "frozen_sha256": "483369000d4aca0577077fd63b063d1a91b6e6853802e12c795360613a03173f",
       "release_note_sha256": "5c0a8eeebb335f8b3be60491d53c599a218c8ea08f47298067b2ca799f11e268"
     },
+    "catalog/ledger/gnina/1.3.3-cuda12.8-r1.yaml": {
+      "frozen_sha256": "72f4f6d253955ec7353bb426ae6c3966bbc46c8e95162bfa406674833cbd3464",
+      "release_note_sha256": "09f7e62e207b87dd5e35c307288a45a6d6b5faecd0ec179bf396337c9979ba50"
+    },
     "catalog/ledger/gromacs-cp2k/2026.4-cp2k2026.2-r1.yaml": {
       "frozen_sha256": "b13a2eb80b98f1618c67f72ea313adabb228c1571f0c60178d4a7ddd2656dca7",
       "release_note_sha256": "a7a7772d85e3b4e293d24f50f9a57fe56489c198c768d0cab95f7d275277bebf"
