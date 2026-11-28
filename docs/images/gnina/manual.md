@@ -1,62 +1,118 @@
 # GNINA 1.3.3 docking container image (CUDA 12.8)
 
-!!! warning "Draft"
-    This manual is a stub. Status: not yet written. Repository: `firesimulations/gnina`; current tag: `1.3.3-cuda12.8-r1`.
-
 ## 1. What this image is
 
-Programs: GNINA 1.3.3. Needs an NVIDIA GPU (`--gpus all`).
+`firesimulations/gnina:1.3.3-cuda12.8-r1` is **GNINA 1.3.3** (molecular docking with convolutional-neural-network scoring), the upstream **static CUDA 12.8 executable** (about 2 GB), on the [ml-qsar image](../ml-qsar/manual.md), which supplies the CUDA and cuDNN libraries. CNN scoring needs an NVIDIA GPU (`--gpus all`). Linux `amd64` only.
 
 ## 2. Tags and versions
 
-See [release notes](releases/index.md).
+| Tag | Contents |
+| --- | --- |
+| `1.3.3-cuda12.8-r1` | GNINA 1.3.3 (CUDA 12.8 executable) |
+
+Tag pattern: `<GNINA release>-cuda<CUDA of the executable>-r<N>`.
+
+A published tag never changes; a changed image gets the next `-rN` ([tags and revisions](../../concepts/tags-and-revisions.md)). Digests and DOIs: [release notes](releases/index.md).
 
 ## 3. Get the image
 
-_To be written._
+```bash
+docker pull firesimulations/gnina:1.3.3-cuda12.8-r1
+docker pull firesimulations/gnina@sha256:<digest of the release note>   # byte-exact; preferred in papers
+```
+
+Without Docker Hub, download the archive from the Zenodo record of the tag and follow [load an image from Zenodo](../../getting-started/load-from-zenodo.md). See also [verify an image](../../getting-started/verify-an-image.md).
+
+This image needs an NVIDIA driver and Docker GPU support: see [NVIDIA GPU setup](../../getting-started/nvidia-gpu-containers.md).
 
 ## 4. Quick start
 
-_To be written._
+```bash
+docker run --rm --gpus all firesimulations/gnina:1.3.3-cuda12.8-r1 --version
+```
+
+=== "Linux / WSL"
+
+    ```bash
+    docker run --rm --gpus all -u "$(id -u):$(id -g)" -v "$PWD:/workspace" firesimulations/gnina:1.3.3-cuda12.8-r1 -r receptor.pdb -l ligand.sdf --autobox_ligand ligand.sdf -o out.sdf
+    ```
+
+=== "PowerShell"
+
+    ```powershell
+    docker run --rm --gpus all -v "${PWD}:/workspace" firesimulations/gnina:1.3.3-cuda12.8-r1 -r receptor.pdb -l ligand.sdf --autobox_ligand ligand.sdf -o out.sdf
+    ```
+
+The entrypoint is `gnina`: the arguments after the image name are GNINA's arguments (`--version`, `--help`). To run something else, override it with `--entrypoint`. The image runs as root unless you pass `-u`. The working directory is `/workspace`.
 
 ## 5. What is inside
 
-_To be written._
+| Component | Version |
+| --- | --- |
+| GNINA | 1.3.3, static CUDA 12.8 executable from https://github.com/gnina/gnina/releases/download/v1.3.3/gnina.cuda12.8.static (SHA-256 `3340c1f49cd3c7c84d8699182a1c6af13c7fa2a22448d1204640446106f72172`) |
+| CUDA and cuDNN libraries | from the PyTorch wheels of the ml-qsar base (listed in `/etc/ld.so.conf.d`) |
+| Base | the ml-qsar image (Python 3.12 stack) |
+
+The complete package list is `software-versions.txt` in each Zenodo record; the SBOM is `sbom.spdx.json`.
 
 ## 6. Usage guide
 
-_To be written._
+```bash
+# dock one ligand into the box defined by a reference ligand
+docker run --rm --gpus all -u "$(id -u):$(id -g)" -v "$PWD:/workspace" firesimulations/gnina:1.3.3-cuda12.8-r1 \
+  -r receptor.pdb -l ligand.sdf --autobox_ligand reference.sdf --exhaustiveness 8 --num_modes 9 --seed 1 -o out.sdf
+```
+
+The output SDF contains the poses with `minimizedAffinity`, `CNNscore` and `CNNaffinity` fields. Options are described by `--help` and the GNINA documentation. For reproducible docking fix `--seed`. The release check ran a small docking job (a short peptide fragment as receptor, ethanol as ligand, `--seed 1`, `--exhaustiveness 2`, one CPU) and verified that an output with CNN scores was written. Scores are model predictions that need a target-specific benchmark before use.
 
 ## 7. Input and output conventions
 
-_To be written._
+| Item | Value |
+| --- | --- |
+| Working directory | `/workspace` |
+| Inputs | receptor PDB, ligands SDF/MOL2/PDBQT |
+| Outputs | SDF with scores |
+| Exit status | non-zero on failure |
 
 ## 8. Performance and resources
 
-_To be written._
+CNN scoring uses the GPU; `--cpu` sets the CPU threads for the search. Time grows with exhaustiveness and the number of ligands.
 
 ## 9. Verification
 
-_To be written._
+```bash
+docker run --rm --gpus all firesimulations/gnina:1.3.3-cuda12.8-r1 --version
+```
+
+Expected: `gnina v1.3.3`. The release pipeline also ran the docking check above as root and as uid 4242 on a read-only root file system, with a GPU.
+
+The release pipeline additionally ran the image's smoke test as the image user and as uid 4242 on a read-only root file system, scanned the image for fixable critical or high vulnerabilities and for embedded secrets, and recorded the results in the release note and in `smoke-test-report.txt` of the Zenodo record.
 
 ## 10. Reproducibility checklist for a paper
 
-_To be written._
+Record: the tag, the digest and the version DOI of the release note; the exact command lines; the SHA-256 of every input file; the exact command line including `--seed`, the receptor and ligand files' hashes, the box definition, and the GPU model and driver.
 
 ## 11. How to cite
 
-_To be written._
+Cite the version DOI of the tag from the [release notes](releases/index.md) and the original publications of the programs you used:
+
+- **GNINA:** McNutt, A. T. et al. (2021). GNINA 1.0: molecular docking with deep learning. *J. Cheminform.* 13, 43. https://doi.org/10.1186/s13321-021-00522-2 and the GNINA 1.3 publication (McNutt et al., 2025, *J. Cheminform.*)
+- the publications of AutoDock Vina and smina on which GNINA builds, as described in the GNINA documentation.
 
 ## 12. Licences and source offer
 
-Components and licences: GPL-2.0 and Apache-2.0 (GNINA, unmodified upstream binary); NVIDIA CUDA runtime wheels under the NVIDIA EULA.
+GNINA is distributed under **GPL-2.0 and Apache-2.0** (as stated by the upstream project); this image contains the **unmodified upstream binary**. The NVIDIA CUDA/cuDNN libraries from the ml-qsar base fall under the NVIDIA EULA; other packages are described in the [ml-qsar manual](../ml-qsar/manual.md).
 
-The build recipe of this image is not distributed. Upstream source locations and checksums are listed here when this manual is completed.
+**Source offer.** Source: https://github.com/gnina/gnina (release v1.3.3). On request to the maintainer, the same source will be provided for three years from the release date. The build recipe of this image is not distributed; it only adds the verified upstream binary to the ml-qsar image.
 
 ## 13. Known limits and troubleshooting
 
-_To be written._
+- CNN scoring needs a GPU.
+- The executable is large (about 2 GB).
+- Docking scores are predictions; validate on your target before using them for selection.
 
 ## 14. Changelog
 
-_To be written._
+| Tag | Date | Change |
+| --- | --- | --- |
+| `1.3.3-cuda12.8-r1` | 2026-11-28 | first release |

@@ -1,62 +1,125 @@
 # OpenFE 1.13.0 free-energy container image (CUDA 11.8)
 
-!!! warning "Draft"
-    This manual is a stub. Status: not yet written. Repository: `firesimulations/free-energy`; current tag: `1.13.0-cuda11.8-r1`.
-
 ## 1. What this image is
 
-Programs: OpenFE 1.13.0, OpenMM see manual. Needs an NVIDIA GPU (`--gpus all`).
+`firesimulations/free-energy:1.13.0-cuda11.8-r1` is **OpenFE 1.13.0** (relative and absolute binding free energies) on **OpenMM 8.2.0 with the CUDA platform**, with openmmtools, openmmforcefields, AmberTools 24.8, openff-toolkit and pymbar, installed from OpenFE's own release lock. An **NVIDIA GPU is required** for real runs (`--gpus all`); without a GPU only the CPU platform is available. Python 3.12.15, `linux/amd64`. **Supported GPUs:** the OpenMM build uses CUDA 11.8, so GPUs up to Hopper (compute capability 9.0: RTX 20/30/40, A100, H100) work; **Blackwell (RTX 50 series, compute capability 12.0) is not supported by this image.**
 
 ## 2. Tags and versions
 
-See [release notes](releases/index.md).
+| Tag | Contents |
+| --- | --- |
+| `1.13.0-cuda11.8-r1` | OpenFE 1.13.0, OpenMM 8.2.0 (CUDA 11.8 build) |
+
+Tag pattern: `<OpenFE release>-cuda<toolkit>-r<N>`; a later CUDA line is a separate tag series.
+
+A published tag never changes; a changed image gets the next `-rN` ([tags and revisions](../../concepts/tags-and-revisions.md)). Digests and DOIs: [release notes](releases/index.md).
 
 ## 3. Get the image
 
-_To be written._
+```bash
+docker pull firesimulations/free-energy:1.13.0-cuda11.8-r1
+docker pull firesimulations/free-energy@sha256:<digest of the release note>   # byte-exact; preferred in papers
+```
+
+Without Docker Hub, download the archive from the Zenodo record of the tag and follow [load an image from Zenodo](../../getting-started/load-from-zenodo.md). See also [verify an image](../../getting-started/verify-an-image.md).
+
+This image needs an NVIDIA driver (CUDA 11.8 or newer supported) and Docker GPU support: see [NVIDIA GPU setup](../../getting-started/nvidia-gpu-containers.md).
 
 ## 4. Quick start
 
-_To be written._
+```bash
+docker run --rm --gpus all firesimulations/free-energy:1.13.0-cuda11.8-r1 python -m openmm.testInstallation
+```
+
+=== "Linux / WSL"
+
+    ```bash
+    docker run --rm --gpus all -u "$(id -u):$(id -g)" -v "$PWD:/workspace" firesimulations/free-energy:1.13.0-cuda11.8-r1 openfe --help
+    ```
+
+=== "PowerShell"
+
+    ```powershell
+    docker run --rm --gpus all -v "${PWD}:/workspace" firesimulations/free-energy:1.13.0-cuda11.8-r1 openfe --help
+    ```
+
+There is no entrypoint: the command follows the image name. The working directory is `/workspace`. Pass `-u "$(id -u):$(id -g)"` so that files belong to you; caches and configuration go to `/tmp`, so any user id and a read-only root file system work. `OMP_NUM_THREADS` is 1 by default; `OPENMM_CPU_THREADS` sets the threads of the CPU platform.
 
 ## 5. What is inside
 
-_To be written._
+| Part | Version |
+| --- | --- |
+| OpenFE | 1.13.0 |
+| OpenMM / CUDA | 8.2.0 (CUDA 11.8 build) / cudatoolkit 11.8.0 |
+| openmmtools, openmmforcefields, openff-toolkit, pymbar | 0.26.0, 0.15.1, 0.19.0, 4.2.0 |
+| AmberTools, RDKit | 24.8, 2025.09.6 |
+| Python, NumPy | 3.12.15, 2.5.4 (387 packages in total) |
+
+The packages come from the official OpenFE release lock `openfe-1.13.0-conda-lock.yml` (https://github.com/OpenFreeEnergy/openfe/releases/tag/v1.13.0, SHA-256 `316b313f6377e02474b06f0072ce733bfe1915bb2eda4ebaf8fedaa57b547e6f`). **One deviation:** four leaf libraries were raised to fixed versions because a vulnerability scan reported critical or high findings for the October lock (Pillow 12.3.0 to 13.0.0, certifi 2026.7.22 to 2026.10.23, Brotli 1.2.0 to 1.2.1, filelock 4.1.1 to 4.2.12, and their direct dependants). OpenFE and OpenMM are unchanged. AmberTools here is 24.8 while the cadd-prep image has 26.0: prepare parameters there and hand them over as files.
+
+The complete package list is `software-versions.txt` in each Zenodo record; the SBOM is `sbom.spdx.json`.
 
 ## 6. Usage guide
 
-_To be written._
+```bash
+fe() { docker run --rm --gpus all -u "$(id -u):$(id -g)" -v "$PWD:/workspace" firesimulations/free-energy:1.13.0-cuda11.8-r1 "$@"; }
+fe openfe plan-rbfe-network -M ligands/ -p protein.pdb -o network                         # plan: one JSON per leg
+fe openfe quickrun network/transformations/<leg>.json -o results/<leg>.json -d results/<leg>   # run one leg on the GPU
+fe python script.py                                                                        # Python with openfe, openmm, openmmtools, openff-toolkit, pymbar
+fe python -m openmm.testInstallation                                                       # platforms; CUDA must appear
+```
+
+The OpenFE documentation (https://docs.openfree.energy/) is the command reference; tutorials with example data: `openfe fetch rbfe-tutorial` (needs internet). Each leg of a real calculation takes hours on one GPU: use `docker run -d` and keep the results folder on a mounted volume. Non-standard residues and cofactors of your receptor must be parameterised before planning.
 
 ## 7. Input and output conventions
 
-_To be written._
+| Item | Value |
+| --- | --- |
+| Working directory | `/workspace` |
+| Threads | `OMP_NUM_THREADS` (1), `OPENMM_CPU_THREADS` |
+| Caches, `HOME`, `USER` | set to values that work for any uid |
 
 ## 8. Performance and resources
 
-_To be written._
+Real legs are GPU-bound and take hours. The image tests used an NVIDIA RTX 3060; performance on other GPUs differs.
 
 ## 9. Verification
 
-_To be written._
+```bash
+docker run --rm --gpus all firesimulations/free-energy:1.13.0-cuda11.8-r1 python -m openmm.testInstallation
+docker run --rm --gpus all firesimulations/free-energy:1.13.0-cuda11.8-r1 bash /opt/tests/smoke.sh
+```
+
+Expected: the platforms Reference, CPU and **CUDA**; forces agree on all platforms. Maintainers' results before release (19 Nov 2026, RTX 3060, driver 621.24): 13 of 13 checks with the GPU (Lennard-Jones energy equals the analytic value on every platform to 1e-4 relative; Reference versus CUDA median force difference 6.7e-6; `plan-rbfe-network` runs), also as uid 4242 on a read-only root file system; OpenFE's own fast test set: 1970 passed, 139 skipped, 0 failed; no fixable critical or high vulnerabilities.
+
+The release pipeline additionally ran the image's smoke test as the image user and as uid 4242 on a read-only root file system, scanned the image for fixable critical or high vulnerabilities and for embedded secrets, and recorded the results in the release note and in `smoke-test-report.txt` of the Zenodo record.
 
 ## 10. Reproducibility checklist for a paper
 
-_To be written._
+Record: the tag, the digest and the version DOI of the release note; the exact command lines; the SHA-256 of every input file; the OpenFE protocol settings, the planned network JSON files, the random seeds, the GPU model and driver, and the platform used (CUDA, mixed precision).
 
 ## 11. How to cite
 
-_To be written._
+Cite the version DOI of the tag from the [release notes](releases/index.md) and the original publications of the programs you used:
+
+- **OpenFE:** see https://docs.openfree.energy/ for the current citation recommendation.
+- **OpenMM:** Eastman, P. et al. (2017). OpenMM 7: Rapid development of high performance algorithms for molecular dynamics. *PLoS Comput. Biol.* 13, e1005659. https://doi.org/10.1371/journal.pcbi.1005659
+- and openmmtools, openmmforcefields, the Open Force Field, pymbar and AmberTools as appropriate.
 
 ## 12. Licences and source offer
 
-Components and licences: MIT (OpenFE, OpenMM); NVIDIA CUDA EULA; per package list.
+OpenFE and OpenMM are MIT-licensed; AmberTools 24.8 components carry their own licences (some with restrictions; check them for your use); the CUDA runtime libraries from the conda packages fall under the NVIDIA licence. Per-package licences are listed in `THIRD_PARTY_LICENSES.txt` and the SBOM of the Zenodo record.
 
-The build recipe of this image is not distributed. Upstream source locations and checksums are listed here when this manual is completed.
+**Source offer.** All packages come from conda-forge at the exact builds recorded in `software-versions.txt`; sources are available from the upstream projects and the conda-forge feedstocks. On request to the maintainer, the corresponding source of any GPL/LGPL package will be provided for three years from the release date. The build recipe is not distributed.
 
 ## 13. Known limits and troubleshooting
 
-_To be written._
+- **Blackwell GPUs (compute capability 12.0) are not supported**; a later image with a newer CUDA toolkit will be published as a separate tag series when OpenFE publishes a lock for it.
+- Tested on one GPU model (RTX 3060); not tested on multi-GPU hosts.
+- Not tested: your receptor's non-standard residues or cofactors, long production runs.
 
 ## 14. Changelog
 
-_To be written._
+| Tag | Date | Change |
+| --- | --- | --- |
+| `1.13.0-cuda11.8-r1` | 2026-11-28 | first release |

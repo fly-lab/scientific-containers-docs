@@ -1,62 +1,125 @@
 # Machine-learning QSAR and ADMET container image (CUDA 12.8)
 
-!!! warning "Draft"
-    This manual is a stub. Status: not yet written. Repository: `firesimulations/ml-qsar`; current tag: `1.0-cuda12.8-r1`.
-
 ## 1. What this image is
 
-Programs: PyTorch 2.8.0, RDKit 2026.9.2. Needs an NVIDIA GPU (`--gpus all`).
+`firesimulations/ml-qsar:1.0-cuda12.8-r1` is a Python 3.12 chemistry and machine-learning stack for QSAR and ADMET work on an NVIDIA GPU: **RDKit, DeepChem, PyTorch 2.8.0 (CUDA 12.8 wheels), PyTorch Geometric, scikit-learn, XGBoost, LightGBM, Optuna, SHAP, UMAP and ADMET-AI**, with ChEMBL and PubChem clients. The exact versions come from a locked dependency resolution. A recent NVIDIA driver is needed (`--gpus all`); the CUDA libraries are inside the image. Linux `amd64` only. The [ESM](../esm/manual.md) and [GNINA](../gnina/manual.md) images are built on top of it.
 
 ## 2. Tags and versions
 
-See [release notes](releases/index.md).
+| Tag | Contents |
+| --- | --- |
+| `1.0-cuda12.8-r1` | the stack below |
+
+Tag pattern: `<stack line>-cuda<CUDA of the PyTorch wheels>-r<N>`; the line `1.0` is the version of the locked stack.
+
+A published tag never changes; a changed image gets the next `-rN` ([tags and revisions](../../concepts/tags-and-revisions.md)). Digests and DOIs: [release notes](releases/index.md).
 
 ## 3. Get the image
 
-_To be written._
+```bash
+docker pull firesimulations/ml-qsar:1.0-cuda12.8-r1
+docker pull firesimulations/ml-qsar@sha256:<digest of the release note>   # byte-exact; preferred in papers
+```
+
+Without Docker Hub, download the archive from the Zenodo record of the tag and follow [load an image from Zenodo](../../getting-started/load-from-zenodo.md). See also [verify an image](../../getting-started/verify-an-image.md).
+
+This image needs an NVIDIA driver and Docker GPU support: see [NVIDIA GPU setup](../../getting-started/nvidia-gpu-containers.md).
 
 ## 4. Quick start
 
-_To be written._
+```bash
+docker run --rm --gpus all -e OMP_NUM_THREADS=2 firesimulations/ml-qsar:1.0-cuda12.8-r1
+```
+
+=== "Linux / WSL"
+
+    ```bash
+    docker run --rm --gpus all -u "$(id -u):$(id -g)" -v "$PWD:/workspace" -w /workspace -e HOME=/tmp -e NUMBA_CACHE_DIR=/tmp/numba firesimulations/ml-qsar:1.0-cuda12.8-r1 python workflow.py
+    ```
+
+=== "PowerShell"
+
+    ```powershell
+    docker run --rm --gpus all -v "${PWD}:/workspace" -w /workspace firesimulations/ml-qsar:1.0-cuda12.8-r1 python workflow.py
+    ```
+
+The default command runs the image's smoke test (chemistry and API imports, classical model fits, Optuna, SHAP, UMAP, a CUDA graph convolution and local ADMET-AI inference). The image runs as root unless you pass `-u`; when you run as another user or with a read-only root file system, set `-e HOME=/tmp -e NUMBA_CACHE_DIR=/tmp/numba` (numba needs a writable cache). The working directory is `/workspace`.
 
 ## 5. What is inside
 
-_To be written._
+| Package | Version |
+| --- | --- |
+| Python | 3.12 |
+| PyTorch, PyTorch Geometric | 2.8.0+cu128, 2.7.0 |
+| RDKit, DeepChem, ADMET-AI | 2026.9.2, 2.8.1.dev20260821122258, 2.0.1 |
+| scikit-learn, XGBoost, LightGBM | 1.9.1, 3.4.1, 4.7.0 |
+| Optuna, SHAP, UMAP | 5.1.0, 0.48.0, 0.5.12 |
+| NumPy | 1.26.4 |
+| ChEMBL web-resource client, PubChemPy | 0.10.9, 1.0.5 |
+
+The DeepChem version is a development release that declares Python 3.12 support; its NumPy constraint also decides the SHAP and UMAP versions. PyTorch takes its CUDA 12.8 build from the official wheel index. Base: `python:3.12-slim-bookworm`.
+
+The complete package list is `software-versions.txt` in each Zenodo record; the SBOM is `sbom.spdx.json`.
 
 ## 6. Usage guide
 
-_To be written._
+```bash
+docker run --rm --gpus all -u "$(id -u):$(id -g)" -v "$PWD:/workspace" -w /workspace -e HOME=/tmp -e NUMBA_CACHE_DIR=/tmp/numba firesimulations/ml-qsar:1.0-cuda12.8-r1 python path/to/workflow.py
+```
+
+The built-in smoke test is a good first example of the APIs. ChEMBL client start-up needs a live API and is not part of it. **ADMET-AI outputs are model predictions**, not measurements.
 
 ## 7. Input and output conventions
 
-_To be written._
+| Item | Value |
+| --- | --- |
+| Working directory | `/workspace` |
+| Environment | `HOME`, `NUMBA_CACHE_DIR` must point to a writable folder when not running as root |
+| Threads | `OMP_NUM_THREADS` |
+| Exit status | the exit status of your command |
 
 ## 8. Performance and resources
 
-_To be written._
+GPU work uses CUDA 12.8; any NVIDIA GPU supported by that PyTorch build works with a recent driver. Set `OMP_NUM_THREADS` for repeatable CPU timings.
 
 ## 9. Verification
 
-_To be written._
+```bash
+docker run --rm --gpus all -e OMP_NUM_THREADS=2 firesimulations/ml-qsar:1.0-cuda12.8-r1
+```
+
+The command must finish without an error and print the package versions, including `Local ADMET smoke passed`. The release pipeline ran it with a GPU as root and as uid 4242 on a read-only root file system (with `HOME` and `NUMBA_CACHE_DIR` set to `/tmp`).
+
+The release pipeline additionally ran the image's smoke test as the image user and as uid 4242 on a read-only root file system, scanned the image for fixable critical or high vulnerabilities and for embedded secrets, and recorded the results in the release note and in `smoke-test-report.txt` of the Zenodo record.
 
 ## 10. Reproducibility checklist for a paper
 
-_To be written._
+Record: the tag, the digest and the version DOI of the release note; the exact command lines; the SHA-256 of every input file; the package versions printed by the smoke test, the random seeds of every library (NumPy, PyTorch, scikit-learn, XGBoost, LightGBM, Optuna), the GPU model and driver, and whether deterministic algorithms were enabled. GPU results are not bit-identical between GPU models.
 
 ## 11. How to cite
 
-_To be written._
+Cite the version DOI of the tag from the [release notes](releases/index.md) and the original publications of the programs you used:
+
+- **RDKit:** cite as requested at https://www.rdkit.org/
+- **PyTorch:** Paszke, A. et al. (2019). PyTorch: An imperative style, high-performance deep learning library. *NeurIPS 32*.
+- **ADMET-AI:** Swanson, K. et al. (2024). ADMET-AI: a machine learning ADMET platform for evaluation of large-scale chemical libraries. *Bioinformatics* 40, btae416.
+- and DeepChem, scikit-learn, XGBoost, LightGBM, Optuna, SHAP, UMAP and PyTorch Geometric as you use them.
 
 ## 12. Licences and source offer
 
-Components and licences: mixed open-source licences per package; NVIDIA CUDA runtime wheels under the NVIDIA EULA.
+Mixed open-source licences per package (BSD-3-Clause for PyTorch, RDKit, scikit-learn and UMAP; MIT for DeepChem, ADMET-AI, LightGBM, Optuna, SHAP and PyTorch Geometric; Apache-2.0 for XGBoost, among others). The NVIDIA CUDA runtime libraries that PyTorch brings as wheels fall under the **NVIDIA EULA**. Per-package licences are in `THIRD_PARTY_LICENSES.txt` and the SBOM of the Zenodo record.
 
-The build recipe of this image is not distributed. Upstream source locations and checksums are listed here when this manual is completed.
+**Source offer.** All Python packages are downloaded from PyPI and the PyTorch wheel index at the exact versions in section 5 (the complete lock is in `software-versions.txt`); sources are available from the upstream projects. On request to the maintainer, the corresponding source of any GPL/LGPL component will be provided for three years from the release date. The build recipe is not distributed.
 
 ## 13. Known limits and troubleshooting
 
-_To be written._
+- A GPU is required for the default smoke test.
+- The image runs as root by default; for other users or a read-only root file system set `HOME` and `NUMBA_CACHE_DIR` (section 4).
+- The image has no compiler; installing packages at run time is not supported.
+- Model predictions (ADMET-AI) carry model uncertainty.
 
 ## 14. Changelog
 
-_To be written._
+| Tag | Date | Change |
+| --- | --- | --- |
+| `1.0-cuda12.8-r1` | 2026-11-28 | first release |
