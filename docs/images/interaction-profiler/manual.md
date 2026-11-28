@@ -97,17 +97,17 @@ Record: the tag, the digest and the version DOI of the release note; the exact c
 <!-- BEGIN cite -->
 **Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
 
-> Noor, D. H. (2026). *PLIP 3.0.1 interaction profiler container image* (Version 3.0.1-r1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24616058
+> Noor, D. H. (2026). *PLIP 3.0.1 interaction profiler container image* (Version 3.0.1-r1+doc2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24628531
 
 ```bibtex
-@software{scdoc_interaction_profiler_3_0_1_r1,
+@software{scdoc_interaction_profiler_3_0_1_r1_doc2,
   author    = {Noor, Dilwar Hossain},
   title     = {PLIP 3.0.1 interaction profiler container image},
-  version   = {3.0.1-r1},
+  version   = {3.0.1-r1+doc2},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.24616058},
-  url       = {https://doi.org/10.5281/zenodo.24616058}
+  doi       = {10.5281/zenodo.24628531},
+  url       = {https://doi.org/10.5281/zenodo.24628531}
 }
 ```
 

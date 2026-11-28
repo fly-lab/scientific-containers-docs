@@ -1,7 +1,7 @@
 line: interaction-profiler
 repository: firesimulations/interaction-profiler
 tag: 3.0.1-r1
-status: published
+status: superseded
 digest_index: sha256:256c9be03d1dfb33853fbe99599fb756535d52d19e59cfc2b3f4f8657d37afa5
 platforms:
   linux/amd64: sha256:4c68945086dfbbcb1a9f7442988e802a70450c58debe42d6b05042c395d5ffa7
@@ -23,4 +23,4 @@ verified:
   smoke_uid4242_readonly: pass
   scan: pass
 licence_policy: full
-superseded_by: null
+superseded_by: 10.5281/zenodo.24628531

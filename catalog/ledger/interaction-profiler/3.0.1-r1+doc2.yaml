@@ -1,0 +1,32 @@
+line: interaction-profiler
+repository: firesimulations/interaction-profiler
+tag: 3.0.1-r1
+status: published
+digest_index: sha256:256c9be03d1dfb33853fbe99599fb756535d52d19e59cfc2b3f4f8657d37afa5
+platforms:
+  linux/amd64: sha256:4c68945086dfbbcb1a9f7442988e802a70450c58debe42d6b05042c395d5ffa7
+image_id: sha256:4c68945086dfbbcb1a9f7442988e802a70450c58debe42d6b05042c395d5ffa7
+archive:
+  file: interaction-profiler_3.0.1-r1.tar.gz
+  sha256: 84f725c706638e3785dc12f8d37a4d91e293f2954a4b4805200ed270ca4ca4f4
+  bytes: 548865255
+zenodo:
+  env: prod
+  record_id: 24628531
+  version_doi: 10.5281/zenodo.24628531
+  concept_doi: 10.5281/zenodo.24616057
+manual: images/interaction-profiler/manual/
+release_note: images/interaction-profiler/releases/3.0.1-r1-doc2/
+verified:
+  date: '2026-11-28'
+  smoke: pass
+  smoke_uid4242_readonly: pass
+  scan: pass
+licence_policy: full
+superseded_by: null
+version_label: 3.0.1-r1+doc2
+doc_revision: 2
+supersedes: 10.5281/zenodo.24616058
+doc_revision_reason: the citation section of the manual now names this record first
+  and the programs second; README.md uses the same author name form as Zenodo; the
+  reference wording is aligned in all files
