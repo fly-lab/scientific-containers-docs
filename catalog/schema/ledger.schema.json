@@ -18,6 +18,10 @@
     "release_note": {"type": "string"},
     "verified": {"type": "object", "required": ["date", "smoke"], "properties": {"date": {"type": "string"}, "smoke": {"enum": ["pass", "fail", "none"]}, "smoke_uid4242_readonly": {"enum": ["pass", "fail", "none"]}, "scan": {"enum": ["pass", "fail", "none"]}}},
     "licence_policy": {"enum": ["full", "docs-only", "hold"]},
-    "superseded_by": {"type": ["string", "null"]}
+    "superseded_by": {"type": ["string", "null"]},
+    "version_label": {"type": "string"},
+    "doc_revision": {"type": "integer", "minimum": 2},
+    "supersedes": {"type": "string"},
+    "doc_revision_reason": {"type": "string"}
   }
 }

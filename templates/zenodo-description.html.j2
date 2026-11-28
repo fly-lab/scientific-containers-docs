@@ -2,3 +2,5 @@
 <p>The record contains the registry manifest and digests, the package and version list taken from inside the image, an SPDX software bill of materials, a smoke-test report, third-party licence texts, a snapshot of the manual, citation files and SHA-256 checksums{{ ", and the image archive (output of docker image save, loadable with docker load)" if archive_included }}.</p>
 <p>Manual: <a href="{{ manual_url }}">{{ manual_url }}</a>. Docker Hub: <a href="{{ hub_url }}">{{ repository }}:{{ tag }}</a>.</p>
 <p>The container build recipe is not publicly distributed. This record preserves the executable environment, not its build source. Third-party components remain under their own licences ({{ line.licences }}). Please cite this version-specific record and also the original publications of the programs you use.</p>
+{% if doc_revision %}<p><b>Documentation revision {{ doc_revision }}.</b> This version contains the same image (same registry digest) as the earlier version https://doi.org/{{ supersedes }}; the documentation files were corrected: {{ doc_revision_reason }}</p>
+{% endif %}

@@ -11,8 +11,9 @@ BEGIN, END = "<!-- BEGIN cite -->", "<!-- END cite -->"
 
 def bibtex(line: dict, project: dict, version_doi: str, year: int) -> str:
     a = project["authors"][0]
-    key = re.sub(r"[^A-Za-z0-9]+", "_", f"scdoc_{line['id']}_{line['tag']}")
-    return (f"@software{{{key},\n  author    = {{{a['name_zenodo']}}},\n  title     = {{{line['title']}}},\n  version   = {{{line['tag']}}},\n"
+    ver = line.get("version_label", line["tag"])
+    key = re.sub(r"[^A-Za-z0-9]+", "_", f"scdoc_{line['id']}_{ver}")
+    return (f"@software{{{key},\n  author    = {{{a['name_zenodo']}}},\n  title     = {{{line['title']}}},\n  version   = {{{ver}}},\n"
             f"  year      = {{{year}}},\n  publisher = {{Zenodo}},\n  doi       = {{{version_doi}}},\n  url       = {{https://doi.org/{version_doi}}}\n}}")
 
 
@@ -20,15 +21,16 @@ def block(line: dict, project: dict, version_doi: str | None, concept_doi: str |
     a = project["authors"][0]
     if not version_doi:
         return ("**Primary reference: this container image.** Cite the Zenodo record of the exact tag you used; its DOI is in the [release notes](releases/index.md).")
-    key = re.sub(r"[^A-Za-z0-9]+", "_", f"scdoc_{line['id']}_{line['tag']}")
+    ver = line.get("version_label", line["tag"])
+    key = re.sub(r"[^A-Za-z0-9]+", "_", f"scdoc_{line['id']}_{ver}")
     return (
         "**Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):\n\n"
-        f"> {a['name_apa']} ({year}). *{line['title']}* (Version {line['tag']}) [Computer software]. Zenodo. https://doi.org/{version_doi}\n\n"
+        f"> {a['name_apa']} ({year}). *{line['title']}* (Version {ver}) [Computer software]. Zenodo. https://doi.org/{version_doi}\n\n"
         "```bibtex\n"
         f"@software{{{key},\n"
         f"  author    = {{{a['name_zenodo']}}},\n"
         f"  title     = {{{line['title']}}},\n"
-        f"  version   = {{{line['tag']}}},\n"
+        f"  version   = {{{ver}}},\n"
         f"  year      = {{{year}}},\n"
         "  publisher = {Zenodo},\n"
         f"  doi       = {{{version_doi}}},\n"
@@ -60,14 +62,16 @@ def update_manual(line: dict, project: dict, version_doi: str | None, concept_do
 
 
 def run() -> int:
-    """Fill the reference block of every manual from the production ledger."""
+    """Fill the reference block of every manual from the production ledger (newest documentation revision of the current tag)."""
+    from .ledger import latest_entries
     project = load_yaml(CATALOG / "project.yaml")
+    entries = latest_entries([load_yaml(f) for f in sorted((CATALOG / "ledger").glob("*/*.yaml"))])
     n = 0
     for line in lines():
-        f = CATALOG / "ledger" / line["id"] / f"{line['tag']}.yaml"
-        if f.exists():
-            e = load_yaml(f)
-            update_manual(line, project, e["zenodo"]["version_doi"], e["zenodo"]["concept_doi"], int(str(e["verified"]["date"])[:4]))
+        e = entries.get((line["id"], line["tag"]))
+        if e:
+            l2 = {**line, "version_label": e.get("version_label", line["tag"])}
+            update_manual(l2, project, e["zenodo"]["version_doi"], e["zenodo"]["concept_doi"], int(str(e["verified"]["date"])[:4]))
         else:
             update_manual(line, project, None, None, 0)
         n += 1

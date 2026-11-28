@@ -50,12 +50,13 @@ def previous_record(env: str, line_id: str, key: str):
             if f.stem == key:
                 continue
             e = load_yaml(f)
-            if e["status"] in ("published", "superseded") and e["zenodo"]["env"] == env and f.stat().st_mtime > best_t:
-                best, best_t = e, f.stat().st_mtime
+            rid = int(e["zenodo"]["record_id"])
+            if e["status"] in ("published", "superseded") and e["zenodo"]["env"] == env and rid > best_t:
+                best, best_t = e, rid
     return best
 
 
-def run(line_id: str, *, env: str, tag: str | None = None, stop_after: str | None = None, yes_publish: bool = False, skip_scan: bool = False, label_suffix: str = "", keep: bool = False, push_docs: bool = False, refresh: bool = False) -> int:
+def run(line_id: str, *, env: str, tag: str | None = None, stop_after: str | None = None, yes_publish: bool = False, skip_scan: bool = False, label_suffix: str = "", keep: bool = False, push_docs: bool = False, refresh: bool = False, doc_revision: int | None = None, reason: str = "") -> int:
     ls = {l["id"]: l for l in lines()}
     if line_id not in ls:
         print(f"unknown line {line_id}; see catalog/images.yaml")
@@ -76,7 +77,20 @@ def run(line_id: str, *, env: str, tag: str | None = None, stop_after: str | Non
     if label_suffix and env != "sandbox":
         print("--label-suffix is for sandbox rehearsals only")
         return 2
-    key = line["tag"] + (f"+{label_suffix}" if label_suffix else "")
+    suffix = label_suffix or (f"doc{doc_revision}" if doc_revision else "")
+    key = line["tag"] + (f"+{suffix}" if suffix else "")
+    base_entry = None
+    if doc_revision:
+        if doc_revision < 2 or not reason:
+            print("--doc-revision needs a number >= 2 and --reason \"what was corrected\"")
+            return 2
+        bf = ledger_dir(env) / line_id / f"{line['tag']}.yaml"
+        if not bf.exists():
+            print(f"no published release of {line['tag']} in this environment; a documentation revision corrects an existing release")
+            return 2
+        base_entry = load_yaml(bf)
+        prev_doi = previous_record(env, line_id, key)["zenodo"]["version_doi"]
+        line.update(version_label=key, doc_revision=doc_revision, supersedes=prev_doi, doc_revision_reason=reason)
     st = State(env, line_id, key)
     if refresh:
         if st.done("publish"):
@@ -87,8 +101,8 @@ def run(line_id: str, *, env: str, tag: str | None = None, stop_after: str | Non
                 st.d["done"].remove(stage)
         st.save()
     rdir = pk.release_dir(ROOT, env, line)
-    if label_suffix:
-        rdir = rdir.with_name(rdir.name + f"+{label_suffix}")
+    if suffix:
+        rdir = rdir.with_name(rdir.name + f"+{suffix}")
     workdir = ROOT / "state" / env / line_id / f"{key}.work"
 
     def stop(stage: str) -> bool:
@@ -100,6 +114,9 @@ def run(line_id: str, *, env: str, tag: str | None = None, stop_after: str | Non
     print(f"   index {resolved['digest_index']}\n   platforms {resolved['platforms']}")
     if st.d.get("digest_index") and st.d["digest_index"] != resolved["digest_index"]:
         print("ERROR: the tag now points to a different digest than in this run's state. A release tag must never move.")
+        return 1
+    if base_entry and base_entry["digest_index"] != resolved["digest_index"]:
+        print("ERROR: a documentation revision must keep the image: the tag now points to a different digest than the published release.")
         return 1
     st.d["digest_index"] = resolved["digest_index"]
     st.mark("resolve")
@@ -237,7 +254,7 @@ def run(line_id: str, *, env: str, tag: str | None = None, stop_after: str | Non
         if run_check != 0:
             print("   docs-check failed after writing release files; not committing")
             return 1
-        docsync.commit_and_tag(ROOT, line_id, line["tag"], st.d["version_doi"], paths, push=push_docs)
+        docsync.commit_and_tag(ROOT, line_id, key.replace("+", "-"), st.d["version_doi"], paths, push=push_docs)
 
     # 9b check the published record against the ledger
     say("9b check: published record vs ledger")
@@ -258,10 +275,12 @@ def write_ledger(env: str, line: dict, key: str, resolved: dict, report: dict, a
         "digest_index": resolved["digest_index"], "platforms": resolved["platforms"], "image_id": report["inspect"]["image_id"],
         "archive": archive,
         "zenodo": {"env": env, "record_id": sd["record_id"], "version_doi": sd["version_doi"], "concept_doi": sd["concept_doi"]},
-        "manual": f"images/{line['id']}/manual/", "release_note": f"images/{line['id']}/releases/{line['tag']}/",
+        "manual": f"images/{line['id']}/manual/", "release_note": f"images/{line['id']}/releases/{key.replace('+', '-')}/",
         "verified": {"date": dt.date.today().isoformat(), "smoke": report["smoke"]["image_user"]["result"], "smoke_uid4242_readonly": report["smoke"]["uid4242_readonly"]["result"], "scan": report["scan"].get("scan", "none") if report["scan"].get("scan") in ("pass", "fail") else "none"},
         "licence_policy": line["archive_policy"], "superseded_by": None,
     }
+    if line.get("doc_revision"):
+        entry.update(version_label=key, doc_revision=line["doc_revision"], supersedes=line["supersedes"], doc_revision_reason=line["doc_revision_reason"])
     path = ledger_dir(env) / line["id"] / f"{key}.yaml"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(yaml.safe_dump(entry, sort_keys=False))

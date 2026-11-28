@@ -62,7 +62,8 @@ def check_ledger(errors: list[str]):
         _validate(entry, "ledger.schema.json", rel, errors)
         if entry.get("line") not in known:
             errors.append(f"{rel}: unknown line {entry.get('line')}")
-        if f"{entry.get('tag')}.yaml" != f.name or entry.get("line") != f.parent.name:
+        stem_tag = f.stem.split("+doc")[0]
+        if stem_tag != entry.get("tag") or entry.get("line") != f.parent.name or f.stem != entry.get("version_label", entry.get("tag")):
             errors.append(f"{rel}: path does not match line/tag inside the file")
         if entry.get("status") in ("published", "superseded"):
             seen.add(rel)
@@ -73,7 +74,7 @@ def check_ledger(errors: list[str]):
             # freeze rule: only `status` and `superseded_by` may change after publication
             if rec.get("frozen_sha256") != frozen_digest(entry):
                 errors.append(f"{rel}: a published ledger entry was changed (frozen fields differ from INDEX.json)")
-            note = DOCS / "images" / entry["line"] / "releases" / f"{entry['tag']}.md"
+            note = DOCS / "images" / entry["line"] / "releases" / f"{f.stem.replace('+', '-')}.md"
             if not note.is_file():
                 errors.append(f"{rel}: release note {note.relative_to(ROOT)} is missing")
             elif rec.get("release_note_sha256") != sha256_file(note):

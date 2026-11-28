@@ -1,4 +1,4 @@
-# {{ title }}: {{ tag }}
+# {{ title }}: {{ version_label }}
 
 | Item | Value |
 | --- | --- |
@@ -11,7 +11,10 @@
 | Manual | [manual](../manual.md) |
 {% if archive %}| Archive (Zenodo) | `{{ archive.file }}`, SHA-256 `{{ archive.sha256 }}` |
 {% endif %}
-## Get exactly this release
+{% if doc_revision %}!!! note "Documentation revision {{ doc_revision }}"
+    This record has the same image as the earlier record of this tag (same digest). It replaces the earlier version {{ supersedes }} (https://doi.org/{{ supersedes }}), whose documentation files contained mistakes: {{ doc_revision_reason }}
+
+{% endif %}## Get exactly this release
 
 ```bash
 docker pull {{ repository }}@{{ amd64_digest }}
@@ -23,13 +26,13 @@ Smoke test as image user: {{ smoke_user }}. As uid 4242 on a read-only root file
 
 ## Cite
 
-{{ author.name_apa }} ({{ year }}). *{{ title }}* (Version {{ tag }}) [Computer software]. Zenodo. <https://doi.org/{{ version_doi }}>
+{{ author.name_apa }} ({{ year }}). *{{ title }}* (Version {{ version_label }}) [Computer software]. Zenodo. <https://doi.org/{{ version_doi }}>
 
 ```bibtex
 @software{ {{- bib_key }},
   author    = {{ '{' }}{{ author.name_zenodo }}{{ '}' }},
   title     = {{ '{' }}{{ title }}{{ '}' }},
-  version   = {{ '{' }}{{ tag }}{{ '}' }},
+  version   = {{ '{' }}{{ version_label }}{{ '}' }},
   year      = {{ '{' }}{{ year }}{{ '}' }},
   publisher = {Zenodo},
   doi       = {{ '{' }}{{ version_doi }}{{ '}' }}

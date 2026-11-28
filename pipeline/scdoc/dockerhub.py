@@ -15,12 +15,10 @@ LIMIT_FULL, LIMIT_SHORT = 25000, 100
 
 
 def ledger_entries() -> dict[str, dict]:
-    out = {}
-    for f in sorted((CATALOG / "ledger").glob("*/*.yaml")):
-        e = load_yaml(f)
-        if e["status"] in ("published", "superseded") and e["zenodo"]["env"] == "prod":
-            out[f"{e['repository']}:{e['tag']}"] = e
-    return out
+    from .ledger import latest_entries
+    raw = [load_yaml(f) for f in sorted((CATALOG / "ledger").glob("*/*.yaml"))]
+    raw = [e for e in raw if e["status"] in ("published", "superseded") and e["zenodo"]["env"] == "prod"]
+    return {f"{e['repository']}:{e['tag']}": e for e in latest_entries(raw).values()}
 
 
 def render(repo: str, *, include_pending: bool) -> tuple[str, str, int]:
@@ -44,8 +42,8 @@ def render(repo: str, *, include_pending: bool) -> tuple[str, str, int]:
             "tag": e["tag"], "title": l["title"], "manual_url": f"{site}images/{l['id']}/manual/",
             "doi_cell": f"[{doi}](https://doi.org/{doi})", "digest_cell": f"`{e['platforms'].get('linux/amd64', e['digest_index'])}`",
             "gpu": l["gpu"], "full": e.get("licence_policy", l["archive_policy"]) == "full", "note": l.get("policy_note"),
-            "bibtex": bib({**l, "tag": e["tag"]}, project, doi, int(year)),
-            "cite": f"{apa} ({year}). {l['title']} (Version {e['tag']}) [Computer software]. Zenodo. https://doi.org/{doi}",
+            "bibtex": bib({**l, "tag": e["tag"], "version_label": e.get("version_label", e["tag"])}, project, doi, int(year)),
+            "cite": f"{apa} ({year}). {l['title']} (Version {e.get('version_label', e['tag'])}) [Computer software]. Zenodo. https://doi.org/{doi}",
         })
     if include_pending:
         have = {(e["line"], e["tag"]) for e in entries}

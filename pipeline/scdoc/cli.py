@@ -17,6 +17,8 @@ def main(argv: list[str] | None = None) -> int:
     rel.add_argument("--tag")
     rel.add_argument("--stop-after", choices=["resolve", "verify", "package", "draft", "render", "upload"])
     rel.add_argument("--refresh", action="store_true", help="re-render and re-upload the files of an unpublished draft (README, citation, manual, PDF, checksums)")
+    rel.add_argument("--doc-revision", type=int, help="publish a corrected New version of an already released tag (same image, same digest); needs --reason")
+    rel.add_argument("--reason", default="", help="with --doc-revision: what was corrected (stated in the record)")
     rel.add_argument("--yes-publish", action="store_true")
     rel.add_argument("--skip-scan", action="store_true")
     rel.add_argument("--push-docs", action="store_true", help="prod only: push the release commit and tag to origin")
@@ -36,7 +38,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if args.cmd == "release":
         from .release import run as rrun
-        return rrun(args.line, env=args.env, tag=args.tag, stop_after=args.stop_after, yes_publish=args.yes_publish, skip_scan=args.skip_scan, label_suffix=args.label_suffix, push_docs=args.push_docs, refresh=args.refresh)
+        return rrun(args.line, env=args.env, tag=args.tag, stop_after=args.stop_after, yes_publish=args.yes_publish, skip_scan=args.skip_scan, label_suffix=args.label_suffix, push_docs=args.push_docs, refresh=args.refresh, doc_revision=args.doc_revision, reason=args.reason)
     if args.cmd == "dockerhub":
         from .dockerhub import run as drun
         return drun(args.repo, apply=args.apply, include_pending=args.include_pending)

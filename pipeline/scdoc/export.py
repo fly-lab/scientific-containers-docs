@@ -17,11 +17,13 @@ def collect() -> dict:
     site = project["site_url"]
     a = project["authors"][0]
     ls = lines()
-    entries = {}
-    for f in sorted((CATALOG / "ledger").glob("*/*.yaml")):
-        e = load_yaml(f)
-        if e["zenodo"]["env"] == "prod" and e["status"] in ("published", "superseded"):
-            entries[(e["line"], e["tag"])] = e
+    from .ledger import latest_entries
+    allrec = [load_yaml(f) for f in sorted((CATALOG / "ledger").glob("*/*.yaml"))]
+    allrec = [e for e in allrec if e["zenodo"]["env"] == "prod" and e["status"] in ("published", "superseded")]
+    entries = latest_entries(allrec)
+    earlier = {}
+    for e in allrec:
+        earlier.setdefault((e["line"], e["tag"]), []).append(e)
     errata_tags = {"foldseek:10-avx2-r1", "phylo:1.0-r1", "phylo-hmmer:1.0-hmmer-r1"}
     images = []
     for l in ls:
@@ -31,6 +33,9 @@ def collect() -> dict:
         repo, tag = l["repository"], l["tag"]
         doi, cdoi = e["zenodo"]["version_doi"], e["zenodo"]["concept_doi"]
         year = int(str(e["verified"]["date"])[:4])
+        label = e.get("version_label", tag)
+        prev = [{"version_doi": o["zenodo"]["version_doi"], "version_doi_url": "https://doi.org/" + o["zenodo"]["version_doi"], "record_url": f"https://zenodo.org/records/{o['zenodo']['record_id']}", "doc_revision": int(o.get("doc_revision", 1)), "status": o["status"]}
+                for o in earlier[(l["id"], tag)] if o is not e]
         amd64 = e["platforms"].get("linux/amd64", e["digest_index"])
         arch = e.get("archive")
         images.append({
@@ -46,13 +51,14 @@ def collect() -> dict:
                        "contains_image_archive": bool(arch), "archive": arch, "archive_policy": e.get("licence_policy", l["archive_policy"])},
             "documentation": {"manual_url": f"{site}images/{l['id']}/manual/", "release_note_url": f"{site}images/{l['id']}/releases/{tag}/",
                               "release_note_source": f"docs/images/{l['id']}/releases/{tag}.md"},
-            "citation": {"apa": f"{a['name_apa']} ({year}). {l['title']} (Version {tag}) [Computer software]. Zenodo. https://doi.org/{doi}",
-                         "bibtex": bibtex(l, project, doi, year),
+            "citation": {"apa": f"{a['name_apa']} ({year}). {l['title']} (Version {label}) [Computer software]. Zenodo. https://doi.org/{doi}",
+                         "bibtex": bibtex({**l, "version_label": label}, project, doi, year),
                          "note": "Primary reference = this Zenodo record; cite the original programs as secondary references (see the manual, section 11)."},
             "verification": {"date": str(e["verified"]["date"]), "smoke_test_image_user": e["verified"]["smoke"],
                              "smoke_test_uid4242_readonly": e["verified"].get("smoke_uid4242_readonly"), "scan": e["verified"].get("scan"),
                              "image_id": e.get("image_id")},
-            "ledger_status": e["status"], "known_issue": ("README.md and CITATION.cff inside this Zenodo record show the version DOI on the line 'Concept DOI'; see the errata page" if f"{l['id']}:{tag}" in errata_tags else None),
+            "version_label": label, "documentation_revision": int(e.get("doc_revision", 1)), "earlier_records_of_this_tag": prev,
+            "ledger_status": e["status"], "known_issue": ("README.md and CITATION.cff inside this Zenodo record show the version DOI on the line 'Concept DOI'; see the errata page" if (f"{l['id']}:{tag}" in errata_tags and not e.get("doc_revision")) else None),
         })
     src = None
     sf = CATALOG / "sources.yaml"

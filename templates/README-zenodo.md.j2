@@ -39,7 +39,7 @@ Smoke test as the image user: {{ smoke_user }}. Smoke test as uid 4242 on a read
 
 ## Cite
 
-{{ author.name_apa }} ({{ year }}). *{{ title }}* (Version {{ tag }}) [Computer software]. Zenodo. https://doi.org/{{ version_doi }}
+{{ author.name_apa }} ({{ year }}). *{{ title }}* (Version {{ version_label }}) [Computer software]. Zenodo. https://doi.org/{{ version_doi }}
 
 Please also cite the original publications of the programs you use ({% for p in line.programs %}{{ p.name }}{{ ", " if not loop.last }}{% endfor %}). `CITATION.cff` and `CITATION.bib` are included.
 

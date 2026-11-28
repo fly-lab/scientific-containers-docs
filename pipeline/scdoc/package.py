@@ -44,7 +44,9 @@ def context(line: dict, resolved: dict, report: dict | None, project: dict, *, e
         "smoke_user": smoke.get("image_user", {}).get("result", "none"),
         "smoke_ro": smoke.get("uid4242_readonly", {}).get("result", "none"),
         "archive_included": line["archive_policy"] == "full", "env": env,
-        "bib_key": re.sub(r"[^A-Za-z0-9]+", "_", f"scdoc_{line['id']}_{line['tag']}"),
+        "bib_key": re.sub(r"[^A-Za-z0-9]+", "_", f"scdoc_{line['id']}_{line.get('version_label', line['tag'])}"),
+        "version_label": line.get("version_label", line["tag"]), "doc_revision": line.get("doc_revision"), "supersedes": line.get("supersedes"),
+        "doc_revision_reason": line.get("doc_revision_reason", ""),
         "keywords": sorted(set(project.get("keywords_common", []) + line.get("keywords", []))),
     }
 
