@@ -54,7 +54,7 @@ def render(repo: str, *, include_pending: bool) -> tuple[str, str, int]:
     if not rows:
         return "", meta["summary"], 0
     text = jenv().get_template("dockerhub-overview.md.j2").render(
-        repository=repo, intro=meta["intro"], site=site, author_apa=project["authors"][0]["name_full"], rows=rows, example_tag=rows[-1]["tag"],
+        repository=repo, intro=meta["intro"], site=site, author_apa=project["authors"][0]["name_full"], logo=meta.get("logo"), rows=rows, example_tag=rows[-1]["tag"],
         archive_note=any(r["full"] for r in rows), archive_name=f"{repo_name(repo)}_{rows[-1]['tag']}", gpu_note=any(r["gpu"] for r in rows), notes=[r for r in rows if r["note"]])
     return text, meta["summary"], len(rows)
 

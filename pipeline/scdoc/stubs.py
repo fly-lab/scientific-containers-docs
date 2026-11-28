@@ -60,6 +60,17 @@ def run() -> int:
     for l in ls:
         rows.append(f"| {l['title']} | `{l['repository']}:{l['tag']}` | {'yes' if l['gpu'] else 'no'} | [manual]({l['id']}/manual.md) |")
     (DOCS / "images" / "README.md").write_text("# Images\n\nOne manual per image line. Release tags are immutable; see [tags and revisions](../concepts/tags-and-revisions.md).\n\n" + "\n".join(rows) + "\n", encoding="utf-8")
+    # logos and attribution page
+    repos = load_yaml(ROOT / "catalog" / "repositories.yaml")["repositories"]
+    rows = ["| Docker Hub repository | Logo | Project | Licence basis | Source |", "| --- | --- | --- | --- | --- |"]
+    for name, r in repos.items():
+        lg = r.get("logo")
+        if lg:
+            rows.append(f"| `firesimulations/{name}` | ![{lg['project']}](assets/logos/{lg['file']}){{ width=90 }} | {lg['project']} | {lg['licence']} | <{lg['source']}> |")
+    none = [n for n, r in repos.items() if not r.get("logo")]
+    (DOCS / "logos.md").write_text(
+        "# Logos and attribution\n\nThe logos on the Docker Hub pages of some repositories are the logos of the **upstream programs** inside the images. They are shown only to identify the program; they belong to their projects, and showing them does not imply endorsement by or affiliation with those projects. Names and logos are trademarks or property of their owners. Files were downloaded from the project repositories named below and resized (placed on a white background); no other change was made. The licence stated for each is the licence of the repository that contains the file, unless a separate logo licence is mentioned.\n\n"
+        + "\n".join(rows) + "\n\nNo logo is shown for: " + ", ".join(f"`{n}`" for n in none) + " (the project's logo is not available under an open licence that permits this use, or none exists).\n", encoding="utf-8")
     # nav block in mkdocs.yml
     nav = ["  - Images:", "      - Overview: images/README.md"]
     for l in ls:

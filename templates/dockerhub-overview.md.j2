@@ -1,5 +1,9 @@
 # {{ repository }}
 
+{% if logo %}![{{ logo.project }} logo]({{ site }}assets/logos/{{ logo.file }})
+
+*Logo of the {{ logo.project }} project, shown to identify the program inside the image; it belongs to that project and does not imply endorsement. Source and licence: {{ site }}logos/*
+{% endif %}
 {{ intro }}
 
 Manuals, release notes and citation files for every tag: **{{ site }}**. The container build recipes are not distributed.
