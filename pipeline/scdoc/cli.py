@@ -25,6 +25,9 @@ def main(argv: list[str] | None = None) -> int:
     dh.add_argument("--apply", action="store_true")
     dh.add_argument("--include-pending", action="store_true", help="dry run: also show tags without a published DOI")
     sub.add_parser("verify-published", help="every production release still resolves (DOI, digest, pages)")
+    sr = sub.add_parser("source-record", help="deposit the upstream source archives of the GPL/LGPL programs as one Zenodo record")
+    sr.add_argument("--env", choices=["sandbox", "prod"], default="sandbox")
+    sr.add_argument("--yes-publish", action="store_true")
     args = ap.parse_args(argv)
     if args.cmd == "release":
         from .release import run as rrun
@@ -35,6 +38,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "verify-published":
         from .verifypub import run as vrun
         return vrun()
+    if args.cmd == "source-record":
+        from .sources import run as srun
+        return srun(args.env, yes_publish=args.yes_publish)
     if args.cmd == "doctor":
         from .doctor import run
     elif args.cmd == "check":
