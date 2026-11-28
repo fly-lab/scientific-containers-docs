@@ -1,0 +1,36 @@
+# {{ repository }}
+
+{{ intro }}
+
+Manuals, release notes and citation files for every tag: **{{ site }}**. The container build recipes are not distributed.
+
+## Released tags (immutable; cite the version DOI of the tag you used)
+
+| Tag | What it is | Version DOI | Manual | Digest (linux/amd64) |
+| --- | --- | --- | --- | --- |
+{% for r in rows -%}
+| `{{ r.tag }}` | {{ r.title }} | {{ r.doi_cell }} | [manual]({{ r.manual_url }}) | {{ r.digest_cell }} |
+{% endfor %}
+## Get exactly this tag
+
+```bash
+docker pull {{ repository }}:{{ example_tag }}
+docker pull {{ repository }}@sha256:<digest from the table>     # byte-exact; preferred in papers
+{% if archive_note %}
+# without Docker Hub: download the archive from the DOI page, then
+sha256sum -c SHA256SUMS.txt && gzip -dc {{ archive_name }}.tar.gz | docker load
+{% endif %}```
+
+{% if gpu_note %}GPU tags need an NVIDIA GPU and `docker run --gpus all`.
+
+{% endif %}## How tags are named
+
+`<program version>[-<qualifier>]-r<N>`. A published tag is never changed; a changed image gets the next `-rN`. Details: {{ site }}concepts/tags-and-revisions/
+
+## Cite
+
+Cite the **version DOI** of the tag you used and the original publications of the programs inside. Ready-made citations are in each release note: {{ site }}
+
+## Source and licences
+
+Third-party licences and source locations: {{ site }}concepts/licences-and-source/ and the `THIRD_PARTY_LICENSES.txt` file of each Zenodo record.

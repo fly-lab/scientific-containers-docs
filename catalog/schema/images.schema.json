@@ -22,7 +22,7 @@
           "programs": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["name", "version"], "additionalProperties": false, "properties": {"name": {"type": "string"}, "version": {"type": "string"}}}},
           "licences": {"type": "string", "minLength": 3},
           "keywords": {"type": "array", "items": {"type": "string"}},
-          "smoke": {"type": "object", "required": ["cmd", "expect"], "additionalProperties": false, "properties": {"cmd": {"type": "array", "items": {"type": "string"}}, "expect": {"type": "string"}, "entrypoint": {"type": "string"}}}
+          "smoke": {"type": "object", "additionalProperties": false, "properties": {"cmd": {"type": "array", "items": {"type": "string"}}, "script": {"type": "string"}, "expect": {"type": "string"}, "entrypoint": {"type": "string"}}, "oneOf": [{"required": ["cmd", "expect"]}, {"required": ["script"]}]}
         },
         "if": {"properties": {"archive_policy": {"const": "hold"}}},
         "then": {"required": ["hold_reason"]}

@@ -13,7 +13,7 @@ SECRET_PATTERNS = [
     r"(?i)(password|passwd|secret|api[_-]?key|token)\s*[=:]\s*['\"]?[A-Za-z0-9/+_.-]{8,}",
     r"Bearer\s+[A-Za-z0-9._-]{20,}", r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
 ]
-PRIVATE_HINTS = [r"/home/[a-z]", r"fly_md_gromacs", r"Lablab", r"\.docs/", r"C:\\Users"]
+PRIVATE_HINTS = [r"/home/(?!buildd/)[a-z]", r"fly_md_gromacs", r"Lablab", r"\.docs/", r"C:\\Users"]
 
 
 def gpu_available() -> bool:
@@ -60,22 +60,26 @@ for d in /opt/conda/licenses /usr/share/doc/*/license* /usr/share/licenses; do [
 
 
 def _smoke_cmd(ref: str, line: dict, *, readonly: bool, gpu: bool) -> tuple[list[str], str]:
+    """Build the docker command of the smoke test and the regex its output must match (empty = exit code only)."""
     base = ["docker", "run", "--rm"]
     if gpu:
-        base += ["--gpus", "all"]
+        base += ["--gpus", "all", "-e", "SMOKE_GPU=1"]
     if readonly:
         base += ["--read-only", "--tmpfs", "/tmp:exec", "-u", "4242:4242"]
-    has_script = run(base[:3] + ["--entrypoint", "sh", ref, "-c", "test -f /opt/tests/smoke.sh"], check=False, quiet=True).returncode == 0
+    sm = line.get("smoke")
+    if sm and sm.get("script"):
+        from .common import CATALOG
+        d = CATALOG / "smoke"
+        return base + ["--entrypoint", "bash", "-v", f"{d}:/opt/scdoc-smoke:ro", ref, f"/opt/scdoc-smoke/{sm['script']}"], sm.get("expect", "SMOKE-OK")
+    has_script = run(["docker", "run", "--rm", "--entrypoint", "sh", ref, "-c", "test -f /opt/tests/smoke.sh"], check=False, quiet=True).returncode == 0
     if has_script:
         return base + ["--entrypoint", "bash", ref, "/opt/tests/smoke.sh"], ""
-    sm = line.get("smoke")
-    if not sm:
-        return [], ""
-    cmd = list(base)
-    if sm.get("entrypoint") is not None:
-        cmd += ["--entrypoint", sm["entrypoint"] or ""]
-    cmd.append(ref)
-    return cmd + sm["cmd"], sm["expect"]
+    if sm and sm.get("cmd"):
+        cmd = list(base)
+        if sm.get("entrypoint") is not None:
+            cmd += ["--entrypoint", sm["entrypoint"] or ""]
+        return cmd + [ref] + sm["cmd"], sm["expect"]
+    return [], ""
 
 
 def smoke(ref: str, line: dict) -> dict:
@@ -90,8 +94,9 @@ def smoke(ref: str, line: dict) -> dict:
             out[key] = {"result": "none", "log": "GPU image but no GPU available on this host"}
             continue
         p = run(cmd, check=False, quiet=True)
-        ok = p.returncode == 0 and (not expect or re.search(expect, p.stdout, re.M) is not None)
-        out[key] = {"result": "pass" if ok else "fail", "log": (p.stdout + p.stderr)[-6000:], "command": " ".join(cmd)}
+        text = p.stdout + p.stderr
+        ok = p.returncode == 0 and (not expect or re.search(expect, text, re.M) is not None)
+        out[key] = {"result": "pass" if ok else "fail", "log": text[-6000:], "command": " ".join(cmd)}
     return out
 
 

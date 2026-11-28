@@ -10,6 +10,7 @@ lines:
     programs: [{name: GROMACS, version: "2026.4"}]
     licences: "LGPL-2.1-or-later (GROMACS); FFTW GPL-2.0-or-later; Open MPI BSD-3-Clause; Ubuntu packages"
     keywords: [molecular dynamics, GROMACS]
+    smoke: {script: gromacs.sh}
   - id: gromacs-cuda
     repository: firesimulations/gromacs
     tag: 2026.4-cuda12.9.1-auto-r1
@@ -19,6 +20,7 @@ lines:
     programs: [{name: GROMACS, version: "2026.4"}, {name: CUDA runtime, version: "12.9.1"}]
     licences: "LGPL-2.1-or-later (GROMACS); FFTW GPL-2.0-or-later; NVIDIA CUDA EULA (runtime); Ubuntu packages"
     keywords: [molecular dynamics, GROMACS, CUDA, GPU]
+    smoke: {script: gromacs.sh}
   - id: cp2k
     repository: firesimulations/gromacs
     tag: cp2k2026.2-r1
@@ -28,6 +30,7 @@ lines:
     programs: [{name: CP2K, version: "2026.2"}]
     licences: "GPL-2.0-or-later (CP2K, built in this image); libraries per package list"
     keywords: [DFT, QM/MM, CP2K]
+    smoke: {script: cp2k.sh}
   - id: gromacs-cp2k
     repository: firesimulations/gromacs
     tag: 2026.4-cp2k2026.2-r1
@@ -37,6 +40,7 @@ lines:
     programs: [{name: GROMACS, version: "2026.4"}, {name: CP2K, version: "2026.2"}]
     licences: "LGPL-2.1-or-later (GROMACS); GPL-2.0-or-later (CP2K, FFTW)"
     keywords: [QM/MM, molecular dynamics, GROMACS, CP2K]
+    smoke: {script: gromacs-cp2k.sh}
   - id: gmxapi
     repository: firesimulations/gromacs
     tag: gmxapi2026.4-r1
@@ -46,6 +50,7 @@ lines:
     programs: [{name: GROMACS, version: "2026.4"}, {name: gmxapi, version: "see manual"}]
     licences: "LGPL-2.1-or-later (GROMACS, gmxapi); Python packages per package list"
     keywords: [molecular dynamics, GROMACS, Python]
+    smoke: {script: gmxapi.sh}
   - id: mmpbsa
     repository: firesimulations/gromacs
     tag: mmpbsa1.7.1-r1
@@ -56,6 +61,7 @@ lines:
     programs: [{name: gmx_MMPBSA, version: "1.7.1"}, {name: AmberTools, version: "see manual"}]
     licences: "GPL (gmx_MMPBSA); AmberTools components with their own licences"
     keywords: [binding free energy, MM/PBSA, GROMACS]
+    smoke: {script: mmpbsa.sh}
   - id: cadd-prep
     repository: firesimulations/cadd-prep
     tag: 26.0-r1
@@ -66,6 +72,7 @@ lines:
     programs: [{name: AmberTools, version: "26.0"}]
     licences: "AmberTools mixed licences; RDKit BSD-3-Clause; OpenMM MIT; per package list"
     keywords: [docking, ligand preparation, AmberTools]
+    smoke: {script: cadd-prep.sh}
   - id: cadd-prep-adfr
     repository: firesimulations/cadd-prep
     tag: 26.0-adfr-r1
@@ -76,6 +83,7 @@ lines:
     programs: [{name: AmberTools, version: "26.0"}, {name: ADFRsuite, version: "see manual"}]
     licences: "as cadd-prep; ADFRsuite under its own licence"
     keywords: [docking, ADFR, AutoDock]
+    smoke: {script: cadd-prep.sh}
   - id: cadd-prep-vinacarb
     repository: firesimulations/cadd-prep
     tag: 26.0-vinacarb-r1
@@ -86,6 +94,7 @@ lines:
     programs: [{name: AmberTools, version: "26.0"}, {name: Vina-Carb, version: "VinaCarb_CHpi_20230608"}]
     licences: "as cadd-prep; Vina-Carb Apache-2.0"
     keywords: [carbohydrate docking, Vina-Carb, GLYCAM]
+    smoke: {script: cadd-prep.sh}
   - id: md-analysis
     repository: firesimulations/md-analysis
     tag: 2.11.0-r1
@@ -141,6 +150,7 @@ lines:
     programs: [{name: PyTorch, version: "2.8.0"}, {name: RDKit, version: "2026.9.2"}]
     licences: "mixed open-source licences per package; NVIDIA CUDA runtime wheels under the NVIDIA EULA"
     keywords: [QSAR, ADMET, machine learning, GPU]
+    smoke: {script: ml-qsar.sh}
   - id: esm
     repository: firesimulations/esm
     tag: 2-cuda12.8-r1
@@ -150,6 +160,7 @@ lines:
     programs: [{name: ESM-2 weights, version: "esm2_t33_650M_UR50D, esm2_t12_35M_UR50D"}, {name: Transformers, version: "5.23.0"}]
     licences: "MIT (ESM-2 weights); Apache-2.0 (Transformers); as ml-qsar"
     keywords: [protein language model, ESM-2, GPU]
+    smoke: {script: esm.sh}
   - id: gnina
     repository: firesimulations/gnina
     tag: 1.3.3-cuda12.8-r1
@@ -159,6 +170,7 @@ lines:
     programs: [{name: GNINA, version: "1.3.3"}]
     licences: "GPL-2.0 and Apache-2.0 (GNINA, unmodified upstream binary); NVIDIA CUDA runtime wheels under the NVIDIA EULA"
     keywords: [docking, CNN scoring, GNINA, GPU]
+    smoke: {script: gnina.sh}
   - id: foldseek
     repository: firesimulations/foldseek
     tag: 10-avx2-r1
@@ -177,8 +189,9 @@ lines:
     gpu: false
     archive_policy: full
     programs: [{name: MMseqs2, version: "15-6f452"}, {name: MAFFT, version: "7.505"}, {name: IQ-TREE, version: "2.0.7"}]
-    licences: "GPL-3.0-or-later (MMseqs2, IQ-TREE); BSD (MAFFT); Ubuntu packages"
+    licences: "GPL-3 with Expat, zlib and BSD-3 parts (MMseqs2); GPL-2+ and GPL-3+ with LGPL-2.1+ and NCSA parts (IQ-TREE); MAFFT licence (see its Debian copyright file); Ubuntu packages"
     keywords: [phylogenetics, alignment, clustering]
+    smoke: {script: phylo.sh}
   - id: phylo-hmmer
     repository: firesimulations/phylo
     tag: 1.0-hmmer-r1
@@ -186,5 +199,6 @@ lines:
     gpu: false
     archive_policy: full
     programs: [{name: MMseqs2, version: "15-6f452"}, {name: MAFFT, version: "7.505"}, {name: IQ-TREE, version: "2.0.7"}, {name: HMMER, version: "3.4"}]
-    licences: "as phylo; HMMER BSD-3-Clause"
+    licences: "as phylo; HMMER 3.4: GPL-3 with Janelia Farm licence parts (Debian copyright file)"
     keywords: [phylogenetics, profile HMM, HMMER]
+    smoke: {script: phylo.sh}

@@ -1,0 +1,14 @@
+# One entry per Docker Hub repository. summary = Docker Hub short description (max 100 characters).
+repositories:
+  gromacs: {summary: "GROMACS, CP2K, gmxapi and gmx_MMPBSA images with manuals, DOIs and digests", intro: "Molecular-dynamics and QM/MM images: GROMACS (CPU and CUDA), CP2K, GROMACS linked to CP2K, gmxapi and gmx_MMPBSA."}
+  cadd-prep: {summary: "AmberTools-based docking and MD preparation images; manuals, DOIs and digests", intro: "Ligand and receptor preparation, parameterisation and docking tools built on AmberTools 26, with the ADFR and Vina-Carb variants."}
+  md-analysis: {summary: "MDAnalysis trajectory analysis image; manual, DOI and digest", intro: "Trajectory and structure analysis, statistics and plotting in one image."}
+  interaction-profiler: {summary: "PLIP protein-ligand interaction profiler image; manual, DOI and digest", intro: "PLIP interaction tables and pictures from a complex structure."}
+  tunnel-analysis: {summary: "CAVER tunnel and channel analysis image; manual, DOI and digest", intro: "CAVER 3 command-line tunnel and channel calculation on OpenJDK."}
+  qm-param: {summary: "Psi4, xTB, RESP and AmberTools parameterisation image; manual, DOI and digest", intro: "Quantum-chemical reference calculations, RESP charges and parameter building for non-standard molecules."}
+  free-energy: {summary: "OpenFE and OpenMM free-energy image for NVIDIA GPUs; manual, DOI and digest", intro: "Relative and absolute binding free energies with OpenFE and OpenMM on an NVIDIA GPU."}
+  ml-qsar: {summary: "RDKit, PyTorch and ADMET-AI machine-learning image (CUDA); manual, DOI and digest", intro: "Chemistry and machine-learning stack for QSAR and ADMET work on an NVIDIA GPU."}
+  esm: {summary: "ESM-2 protein language model embeddings image (CUDA); manual, DOI and digest", intro: "ESM-2 protein embeddings with pinned, offline model weights on an NVIDIA GPU."}
+  gnina: {summary: "GNINA molecular docking with CNN scoring (CUDA); manual, DOI and digest", intro: "GNINA 1.3.3 docking with CNN rescoring on an NVIDIA GPU."}
+  foldseek: {summary: "Foldseek structural alignment and search (AVX2); manual, DOI and digest", intro: "Foldseek release 10, official static AVX2 binary."}
+  phylo: {summary: "MMseqs2, MAFFT, IQ-TREE 2 and HMMER images; manuals, DOIs and digests", intro: "Sequence clustering, alignment, maximum-likelihood phylogeny and profile-HMM search."}

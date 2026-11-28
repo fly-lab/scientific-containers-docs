@@ -20,10 +20,21 @@ def main(argv: list[str] | None = None) -> int:
     rel.add_argument("--skip-scan", action="store_true")
     rel.add_argument("--push-docs", action="store_true", help="prod only: push the release commit and tag to origin")
     rel.add_argument("--label-suffix", default="", help="sandbox rehearsal only: appended to the Zenodo version field")
+    dh = sub.add_parser("dockerhub", help="render Docker Hub overview texts; dry run unless --apply")
+    dh.add_argument("--repo")
+    dh.add_argument("--apply", action="store_true")
+    dh.add_argument("--include-pending", action="store_true", help="dry run: also show tags without a published DOI")
+    sub.add_parser("verify-published", help="every production release still resolves (DOI, digest, pages)")
     args = ap.parse_args(argv)
     if args.cmd == "release":
         from .release import run as rrun
         return rrun(args.line, env=args.env, tag=args.tag, stop_after=args.stop_after, yes_publish=args.yes_publish, skip_scan=args.skip_scan, label_suffix=args.label_suffix, push_docs=args.push_docs)
+    if args.cmd == "dockerhub":
+        from .dockerhub import run as drun
+        return drun(args.repo, apply=args.apply, include_pending=args.include_pending)
+    if args.cmd == "verify-published":
+        from .verifypub import run as vrun
+        return vrun()
     if args.cmd == "doctor":
         from .doctor import run
     elif args.cmd == "check":
