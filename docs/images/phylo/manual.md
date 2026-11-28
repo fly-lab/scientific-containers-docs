@@ -111,17 +111,17 @@ Record: the tag, the digest and the version DOI of the release note, the exact c
 <!-- BEGIN cite -->
 **Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
 
-> Noor, D. H. (2026). *MMseqs2, MAFFT and IQ-TREE 2 container image* (Version 1.0-r1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24615802
+> Noor, D. H. (2026). *MMseqs2, MAFFT and IQ-TREE 2 container image* (Version 1.0-r1+doc2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24628031
 
 ```bibtex
-@software{scdoc_phylo_1_0_r1,
+@software{scdoc_phylo_1_0_r1_doc2,
   author    = {Noor, Dilwar Hossain},
   title     = {MMseqs2, MAFFT and IQ-TREE 2 container image},
-  version   = {1.0-r1},
+  version   = {1.0-r1+doc2},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.24615802},
-  url       = {https://doi.org/10.5281/zenodo.24615802}
+  doi       = {10.5281/zenodo.24628031},
+  url       = {https://doi.org/10.5281/zenodo.24628031}
 }
 ```
 

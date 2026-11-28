@@ -20,6 +20,10 @@
       "frozen_sha256": "fb938ffb45a4c400eb13aa7d01ca127c30d6ce1c9218ed580866f365bcf070c6",
       "release_note_sha256": "1fdbc530f1fa0ca4822222545f02753ea555e28973cb7a9831946b60c39e7d2d"
     },
+    "catalog/ledger/foldseek/10-avx2-r1+doc2.yaml": {
+      "frozen_sha256": "eeb81ab7fcb40eb2020abb762a2a41ba94a0923b6a0eee14e179bb96ee8dec07",
+      "release_note_sha256": "f16ee1bd03059621c138bb933a6685249914817e26d7081cbd6b5d94fb7e88cc"
+    },
     "catalog/ledger/foldseek/10-avx2-r1.yaml": {
       "frozen_sha256": "52370edba50ac3524dcb673c0743efa3bc690dacc87b27500692441833f2a5bc",
       "release_note_sha256": "7ab1a9ad4428af8d117f5358f70a9b0549d2981b3817782db74894990b6c086a"

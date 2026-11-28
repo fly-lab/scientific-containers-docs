@@ -1,0 +1,32 @@
+line: foldseek
+repository: firesimulations/foldseek
+tag: 10-avx2-r1
+status: published
+digest_index: sha256:7f1973ab2ec9b5e786bb2642c6a3a84d76ba6db339f87984d311306e7894d811
+platforms:
+  linux/amd64: sha256:74e54e7cb784d31f858e519777c9f06497be644a8261fb2f34295bd8ae0c560e
+image_id: sha256:74e54e7cb784d31f858e519777c9f06497be644a8261fb2f34295bd8ae0c560e
+archive:
+  file: foldseek_10-avx2-r1.tar.gz
+  sha256: 2f7467b5d3006c12f36997c264e65b8c73c2c50bc191358ca27b1fb6700aeff1
+  bytes: 45336414
+zenodo:
+  env: prod
+  record_id: 24627992
+  version_doi: 10.5281/zenodo.24627992
+  concept_doi: 10.5281/zenodo.24615783
+manual: images/foldseek/manual/
+release_note: images/foldseek/releases/10-avx2-r1-doc2/
+verified:
+  date: '2026-11-28'
+  smoke: pass
+  smoke_uid4242_readonly: pass
+  scan: pass
+licence_policy: full
+superseded_by: null
+version_label: 10-avx2-r1+doc2
+doc_revision: 2
+supersedes: 10.5281/zenodo.24615784
+doc_revision_reason: the Concept DOI line of README.md and CITATION.cff showed the
+  version DOI instead of the concept DOI; the citation section of the manual now names
+  this record first; MANUAL.pdf was added

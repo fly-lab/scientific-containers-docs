@@ -110,7 +110,7 @@ Record: the tag `10-avx2-r1`, the digest (section 3), the version DOI of the rel
 <!-- BEGIN cite -->
 **Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
 
-> Noor, D. H. (2026). *Foldseek release 10 container image (AVX2)* (Version 10-avx2-r1+doc2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.651415
+> Noor, D. H. (2026). *Foldseek release 10 container image (AVX2)* (Version 10-avx2-r1+doc2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24627992
 
 ```bibtex
 @software{scdoc_foldseek_10_avx2_r1_doc2,
@@ -119,12 +119,12 @@ Record: the tag `10-avx2-r1`, the digest (section 3), the version DOI of the rel
   version   = {10-avx2-r1+doc2},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.651415},
-  url       = {https://doi.org/10.5281/zenodo.651415}
+  doi       = {10.5281/zenodo.24627992},
+  url       = {https://doi.org/10.5281/zenodo.24627992}
 }
 ```
 
-All versions of this image line: concept DOI [10.5072/zenodo.650998](https://doi.org/10.5072/zenodo.650998). Each Zenodo record also contains `CITATION.cff` and `CITATION.bib`; the [release notes](releases/index.md) list every tag.
+All versions of this image line: concept DOI [10.5281/zenodo.24615783](https://doi.org/10.5281/zenodo.24615783). Each Zenodo record also contains `CITATION.cff` and `CITATION.bib`; the [release notes](releases/index.md) list every tag.
 <!-- END cite -->
 
 **Secondary references: the programs inside this image.** Please also cite the original publications of the programs you used:

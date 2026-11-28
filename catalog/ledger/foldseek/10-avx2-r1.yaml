@@ -1,7 +1,7 @@
 line: foldseek
 repository: firesimulations/foldseek
 tag: 10-avx2-r1
-status: published
+status: superseded
 digest_index: sha256:7f1973ab2ec9b5e786bb2642c6a3a84d76ba6db339f87984d311306e7894d811
 platforms:
   linux/amd64: sha256:74e54e7cb784d31f858e519777c9f06497be644a8261fb2f34295bd8ae0c560e
@@ -23,4 +23,4 @@ verified:
   smoke_uid4242_readonly: pass
   scan: pass
 licence_policy: full
-superseded_by: null
+superseded_by: 10.5281/zenodo.24627992
