@@ -4,6 +4,8 @@ Versioned, citable container images for molecular simulation, computer-aided dru
 
 This site holds the **manuals, release notes and citation information** for every image. The images are public; the build recipes are not distributed (see [licences and source](concepts/licences-and-source.md)).
 
+![Scientific Containers: 20 versioned, citable container images on Docker Hub (firesimulations/*), archived on Zenodo with DOIs, with manuals on GitHub Pages. Research domains: molecular dynamics, quantum chemistry and QM/MM, docking and CADD preparation, free energy, analysis and interaction profiling, ML/QSAR/ADMET, protein language models, structural bioinformatics and phylogeny.](assets/scientific-containers-infographic.png){ width="100%" loading="lazy" }
+
 ## Start here
 
 1. Pick your image in the [image list](images/README.md).
