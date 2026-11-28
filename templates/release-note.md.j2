@@ -1,0 +1,39 @@
+# {{ title }}: {{ tag }}
+
+| Item | Value |
+| --- | --- |
+| Docker image | `{{ repository }}:{{ tag }}` |
+| Registry digest (linux/amd64) | `{{ amd64_digest }}` |
+| Registry digest (image index) | `{{ digest_index }}` |
+| **Version DOI** | [{{ version_doi }}](https://doi.org/{{ version_doi }}) |
+| Concept DOI (all versions) | [{{ concept_doi }}](https://doi.org/{{ concept_doi }}) |
+| Released | {{ date }} |
+| Manual | [manual](../manual.md) |
+{% if archive %}| Archive (Zenodo) | `{{ archive.file }}`, SHA-256 `{{ archive.sha256 }}` |
+{% endif %}
+## Get exactly this release
+
+```bash
+docker pull {{ repository }}@{{ amd64_digest }}
+```
+
+## Checks before release
+
+Smoke test as image user: {{ smoke_user }}. As uid 4242 on a read-only root file system: {{ smoke_ro }}.
+
+## Cite
+
+{{ author.name_reference }} ({{ year }}). *{{ title }}* (Version {{ tag }}) [Computer software]. Zenodo. <https://doi.org/{{ version_doi }}>
+
+```bibtex
+@software{ {{- bib_key }},
+  author    = {{ '{' }}{{ author.name_zenodo }}{{ '}' }},
+  title     = {{ '{' }}{{ title }}{{ '}' }},
+  version   = {{ '{' }}{{ tag }}{{ '}' }},
+  year      = {{ '{' }}{{ year }}{{ '}' }},
+  publisher = {Zenodo},
+  doi       = {{ '{' }}{{ version_doi }}{{ '}' }}
+}
+```
+
+Please also cite the original publications of the programs you used.

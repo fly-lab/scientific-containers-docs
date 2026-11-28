@@ -7,6 +7,7 @@ import sys
 
 import jsonschema
 
+from .ledger import frozen_digest
 from .common import CATALOG, DOCS, ROOT, TAG_RE, lines, load_json, load_yaml, sha256_file
 
 # (regex, human name, path globs where it is allowed)
@@ -70,10 +71,7 @@ def check_ledger(errors: list[str]):
                 errors.append(f"{rel}: published but not in catalog/INDEX.json")
                 continue
             # freeze rule: only `status` and `superseded_by` may change after publication
-            frozen = {k: v for k, v in entry.items() if k not in ("status", "superseded_by")}
-            import hashlib, json
-            digest = hashlib.sha256(json.dumps(frozen, sort_keys=True, default=str).encode()).hexdigest()
-            if rec.get("frozen_sha256") != digest:
+            if rec.get("frozen_sha256") != frozen_digest(entry):
                 errors.append(f"{rel}: a published ledger entry was changed (frozen fields differ from INDEX.json)")
             note = DOCS / "images" / entry["line"] / "releases" / f"{entry['tag']}.md"
             if not note.is_file():

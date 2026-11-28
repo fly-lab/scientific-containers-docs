@@ -1,0 +1,48 @@
+# {{ title }}
+
+Container image `{{ repository }}:{{ tag }}` ({{ "NVIDIA GPU required" if line.gpu else "CPU" }}, linux/amd64).
+
+| Item | Value |
+| --- | --- |
+| Version DOI | https://doi.org/{{ version_doi }} |
+| Concept DOI (all versions of this image line) | https://doi.org/{{ concept_doi }} |
+| Docker Hub tag | {{ hub_url }} |
+| Registry digest (linux/amd64) | `{{ amd64_digest }}` |
+| Registry digest (image index) | `{{ digest_index }}` |
+| Manual | {{ manual_url }} |
+| Release note | {{ release_url }} |
+| Programs | {% for p in line.programs %}{{ p.name }} {{ p.version }}{{ ", " if not loop.last }}{% endfor %} |
+
+## Get exactly this image
+
+```bash
+docker pull {{ repository }}:{{ tag }}
+docker pull {{ repository }}@{{ amd64_digest }}      # byte-exact
+```
+{% if archive %}
+Without Docker Hub, use the archive in this record:
+
+```bash
+sha256sum -c SHA256SUMS.txt
+gzip -dc {{ archive.file }} | docker load
+docker run --rm {{ repository }}:{{ tag }} ...        # see MANUAL.md
+```
+
+Archive file: `{{ archive.file }}`, SHA-256 `{{ archive.sha256 }}`, {{ archive.bytes }} bytes. The archive is the output of `docker image save` for linux/amd64; the image ID inside the archive is `{{ image_id }}`.
+{% else %}
+This record documents the image and its identifiers; it does **not** contain an image archive (the image is available from Docker Hub).
+{% endif %}
+
+## Checks run before release ({{ date }})
+
+Smoke test as the image user: {{ smoke_user }}. Smoke test as uid 4242 on a read-only root file system: {{ smoke_ro }}. Details: `smoke-test-report.txt`. Package list: `software-versions.txt`. SBOM: `sbom.spdx.json`.
+
+## Cite
+
+{{ author.name_reference }} ({{ year }}). *{{ title }}* (Version {{ tag }}) [Computer software]. Zenodo. https://doi.org/{{ version_doi }}
+
+Please also cite the original publications of the programs you use ({% for p in line.programs %}{{ p.name }}{{ ", " if not loop.last }}{% endfor %}). `CITATION.cff` and `CITATION.bib` are included.
+
+## Source and licences
+
+Licences: {{ line.licences }}. Third-party licence texts: `THIRD_PARTY_LICENSES.txt`. The build recipe of this image is not distributed; upstream source locations and the source offer for GPL/LGPL components are in the manual ({{ manual_url }}, section "Licences and source offer").

@@ -21,7 +21,8 @@
           "hold_reason": {"type": "string"},
           "programs": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["name", "version"], "additionalProperties": false, "properties": {"name": {"type": "string"}, "version": {"type": "string"}}}},
           "licences": {"type": "string", "minLength": 3},
-          "keywords": {"type": "array", "items": {"type": "string"}}
+          "keywords": {"type": "array", "items": {"type": "string"}},
+          "smoke": {"type": "object", "required": ["cmd", "expect"], "additionalProperties": false, "properties": {"cmd": {"type": "array", "items": {"type": "string"}}, "expect": {"type": "string"}, "entrypoint": {"type": "string"}}}
         },
         "if": {"properties": {"archive_policy": {"const": "hold"}}},
         "then": {"required": ["hold_reason"]}

@@ -168,6 +168,8 @@ lines:
     programs: [{name: Foldseek, version: "10"}]
     licences: "GPL-3.0 (Foldseek, unmodified upstream binary)"
     keywords: [structure search, Foldseek]
+    # used when the image has no /opt/tests/smoke.sh: run cmd as the image user, output must match expect
+    smoke: {cmd: [foldseek, version], expect: "^4f5c00ccb5590f08a261b9144fd9a5d28a71fa0e", entrypoint: ""}
   - id: phylo
     repository: firesimulations/phylo
     tag: 1.0-r1

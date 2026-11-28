@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this container image, please cite this version-specific release and the original programs it contains."
+type: software
+title: "{{ title }}"
+version: "{{ tag }}"
+doi: "{{ version_doi }}"
+date-released: {{ date }}
+authors:
+{% for a in authors %}  - family-names: "{{ a.family_name }}"
+    given-names: "{{ a.given_names }}"
+{% if a.orcid %}    orcid: "https://orcid.org/{{ a.orcid }}"
+{% endif %}{% if a.affiliation %}    affiliation: "{{ a.affiliation }}"
+{% endif %}{% endfor %}url: "{{ hub_url }}"
+repository: "{{ manual_url }}"
+license: "see THIRD_PARTY_LICENSES.txt"
+keywords:
+{% for k in keywords %}  - "{{ k }}"
+{% endfor %}identifiers:
+  - type: doi
+    value: "{{ version_doi }}"
+    description: "This version"
+  - type: doi
+    value: "{{ concept_doi }}"
+    description: "All versions of this image line"
+  - type: other
+    value: "{{ repository }}@{{ amd64_digest }}"
+    description: "Registry digest (linux/amd64)"
