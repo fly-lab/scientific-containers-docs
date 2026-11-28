@@ -5,6 +5,7 @@ title: "Scientific Containers: manuals and citation records"
 authors:
   - family-names: "Noor"
     given-names: "Dilwar Hossain"
+    orcid: "https://orcid.org/0000-0001-7125-8269"
 url: "https://fly-lab.github.io/scientific-containers-docs/"
 repository-code: "https://github.com/fly-lab/scientific-containers-docs"
 license: CC-BY-4.0
