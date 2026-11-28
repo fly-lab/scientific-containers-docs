@@ -20,6 +20,10 @@
       "frozen_sha256": "c7be7d5ade9c305a2c39e615db444e61633bef926f5c1c9004e78c3f9373a6f1",
       "release_note_sha256": "56f88c4695f859f1adb1cc8461cb987448021fc739f8a54aeee7781f33ffca4b"
     },
+    "catalog/ledger/interaction-profiler/3.0.1-r1.yaml": {
+      "frozen_sha256": "b6c7aa47b8127235a66b712f5a7316e0b98d8f5fb5a02e463974e4cd053f76aa",
+      "release_note_sha256": "88c577f8a12f08c2f9703a54d6ac31fea6b45a93c2b3f16c2ed25ebee63ace24"
+    },
     "catalog/ledger/md-analysis/2.11.0-r1.yaml": {
       "frozen_sha256": "3f235fbd732b578158f4b84991f3e4e3690fd2f26fd3bc7aa40defa236b79a46",
       "release_note_sha256": "2368f3bf1bd7a1ba1cdb517706b0f11e88b9a3c06240ca508f09bc56ae8ce3b9"
