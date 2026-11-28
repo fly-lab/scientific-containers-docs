@@ -1,0 +1,32 @@
+line: gromacs-cp2k
+repository: firesimulations/gromacs
+tag: 2026.4-cp2k2026.2-r1
+status: published
+digest_index: sha256:f3e9184fbcd78540dff5536bd090c44366e498366b944697445d1c36bf220822
+platforms:
+  linux/amd64: sha256:138ddfd5666a09f4ad926fae4feeaa7820667fc449f8e1c1df00235030bbf2c9
+image_id: sha256:138ddfd5666a09f4ad926fae4feeaa7820667fc449f8e1c1df00235030bbf2c9
+archive:
+  file: gromacs_2026.4-cp2k2026.2-r1.tar.gz
+  sha256: 1fc47d2d190769dcc5027664343ad7c5db5e7e26551ad4c82cf2fd61e79a7851
+  bytes: 452999012
+zenodo:
+  env: prod
+  record_id: 24628466
+  version_doi: 10.5281/zenodo.24628466
+  concept_doi: 10.5281/zenodo.24615978
+manual: images/gromacs-cp2k/manual/
+release_note: images/gromacs-cp2k/releases/2026.4-cp2k2026.2-r1-doc2/
+verified:
+  date: '2026-11-28'
+  smoke: pass
+  smoke_uid4242_readonly: pass
+  scan: pass
+licence_policy: full
+superseded_by: null
+version_label: 2026.4-cp2k2026.2-r1+doc2
+doc_revision: 2
+supersedes: 10.5281/zenodo.24615979
+doc_revision_reason: the citation section of the manual now names this record first
+  and the programs second; README.md uses the same author name form as Zenodo; the
+  reference wording is aligned in all files

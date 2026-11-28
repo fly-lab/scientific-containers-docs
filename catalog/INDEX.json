@@ -44,6 +44,10 @@
       "frozen_sha256": "72f4f6d253955ec7353bb426ae6c3966bbc46c8e95162bfa406674833cbd3464",
       "release_note_sha256": "09f7e62e207b87dd5e35c307288a45a6d6b5faecd0ec179bf396337c9979ba50"
     },
+    "catalog/ledger/gromacs-cp2k/2026.4-cp2k2026.2-r1+doc2.yaml": {
+      "frozen_sha256": "da7f5dbc400521790a54d228e66303636cf7c07b934866a1d0e2f30a90e2815b",
+      "release_note_sha256": "39619a8748c60616df6e5dd6de7753d3845f49b5409f458bbd8fd6caadf0365a"
+    },
     "catalog/ledger/gromacs-cp2k/2026.4-cp2k2026.2-r1.yaml": {
       "frozen_sha256": "b13a2eb80b98f1618c67f72ea313adabb228c1571f0c60178d4a7ddd2656dca7",
       "release_note_sha256": "a7a7772d85e3b4e293d24f50f9a57fe56489c198c768d0cab95f7d275277bebf"

@@ -1,7 +1,7 @@
 line: gromacs-cp2k
 repository: firesimulations/gromacs
 tag: 2026.4-cp2k2026.2-r1
-status: published
+status: superseded
 digest_index: sha256:f3e9184fbcd78540dff5536bd090c44366e498366b944697445d1c36bf220822
 platforms:
   linux/amd64: sha256:138ddfd5666a09f4ad926fae4feeaa7820667fc449f8e1c1df00235030bbf2c9
@@ -23,4 +23,4 @@ verified:
   smoke_uid4242_readonly: pass
   scan: pass
 licence_policy: full
-superseded_by: null
+superseded_by: 10.5281/zenodo.24628466
