@@ -90,3 +90,13 @@ uv run --project pipeline scdoc export --out ~/somewhere   # another folder
 - Regenerate it **after every release** (new tag, new version, corrected record): the files are not kept in git (`export/` is ignored) and are rebuilt from `catalog/ledger/`, `catalog/images.yaml`, `catalog/project.yaml`, `catalog/repositories.yaml` and `catalog/sources.yaml`.
 - Contents per image: line, title, repository, tag, pull commands by tag and by digest, digests, Docker Hub repository and tag URLs, Zenodo record and DOI links (version and concept), archive file and SHA-256 (or "docs-only"), manual and release-note URLs, programs, licences and licence note, verification results, primary citation (APA, BibTeX) and known issues. Top level: maintainer, website, repositories, rules, source companion record.
 - Only published production releases appear; drafts and sandbox runs are ignored.
+
+## 9. Logos on Docker Hub (upstream program logos)
+
+Docker Hub has no logo field for ordinary repositories, so a logo can only appear at the top of the overview text, as an image from the Pages site.
+
+- Logo files: `docs/assets/logos/<repo>.png` (resized, on a white background so they also read on the dark theme). Metadata (project, licence basis, source URL) per repository: the `logo:` entry in `catalog/repositories.yaml`.
+- Show or change one: edit the `logo:` entry, put the PNG in `docs/assets/logos/`, run `scdoc stubs` (rewrites `docs/logos.md`, the attribution page), commit and push, wait for the Pages deploy, then `scdoc dockerhub --apply`.
+- Only use a logo whose licence allows it: check the repository licence, any logo or trademark notice (for example MDAnalysis restricts its logos, CC0 for GROMACS) and record it in `logo.licence`.
+- Currently shown (7): gromacs, interaction-profiler, qm-param, free-energy, ml-qsar, foldseek, phylo. Not shown: cadd-prep, md-analysis (MDAnalysis logos are restricted), tunnel-analysis (CAVER logo has no open licence), esm, gnina (no usable logo).
+- The Docker Hub organisation avatar is set through Gravatar (organisation settings), not by API.
