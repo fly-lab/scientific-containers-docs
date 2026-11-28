@@ -1,7 +1,7 @@
 line: free-energy
 repository: firesimulations/free-energy
 tag: 1.13.0-cuda11.8-r1
-status: published
+status: superseded
 digest_index: sha256:d122416e2b5be74a2d02afb4ca503dc015959ec658bcb0879d74109a2f9837a6
 platforms:
   linux/amd64: sha256:41d62c797c3272ad89d8da2a62cf11903193b4ca04529f2fc0c36f8912e182d0
@@ -23,4 +23,4 @@ verified:
   smoke_uid4242_readonly: pass
   scan: pass
 licence_policy: full
-superseded_by: null
+superseded_by: 10.5281/zenodo.24628445
