@@ -1,5 +1,7 @@
 # Releases of ESM-2 protein language model container image (CUDA 12.8)
 
-| Tag | Version DOI | Digest | Status |
+Concept DOI (all versions): [10.5281/zenodo.24617761](https://doi.org/10.5281/zenodo.24617761)
+
+| Tag | Version DOI | Digest (linux/amd64) | Status |
 | --- | --- | --- | --- |
-| `2-cuda12.8-r1` | not yet issued | not yet recorded | pending |
+| [`2-cuda12.8-r1`](2-cuda12.8-r1.md) | [10.5281/zenodo.24617762](https://doi.org/10.5281/zenodo.24617762) | `sha256:cc5a8ec771a3…` | published |

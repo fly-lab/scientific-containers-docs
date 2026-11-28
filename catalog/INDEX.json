@@ -16,6 +16,10 @@
       "frozen_sha256": "f319055e1e7e0e5fc4bcf4e6719d51b222683e8bc641a74d5c6122f4c3367fc1",
       "release_note_sha256": "ddb048d96b48e541b81539e26833ab38235dcc385296278649f16ef5ace5c7d4"
     },
+    "catalog/ledger/esm/2-cuda12.8-r1.yaml": {
+      "frozen_sha256": "fb938ffb45a4c400eb13aa7d01ca127c30d6ce1c9218ed580866f365bcf070c6",
+      "release_note_sha256": "1fdbc530f1fa0ca4822222545f02753ea555e28973cb7a9831946b60c39e7d2d"
+    },
     "catalog/ledger/foldseek/10-avx2-r1.yaml": {
       "frozen_sha256": "52370edba50ac3524dcb673c0743efa3bc690dacc87b27500692441833f2a5bc",
       "release_note_sha256": "7ab1a9ad4428af8d117f5358f70a9b0549d2981b3817782db74894990b6c086a"
