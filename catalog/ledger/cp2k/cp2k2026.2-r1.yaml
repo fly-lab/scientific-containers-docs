@@ -1,0 +1,26 @@
+line: cp2k
+repository: firesimulations/gromacs
+tag: cp2k2026.2-r1
+status: published
+digest_index: sha256:4149b74a49b7641ca93123abe52fd47aba1603a0990e1861ce6165e739dc55f2
+platforms:
+  linux/amd64: sha256:27561b722f80835fcf7c94c699be359495429ef84c4134ae2f8bc755ef0dc57f
+image_id: sha256:27561b722f80835fcf7c94c699be359495429ef84c4134ae2f8bc755ef0dc57f
+archive:
+  file: gromacs_cp2k2026.2-r1.tar.gz
+  sha256: 8543fbc2268ea84889e3d845f8ba83299004cd54a4195ac00893e6941d5ba1f8
+  bytes: 405235561
+zenodo:
+  env: prod
+  record_id: 24615969
+  version_doi: 10.5281/zenodo.24615969
+  concept_doi: 10.5281/zenodo.24615968
+manual: images/cp2k/manual/
+release_note: images/cp2k/releases/cp2k2026.2-r1/
+verified:
+  date: '2026-11-28'
+  smoke: pass
+  smoke_uid4242_readonly: pass
+  scan: pass
+licence_policy: full
+superseded_by: null

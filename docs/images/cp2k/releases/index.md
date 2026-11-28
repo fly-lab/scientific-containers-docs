@@ -1,5 +1,7 @@
 # Releases of CP2K 2026.2 container image
 
-| Tag | Version DOI | Digest | Status |
+Concept DOI (all versions): [10.5281/zenodo.24615968](https://doi.org/10.5281/zenodo.24615968)
+
+| Tag | Version DOI | Digest (linux/amd64) | Status |
 | --- | --- | --- | --- |
-| `cp2k2026.2-r1` | not yet issued | not yet recorded | pending |
+| [`cp2k2026.2-r1`](cp2k2026.2-r1.md) | [10.5281/zenodo.24615969](https://doi.org/10.5281/zenodo.24615969) | `sha256:27561b722f80…` | published |
