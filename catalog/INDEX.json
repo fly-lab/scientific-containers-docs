@@ -4,6 +4,10 @@
       "frozen_sha256": "52370edba50ac3524dcb673c0743efa3bc690dacc87b27500692441833f2a5bc",
       "release_note_sha256": "7ab1a9ad4428af8d117f5358f70a9b0549d2981b3817782db74894990b6c086a"
     },
+    "catalog/ledger/gmxapi/gmxapi2026.4-r1.yaml": {
+      "frozen_sha256": "483369000d4aca0577077fd63b063d1a91b6e6853802e12c795360613a03173f",
+      "release_note_sha256": "5c0a8eeebb335f8b3be60491d53c599a218c8ea08f47298067b2ca799f11e268"
+    },
     "catalog/ledger/gromacs-cpu/2026.4-auto-r1.yaml": {
       "frozen_sha256": "c7be7d5ade9c305a2c39e615db444e61633bef926f5c1c9004e78c3f9373a6f1",
       "release_note_sha256": "56f88c4695f859f1adb1cc8461cb987448021fc739f8a54aeee7781f33ffca4b"

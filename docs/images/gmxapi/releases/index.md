@@ -1,5 +1,7 @@
 # Releases of GROMACS 2026.4 with gmxapi container image
 
-| Tag | Version DOI | Digest | Status |
+Concept DOI (all versions): [10.5281/zenodo.24615963](https://doi.org/10.5281/zenodo.24615963)
+
+| Tag | Version DOI | Digest (linux/amd64) | Status |
 | --- | --- | --- | --- |
-| `gmxapi2026.4-r1` | not yet issued | not yet recorded | pending |
+| [`gmxapi2026.4-r1`](gmxapi2026.4-r1.md) | [10.5281/zenodo.24615964](https://doi.org/10.5281/zenodo.24615964) | `sha256:b62906ddf2f2…` | published |
