@@ -110,17 +110,17 @@ Record: the tag, the digest and the version DOI of the release note; the exact c
 <!-- BEGIN cite -->
 **Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
 
-> Noor, D. H. (2026). *Psi4 1.11 QM and parameterisation container image* (Version 1.11-r1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24617117
+> Noor, D. H. (2026). *Psi4 1.11 QM and parameterisation container image* (Version 1.11-r1+doc2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24628519
 
 ```bibtex
-@software{scdoc_qm_param_1_11_r1,
+@software{scdoc_qm_param_1_11_r1_doc2,
   author    = {Noor, Dilwar Hossain},
   title     = {Psi4 1.11 QM and parameterisation container image},
-  version   = {1.11-r1},
+  version   = {1.11-r1+doc2},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.24617117},
-  url       = {https://doi.org/10.5281/zenodo.24617117}
+  doi       = {10.5281/zenodo.24628519},
+  url       = {https://doi.org/10.5281/zenodo.24628519}
 }
 ```
 

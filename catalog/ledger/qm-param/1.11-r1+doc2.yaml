@@ -1,0 +1,29 @@
+line: qm-param
+repository: firesimulations/qm-param
+tag: 1.11-r1
+status: published
+digest_index: sha256:c45b14c31f4206bdcd55b2bdc27ed8924187997901038d4a8ab4bd13b3eec576
+platforms:
+  linux/amd64: sha256:840ba2cc45b0c30d2f7591e8f9cbcf84ca5d875aa2b652d7126893df0e8ad29d
+image_id: sha256:840ba2cc45b0c30d2f7591e8f9cbcf84ca5d875aa2b652d7126893df0e8ad29d
+archive: null
+zenodo:
+  env: prod
+  record_id: 24628519
+  version_doi: 10.5281/zenodo.24628519
+  concept_doi: 10.5281/zenodo.24617116
+manual: images/qm-param/manual/
+release_note: images/qm-param/releases/1.11-r1-doc2/
+verified:
+  date: '2026-11-28'
+  smoke: pass
+  smoke_uid4242_readonly: pass
+  scan: pass
+licence_policy: docs-only
+superseded_by: null
+version_label: 1.11-r1+doc2
+doc_revision: 2
+supersedes: 10.5281/zenodo.24617117
+doc_revision_reason: the citation section of the manual now names this record first
+  and the programs second; README.md uses the same author name form as Zenodo; the
+  reference wording is aligned in all files

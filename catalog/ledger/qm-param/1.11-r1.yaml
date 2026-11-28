@@ -1,7 +1,7 @@
 line: qm-param
 repository: firesimulations/qm-param
 tag: 1.11-r1
-status: published
+status: superseded
 digest_index: sha256:c45b14c31f4206bdcd55b2bdc27ed8924187997901038d4a8ab4bd13b3eec576
 platforms:
   linux/amd64: sha256:840ba2cc45b0c30d2f7591e8f9cbcf84ca5d875aa2b652d7126893df0e8ad29d
@@ -20,4 +20,4 @@ verified:
   smoke_uid4242_readonly: pass
   scan: pass
 licence_policy: docs-only
-superseded_by: null
+superseded_by: 10.5281/zenodo.24628519
