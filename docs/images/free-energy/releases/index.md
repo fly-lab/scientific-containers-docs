@@ -1,5 +1,7 @@
 # Releases of OpenFE 1.13.0 free-energy container image (CUDA 11.8)
 
-| Tag | Version DOI | Digest | Status |
+Concept DOI (all versions): [10.5281/zenodo.24616691](https://doi.org/10.5281/zenodo.24616691)
+
+| Tag | Version DOI | Digest (linux/amd64) | Status |
 | --- | --- | --- | --- |
-| `1.13.0-cuda11.8-r1` | not yet issued | not yet recorded | pending |
+| [`1.13.0-cuda11.8-r1`](1.13.0-cuda11.8-r1.md) | [10.5281/zenodo.24616692](https://doi.org/10.5281/zenodo.24616692) | `sha256:41d62c797c32…` | published |
