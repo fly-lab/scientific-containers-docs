@@ -1,1 +1,9 @@
-{"schema": 1, "published": {}}
+{
+  "published": {
+    "catalog/ledger/foldseek/10-avx2-r1.yaml": {
+      "frozen_sha256": "52370edba50ac3524dcb673c0743efa3bc690dacc87b27500692441833f2a5bc",
+      "release_note_sha256": "7ab1a9ad4428af8d117f5358f70a9b0549d2981b3817782db74894990b6c086a"
+    }
+  },
+  "schema": 1
+}
