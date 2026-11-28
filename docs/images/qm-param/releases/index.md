@@ -1,5 +1,7 @@
 # Releases of Psi4 1.11 QM and parameterisation container image
 
-| Tag | Version DOI | Digest | Status |
+Concept DOI (all versions): [10.5281/zenodo.24617116](https://doi.org/10.5281/zenodo.24617116)
+
+| Tag | Version DOI | Digest (linux/amd64) | Status |
 | --- | --- | --- | --- |
-| `1.11-r1` | not yet issued | not yet recorded | pending |
+| [`1.11-r1`](1.11-r1.md) | [10.5281/zenodo.24617117](https://doi.org/10.5281/zenodo.24617117) | `sha256:840ba2cc45b0…` | published |
