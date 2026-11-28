@@ -72,6 +72,10 @@
       "frozen_sha256": "8c46e12ffebe3c3f312fb272ec8697eaeef94d0ff504036b933e99e19f3cb89d",
       "release_note_sha256": "f7d5d363c150e28d5c00cc33ccc0ec1e257f7ade333f66b7313e8db8c7614d3f"
     },
+    "catalog/ledger/phylo/1.0-r1+doc2.yaml": {
+      "frozen_sha256": "59aa8161b7c8d0ff0387dc8ee2300520edaf73c0b2158785790abc1c399d7885",
+      "release_note_sha256": "e30a268d5479fd5058aecbceceb7373a87c63fc7f863de62a43b52034c101b5a"
+    },
     "catalog/ledger/phylo/1.0-r1.yaml": {
       "frozen_sha256": "1f20dc3867a79205fa09c810191dcbbb6ade561cadeac294eedd4440cd7d7a65",
       "release_note_sha256": "20c0c2690de18aad5fe7e75c5aa3dfcdbe84dc8fb1266d02bdf924535f75e948"
