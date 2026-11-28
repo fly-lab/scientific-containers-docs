@@ -1,0 +1,75 @@
+# Release pipeline (`scdoc`)
+
+How the container images of this collection get a Zenodo DOI, a manual on the website and a description on Docker Hub, and how to publish the next version. Everything runs from the `pipeline/` folder of this repository through one command, `scdoc`. The container build recipes are private and are not used by this pipeline: it works only from the **published image** on Docker Hub.
+
+```bash
+uv run --project pipeline scdoc <command>      # from the repository root
+```
+
+## 1. What was done for the current releases (28 Nov 2026)
+
+1. **Decisions** (recorded in `catalog/images.yaml`): one Zenodo record per image *line* (20 lines); each new tag of a line is a *New version* of that record. `archive_policy` per line: `full` (image archive in the record), `docs-only` (manifest, SBOM, licences, manual, no archive) or `hold`.
+2. **Skeleton**: this repository (catalog, templates, MkDocs site, CI), the 20 manuals, one smoke-test script per line in `catalog/smoke/` for images that carry no built-in test.
+3. **Rehearsal** in the Zenodo sandbox (draft with reserved DOI, upload, publish, New version, record check).
+4. **Production, per line**: `scdoc release <line> --env prod` created an unpublished **draft** with a reserved DOI; I reviewed it on Zenodo; `scdoc release <line> --env prod --yes-publish` published it (typing the DOI to confirm). The pipeline then wrote the ledger entry, the release note, the freeze record and committed and tagged this repository.
+5. **Source companion record**: `scdoc source-record --env prod` deposited the unmodified upstream source archives of the GPL/LGPL programs (GROMACS, FFTW, Open MPI, CP2K).
+6. **Docker Hub**: `scdoc dockerhub --apply` wrote the overview text of every repository from the ledger.
+7. **Checks**: `scdoc verify-published` (DOIs resolve, digests exist, pages answer), run weekly by CI.
+
+## 2. One-time setup
+
+| What | How |
+| --- | --- |
+| Tools | Docker, `gh` (logged in), `uv`, Python 3.12+; `scdoc doctor` checks all of it |
+| Secrets | file outside every repository, mode 600: `~/.config/scdoc/env` with `ZENODO_TOKEN`, `ZENODO_SANDBOX_TOKEN`, `DOCKERHUB_USER`, `DOCKERHUB_TOKEN` (Zenodo token scopes `deposit:write` and `deposit:actions`; Docker Hub token with Read, Write, Delete) |
+| GitHub | repository secret `DOCKERHUB_TOKEN` and variable `DOCKERHUB_USER` (only for the automatic description sync); Pages source "GitHub Actions" |
+| Docker Hub | immutable tags switched on for release tags |
+| Author data | `catalog/project.yaml` (name forms, ORCID, affiliation) |
+
+## 3. Publish the next version of an existing line (for example `-r2`)
+
+1. **Build and push the new tag** to Docker Hub from the private recipe repository (tag rules: a changed image never reuses a tag; `-r1` becomes `-r2`). Do not touch the old tag.
+2. **Edit `catalog/images.yaml`**: set `tag:` of the line to the new tag (and `programs`/`licences` if they changed). The old release stays in the ledger and on Docker Hub and Zenodo.
+3. **Update the manual** `docs/images/<line>/manual.md`: tag tables (sections 2 and 3), what is inside (section 5), tests and changelog (sections 9 and 14). Keep section 11's block `<!-- BEGIN cite -->...<!-- END cite -->`: the pipeline rewrites it.
+4. **Check the plan**: `scdoc plan` lists every line as `published`, `draft` or `pending`; a published tag whose digest changed is reported as an error.
+5. **Optional rehearsal** in the sandbox: `scdoc release <line> --env sandbox --label-suffix rehearsal`.
+6. **Create the draft**: `scdoc release <line> --env prod`. It resolves the digest from Docker Hub, pulls it, runs the smoke test as the image user and as uid 4242 on a read-only root, scans for secrets and vulnerabilities, builds the archive (for `full` lines), creates the Zenodo draft as a **New version of the line's record** (the concept DOI stays), reserves the DOI, writes README, citation files, the manual snapshot, `MANUAL.pdf` and checksums, and uploads. It stops at the human gate.
+7. **Review the draft** on Zenodo (printed URL): title, version, author, files.
+8. **Publish**: `scdoc release <line> --env prod --yes-publish --push-docs` (type the version DOI when asked). It publishes, writes `catalog/ledger/<line>/<tag>.yaml`, the release note and `catalog/INDEX.json`, updates the manual's reference block and the releases index, commits, tags `<line>/<tag>` and pushes.
+9. **Docker Hub text**: `scdoc dockerhub --apply` (all tags of every line stay listed, from the ledger). CI also does this when the ledger changes.
+10. **Check**: `scdoc verify-published`.
+
+Rules the pipeline enforces: a published ledger entry never changes (`docs-check` fails otherwise); a released tag cannot point to another digest; in production the published DOI must equal the DOI written into the uploaded files; `hold` lines are refused.
+
+## 4. Add a new image line
+
+1. Add an entry to `catalog/images.yaml` (id, repository, tag, title, `gpu`, `archive_policy`, `programs`, `licences`, optional `policy_note`, and `smoke:` if the image has no built-in test; put the script in `catalog/smoke/`). If it is a new Docker Hub repository, add it to `catalog/repositories.yaml`.
+2. Run `scdoc stubs` (creates the manual stub, releases index and navigation), then write the manual (14 sections, same headings).
+3. Decide the licence policy first (`docs-only` when a component forbids redistribution; `hold` until decided). Then follow section 3 from step 4.
+
+## 5. Corrections
+
+- **Unpublished draft**: change what is wrong in this repository, then `scdoc release <line> --env prod --refresh` re-renders and replaces the changed files in the draft.
+- **Published record**: files cannot be changed. Publish a corrected **New version** (same command with a new `-rN`) and, if needed, add an entry to `docs/errata.md`. A published record's metadata (description) can be edited on Zenodo.
+- **Wrong draft**: delete it on Zenodo (drafts can be deleted, published records cannot), remove `state/prod/<line>/`, and run again.
+
+## 6. Commands
+
+| Command | What it does |
+| --- | --- |
+| `scdoc doctor` | tools, credentials (read-only calls), disk, Docker |
+| `scdoc plan` | per line: published / draft / pending; digest check against the registry |
+| `scdoc release <line> [--env sandbox\|prod] [--tag T] [--stop-after STAGE] [--yes-publish] [--push-docs] [--refresh] [--skip-scan]` | the pipeline: resolve, verify, package, draft, render, upload, preview, publish, ledger, record check |
+| `scdoc source-record [--env ...] [--yes-publish]` | the companion record of upstream source archives |
+| `scdoc dockerhub [--repo R] [--apply]` | render Docker Hub overviews (dry run unless `--apply`) |
+| `scdoc cite` | rewrite the reference block of every manual from the ledger |
+| `scdoc stubs` | manual stubs, overview, navigation from `catalog/images.yaml` |
+| `scdoc check` | schemas, forbidden strings, freeze rules (CI runs it) |
+| `scdoc verify-published` | DOIs, digests and pages of every production release (CI runs it weekly) |
+
+## 7. State, recovery
+
+- Per release a state file lives in `state/<env>/<line>/<tag>.json` (not in git) with the finished stages; running the same command again resumes where it stopped (large uploads are retried per file).
+- Release files are staged in `dist/<env>/<repo>_<tag>/` (not in git); delete them after a release to free disk space.
+- Production runs write the ledger into `catalog/ledger/`; sandbox runs write into `state/sandbox/` only.
+- A stuck background run does not harm anything: start the same command again.

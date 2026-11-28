@@ -24,30 +24,40 @@ def ledger_entries() -> dict[str, dict]:
 
 
 def render(repo: str, *, include_pending: bool) -> tuple[str, str, int]:
+    """Rows come from the ledger (every published tag of every line in this repository), so older tags stay listed after a newer revision."""
     project = load_yaml(CATALOG / "project.yaml")
     meta = load_yaml(CATALOG / "repositories.yaml")["repositories"][repo_name(repo)]
     site = project["site_url"]
-    entries = ledger_entries()
+    ls = lines()
+    by_id = {l["id"]: l for l in ls}
+    order = {l["id"]: i for i, l in enumerate(ls)}
+    entries = [e for e in ledger_entries().values() if e["repository"] == repo]
+    entries.sort(key=lambda e: (order.get(e["line"], 99), str(e["verified"]["date"]), e["tag"]))
+    bib = __import__("scdoc.cite", fromlist=["bibtex"]).bibtex
+    apa = project["authors"][0]["name_apa"]
     rows = []
-    for l in lines():
-        if l["repository"] != repo:
-            continue
-        e = entries.get(f"{repo}:{l['tag']}")
-        if not e and not include_pending:
-            continue
+    for e in entries:
+        l = by_id[e["line"]]
+        year = str(e["verified"]["date"])[:4]
+        doi = e["zenodo"]["version_doi"]
         rows.append({
-            "tag": l["tag"], "title": l["title"], "manual_url": f"{site}images/{l['id']}/manual/",
-            "doi_cell": f"[{e['zenodo']['version_doi']}](https://doi.org/{e['zenodo']['version_doi']})" if e else "pending",
-            "digest_cell": f"`{e['platforms'].get('linux/amd64', e['digest_index'])}`" if e else "pending",
-            "gpu": l["gpu"], "full": l["archive_policy"] == "full", "note": l.get("policy_note"),
-            "bibtex": (__import__("scdoc.cite", fromlist=["bibtex"]).bibtex(l, project, e["zenodo"]["version_doi"], int(str(e["verified"]["date"])[:4])) if e else None),
-            "cite": (f"{project['authors'][0]['name_apa']} ({str(e['verified']['date'])[:4]}). {l['title']} (Version {l['tag']}) [Computer software]. Zenodo. https://doi.org/{e['zenodo']['version_doi']}" if e else None),
+            "tag": e["tag"], "title": l["title"], "manual_url": f"{site}images/{l['id']}/manual/",
+            "doi_cell": f"[{doi}](https://doi.org/{doi})", "digest_cell": f"`{e['platforms'].get('linux/amd64', e['digest_index'])}`",
+            "gpu": l["gpu"], "full": e.get("licence_policy", l["archive_policy"]) == "full", "note": l.get("policy_note"),
+            "bibtex": bib({**l, "tag": e["tag"]}, project, doi, int(year)),
+            "cite": f"{apa} ({year}). {l['title']} (Version {e['tag']}) [Computer software]. Zenodo. https://doi.org/{doi}",
         })
+    if include_pending:
+        have = {(e["line"], e["tag"]) for e in entries}
+        for l in ls:
+            if l["repository"] == repo and (l["id"], l["tag"]) not in have:
+                rows.append({"tag": l["tag"], "title": l["title"], "manual_url": f"{site}images/{l['id']}/manual/", "doi_cell": "pending", "digest_cell": "pending",
+                             "gpu": l["gpu"], "full": l["archive_policy"] == "full", "note": l.get("policy_note"), "bibtex": None, "cite": None})
     if not rows:
         return "", meta["summary"], 0
     text = jenv().get_template("dockerhub-overview.md.j2").render(
-        repository=repo, intro=meta["intro"], site=site, author_apa=project['authors'][0]['name_full'], rows=rows, example_tag=rows[0]["tag"],
-        archive_note=any(r["full"] for r in rows), archive_name=f"{repo_name(repo)}_{rows[0]['tag']}", gpu_note=any(r["gpu"] for r in rows), notes=[r for r in rows if r["note"]])
+        repository=repo, intro=meta["intro"], site=site, author_apa=project["authors"][0]["name_full"], rows=rows, example_tag=rows[-1]["tag"],
+        archive_note=any(r["full"] for r in rows), archive_name=f"{repo_name(repo)}_{rows[-1]['tag']}", gpu_note=any(r["gpu"] for r in rows), notes=[r for r in rows if r["note"]])
     return text, meta["summary"], len(rows)
 
 
