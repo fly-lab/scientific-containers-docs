@@ -66,6 +66,7 @@ Rules the pipeline enforces: a published ledger entry never changes (`docs-check
 | `scdoc stubs` | manual stubs, overview, navigation from `catalog/images.yaml` |
 | `scdoc check` | schemas, forbidden strings, freeze rules (CI runs it) |
 | `scdoc verify-published` | DOIs, digests and pages of every production release (CI runs it weekly) |
+| `scdoc export [--out DIR]` | write `export/containers.json` and `export/containers.md`: every image, tag, Docker Hub link, Zenodo record and DOI, digest, manual URL, citation (APA and BibTeX) and licence note in one file, built from the ledger (not committed; copy it into other projects) |
 
 ## 7. State, recovery
 
@@ -73,3 +74,17 @@ Rules the pipeline enforces: a published ledger entry never changes (`docs-check
 - Release files are staged in `dist/<env>/<repo>_<tag>/` (not in git); delete them after a release to free disk space.
 - Production runs write the ledger into `catalog/ledger/`; sandbox runs write into `state/sandbox/` only.
 - A stuck background run does not harm anything: start the same command again.
+
+## 8. Registry file for other projects (JSON and Markdown)
+
+One self-contained file with all images, tags, links, DOIs and citations is generated from the release ledger; it is meant to be copied into other projects.
+
+```bash
+cd ~/projects/md/scientific-containers-docs
+uv run --project pipeline scdoc export                 # writes export/containers.json and export/containers.md
+uv run --project pipeline scdoc export --out ~/somewhere   # another folder
+```
+
+- Regenerate it **after every release** (new tag, new version, corrected record): the files are not kept in git (`export/` is ignored) and are rebuilt from `catalog/ledger/`, `catalog/images.yaml`, `catalog/project.yaml`, `catalog/repositories.yaml` and `catalog/sources.yaml`.
+- Contents per image: line, title, repository, tag, pull commands by tag and by digest, digests, Docker Hub repository and tag URLs, Zenodo record and DOI links (version and concept), archive file and SHA-256 (or "docs-only"), manual and release-note URLs, programs, licences and licence note, verification results, primary citation (APA, BibTeX) and known issues. Top level: maintainer, website, repositories, rules, source companion record.
+- Only published production releases appear; drafts and sandbox runs are ignored.
