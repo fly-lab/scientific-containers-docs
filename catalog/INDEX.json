@@ -44,6 +44,10 @@
       "frozen_sha256": "b13a2eb80b98f1618c67f72ea313adabb228c1571f0c60178d4a7ddd2656dca7",
       "release_note_sha256": "a7a7772d85e3b4e293d24f50f9a57fe56489c198c768d0cab95f7d275277bebf"
     },
+    "catalog/ledger/gromacs-cpu/2026.4-auto-r1+doc2.yaml": {
+      "frozen_sha256": "6e4f834caee87aeaa78cc9e1a6f0237684cac12642d582341ef4c0e63d764b33",
+      "release_note_sha256": "b74079c5fad44dfe8adf82438d45e1547e061837c247412671165b0f9e2bdfdd"
+    },
     "catalog/ledger/gromacs-cpu/2026.4-auto-r1.yaml": {
       "frozen_sha256": "c7be7d5ade9c305a2c39e615db444e61633bef926f5c1c9004e78c3f9373a6f1",
       "release_note_sha256": "56f88c4695f859f1adb1cc8461cb987448021fc739f8a54aeee7781f33ffca4b"

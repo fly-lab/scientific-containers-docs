@@ -1,7 +1,7 @@
 line: gromacs-cpu
 repository: firesimulations/gromacs
 tag: 2026.4-auto-r1
-status: published
+status: superseded
 digest_index: sha256:648b22e98783196d661a28707b75d594faee71abbb82aefcc591aa5edc42cdf8
 platforms:
   linux/amd64: sha256:684bc573826010c38d39b4dd3beef884986b2756af05aca0dea9d6f4c88cee47
@@ -23,4 +23,4 @@ verified:
   smoke_uid4242_readonly: pass
   scan: pass
 licence_policy: full
-superseded_by: null
+superseded_by: 10.5281/zenodo.24628429
