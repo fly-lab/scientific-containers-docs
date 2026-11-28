@@ -1,5 +1,7 @@
 # Releases of Machine-learning QSAR and ADMET container image (CUDA 12.8)
 
-| Tag | Version DOI | Digest | Status |
+Concept DOI (all versions): [10.5281/zenodo.24617195](https://doi.org/10.5281/zenodo.24617195)
+
+| Tag | Version DOI | Digest (linux/amd64) | Status |
 | --- | --- | --- | --- |
-| `1.0-cuda12.8-r1` | not yet issued | not yet recorded | pending |
+| [`1.0-cuda12.8-r1`](1.0-cuda12.8-r1.md) | [10.5281/zenodo.24617196](https://doi.org/10.5281/zenodo.24617196) | `sha256:e4f1d80dba49…` | published |
