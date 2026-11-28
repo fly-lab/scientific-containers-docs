@@ -7,10 +7,15 @@ docs_licence: CC-BY-4.0
 code_licence: MIT
 language: eng
 authors:
-  - family_name: TODO
-    given_names: TODO
-    orcid: "TODO"            # 0000-0000-0000-0000
-    affiliation: TODO
+  - family_name: Noor
+    given_names: Dilwar Hossain
+    # one spelling per use, so records and citations stay consistent
+    name_full: Dilwar Hossain Noor        # prose, acknowledgements
+    name_zenodo: "Noor, Dilwar Hossain"   # Zenodo creator field, CITATION.cff, DataCite
+    name_reference: "Noor, DH"            # reference lists (author-date styles)
+    name_inline: DH Noor                  # in-text and Vancouver-style lists
+    orcid: ""                             # TODO: 0000-0000-0000-0000 (pipeline warns when empty, prod publish asks to confirm)
+    affiliation: ""                       # TODO: exact institution text for records
 keywords_common:
   - Docker
   - reproducibility

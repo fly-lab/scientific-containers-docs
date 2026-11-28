@@ -3,8 +3,8 @@ message: "If you use these manuals, cite the version DOI of the container image 
 type: software
 title: "Scientific Containers: manuals and citation records"
 authors:
-  - family-names: "TODO"
-    given-names: "TODO"
+  - family-names: "Noor"
+    given-names: "Dilwar Hossain"
 url: "https://fly-lab.github.io/scientific-containers-docs/"
 repository-code: "https://github.com/fly-lab/scientific-containers-docs"
 license: CC-BY-4.0
