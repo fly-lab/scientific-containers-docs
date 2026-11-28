@@ -9,13 +9,14 @@ from .registry import resolve
 
 def run() -> int:
     bad = 0
-    print(f"{'line':22} {'catalog tag':30} {'status':10} registry")
+    print(f"{'line':22} {'catalog tag':30} {'status':16} registry")
     for l in lines():
-        led = CATALOG / "ledger" / l["id"] / f"{l['tag']}.yaml"
+        cands = sorted((CATALOG / "ledger" / l["id"]).glob(f"{l['tag']}*.yaml")) if (CATALOG / "ledger" / l["id"]).is_dir() else []
+        led = max(cands, key=lambda f: int(load_yaml(f).get("doc_revision", 1))) if cands else CATALOG / "ledger" / l["id"] / f"{l['tag']}.yaml"
         stf = ROOT / "state" / "prod" / l["id"] / f"{l['tag']}.json"
         if led.exists():
             e = load_yaml(led)
-            status = e["status"]
+            status = e["status"] + (f" (doc{e['doc_revision']})" if e.get("doc_revision") else "")
             reg = "-"
             try:
                 r = resolve(l["repository"], l["tag"])
@@ -29,5 +30,5 @@ def run() -> int:
             reg = f"stages: {','.join(st.get('done', []))}"
         else:
             status, reg = "pending", ""
-        print(f"{l['id']:22} {l['tag']:30} {status:10} {reg}  [{l['archive_policy']}]")
+        print(f"{l['id']:22} {l['tag']:30} {status:16} {reg}  [{l['archive_policy']}]")
     return 1 if bad else 0
