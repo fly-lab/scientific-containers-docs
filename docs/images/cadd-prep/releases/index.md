@@ -1,5 +1,7 @@
 # Releases of cadd-prep 26.0 container image (docking and MD preparation)
 
-| Tag | Version DOI | Digest | Status |
+Concept DOI (all versions): [10.5281/zenodo.24617096](https://doi.org/10.5281/zenodo.24617096)
+
+| Tag | Version DOI | Digest (linux/amd64) | Status |
 | --- | --- | --- | --- |
-| `26.0-r1` | not yet issued | not yet recorded | pending |
+| [`26.0-r1`](26.0-r1.md) | [10.5281/zenodo.24617097](https://doi.org/10.5281/zenodo.24617097) | `sha256:fc8a15d3c021…` | published |
