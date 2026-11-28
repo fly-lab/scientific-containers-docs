@@ -50,7 +50,8 @@ Rules the pipeline enforces: a published ledger entry never changes (`docs-check
 ## 5. Corrections
 
 - **Unpublished draft**: change what is wrong in this repository, then `scdoc release <line> --env prod --refresh` re-renders and replaces the changed files in the draft.
-- **Published record**: files cannot be changed. Publish a corrected **New version** (same command with a new `-rN`) and, if needed, add an entry to `docs/errata.md`. A published record's metadata (description) can be edited on Zenodo.
+- **Published record, documentation mistake** (README, citation files, manual snapshot; the image is fine): files cannot be changed, so publish a **documentation revision**: `scdoc release <line> --env prod --doc-revision 2 --reason "what was corrected"`, review the draft, then `... --yes-publish --push-docs`. It must be the same image: the pipeline refuses if the tag now has another digest. The new record is a New version of the same Zenodo record (same concept DOI, new version DOI, Zenodo version label `<tag>+doc2`); the earlier version stays valid and is marked `superseded` in the ledger; the manual, Docker Hub text and `scdoc export` then show the newest DOI. Add the old and new DOIs to `docs/errata.md`.
+- **Published record, image changed**: a new `-rN` tag (section 3). A published record's metadata (description) can also be edited on Zenodo.
 - **Wrong draft**: delete it on Zenodo (drafts can be deleted, published records cannot), remove `state/prod/<line>/`, and run again.
 
 ## 6. Commands
@@ -66,6 +67,7 @@ Rules the pipeline enforces: a published ledger entry never changes (`docs-check
 | `scdoc stubs` | manual stubs, overview, navigation from `catalog/images.yaml` |
 | `scdoc check` | schemas, forbidden strings, freeze rules (CI runs it) |
 | `scdoc verify-published` | DOIs, digests and pages of every production release (CI runs it weekly) |
+| `scdoc release <line> --env prod --doc-revision N --reason "..."` | publish a corrected **New version of an already released tag** (same image and digest, new version DOI, same concept DOI); the earlier record becomes `superseded` in the ledger and the new release note is `<tag>-docN` |
 | `scdoc export [--out DIR]` | write `export/containers.json` and `export/containers.md`: every image, tag, Docker Hub link, Zenodo record and DOI, digest, manual URL, citation (APA and BibTeX) and licence note in one file, built from the ledger (not committed; copy it into other projects) |
 
 ## 7. State, recovery
