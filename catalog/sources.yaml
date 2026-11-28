@@ -1,0 +1,41 @@
+title: Upstream source archives for the GROMACS, CP2K and QM/MM container images
+env: prod
+record_id: 24615769
+version_doi: 10.5281/zenodo.24615769
+concept_doi: 10.5281/zenodo.24615768
+files:
+- file: gromacs-2026.4.tar.gz
+  url: https://ftp.gromacs.org/gromacs/gromacs-2026.4.tar.gz
+  sha256: 58eda60979b124fcf9dff8b1b63cedfbc72fdb36d99e921dc1bdc310571098b6
+  expected: 58eda60979b124fcf9dff8b1b63cedfbc72fdb36d99e921dc1bdc310571098b6
+  used_in: gromacs-cpu, gromacs-cuda, gmxapi, gromacs-cp2k
+  licence: LGPL-2.1-or-later
+  bytes: 45967942
+- file: fftw-3.3.11.tar.gz
+  url: https://www.fftw.org/fftw-3.3.11.tar.gz
+  sha256: 5630c24cdeb33b131612f7eb4b1a9934234754f9f388ff8617458d0be6f239a1
+  expected: 5630c24cdeb33b131612f7eb4b1a9934234754f9f388ff8617458d0be6f239a1
+  used_in: gromacs-cpu, gromacs-cuda
+  licence: GPL-2.0-or-later
+  bytes: 4310712
+- file: openmpi-5.0.11.tar.bz2
+  url: https://download.open-mpi.org/release/open-mpi/v5.0/openmpi-5.0.11.tar.bz2
+  sha256: e668a3c4acd50c41dc204c8a6dd98a611e0f26af89cf677577fa9be8a2698003
+  expected: e668a3c4acd50c41dc204c8a6dd98a611e0f26af89cf677577fa9be8a2698003
+  used_in: gromacs-cpu, gromacs-cuda
+  licence: BSD-3-Clause
+  bytes: 45250787
+- file: cp2k-2026.2.tar.bz2
+  url: https://github.com/cp2k/cp2k/releases/download/v2026.2/cp2k-2026.2.tar.bz2
+  sha256: f9bd86f580f57a53a0768c0045d1417f9f9a1d66d851ed7f662f496200043373
+  expected: f9bd86f580f57a53a0768c0045d1417f9f9a1d66d851ed7f662f496200043373
+  used_in: cp2k, gromacs-cp2k
+  licence: GPL-2.0-or-later
+  bytes: 79898041
+- file: openmpi-5.0.10.tar.bz2
+  url: https://download.open-mpi.org/release/open-mpi/v5.0/openmpi-5.0.10.tar.bz2
+  sha256: 0acecc4fc218e5debdbcb8a41d182c6b0f1d29393015ed763b2a91d5d7374cc6
+  expected: 0acecc4fc218e5debdbcb8a41d182c6b0f1d29393015ed763b2a91d5d7374cc6
+  used_in: cp2k, gromacs-cp2k (installed by the CP2K toolchain)
+  licence: BSD-3-Clause
+  bytes: 30565735

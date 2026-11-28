@@ -129,7 +129,7 @@ Cite the version DOI of the tag from the [release notes](releases/index.md) and 
 | Open MPI, OpenBLAS | BSD-3-Clause |
 | Other CP2K libraries (Libint, Libxc, ELPA, tblite, DFT-D4/D3 and others) | their own licences, listed in `THIRD_PARTY_LICENSES.txt` and the Zenodo record; licence texts of GROMACS and CP2K are in the image under `/usr/share/doc/gromacs-cp2k` |
 
-**Source offer.** Unmodified upstream sources: GROMACS https://ftp.gromacs.org/gromacs/gromacs-2026.4.tar.gz (SHA-256 `58eda60979b124fcf9dff8b1b63cedfbc72fdb36d99e921dc1bdc310571098b6`); CP2K https://github.com/cp2k/cp2k/releases/download/v2026.2/cp2k-2026.2.tar.bz2 (SHA-256 `f9bd86f580f57a53a0768c0045d1417f9f9a1d66d851ed7f662f496200043373`); the CP2K dependencies were downloaded and checksum-verified by CP2K's own toolchain scripts (`tools/toolchain` of that release; versions in section 5 and in `software-versions.txt`). No patches were applied.
+**Source offer.** The same unmodified source archives are also preserved in the Zenodo record [10.5281/zenodo.24615769](https://doi.org/10.5281/zenodo.24615769) (file list and checksums in its `SOURCES.md`). Unmodified upstream sources: GROMACS https://ftp.gromacs.org/gromacs/gromacs-2026.4.tar.gz (SHA-256 `58eda60979b124fcf9dff8b1b63cedfbc72fdb36d99e921dc1bdc310571098b6`); CP2K https://github.com/cp2k/cp2k/releases/download/v2026.2/cp2k-2026.2.tar.bz2 (SHA-256 `f9bd86f580f57a53a0768c0045d1417f9f9a1d66d851ed7f662f496200043373`); the CP2K dependencies were downloaded and checksum-verified by CP2K's own toolchain scripts (`tools/toolchain` of that release; versions in section 5 and in `software-versions.txt`). No patches were applied.
 
 **Build options.**
 

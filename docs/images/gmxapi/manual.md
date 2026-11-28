@@ -114,7 +114,7 @@ Cite the version DOI of the tag from the [release notes](releases/index.md) and 
 | matplotlib | matplotlib licence (PSF-based) |
 | Operating-system packages | mixed; copyright files inside the image |
 
-**Source offer.** GROMACS was built from the unmodified upstream source https://ftp.gromacs.org/gromacs/gromacs-2026.4.tar.gz (SHA-256 `58eda60979b124fcf9dff8b1b63cedfbc72fdb36d99e921dc1bdc310571098b6`); gmxapi from its `python_packaging/gmxapi` folder. Python packages and their versions are listed in `software-versions.txt`; their sources are on PyPI. On request to the maintainer, the corresponding source of any GPL/LGPL component will be provided for three years from the release date. The build recipe is not distributed.
+**Source offer.** The same unmodified source archives are also preserved in the Zenodo record [10.5281/zenodo.24615769](https://doi.org/10.5281/zenodo.24615769) (file list and checksums in its `SOURCES.md`). GROMACS was built from the unmodified upstream source https://ftp.gromacs.org/gromacs/gromacs-2026.4.tar.gz (SHA-256 `58eda60979b124fcf9dff8b1b63cedfbc72fdb36d99e921dc1bdc310571098b6`); gmxapi from its `python_packaging/gmxapi` folder. Python packages and their versions are listed in `software-versions.txt`; their sources are on PyPI. On request to the maintainer, the corresponding source of any GPL/LGPL component will be provided for three years from the release date. The build recipe is not distributed.
 
 ## 13. Known limits and troubleshooting
 

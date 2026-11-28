@@ -153,7 +153,7 @@ Cite the version DOI of the tag from the [release notes](releases/index.md) and 
 | Open MPI, OpenBLAS | BSD-3-Clause |
 | Libint, Libxc, ELPA, DBCSR, tblite, DFT-D4, s-dftd3 and others | their own licences (see `THIRD_PARTY_LICENSES.txt` and the Zenodo record) |
 
-**Source offer.** Unmodified upstream sources: CP2K https://github.com/cp2k/cp2k/releases/download/v2026.2/cp2k-2026.2.tar.bz2 (SHA-256 `f9bd86f580f57a53a0768c0045d1417f9f9a1d66d851ed7f662f496200043373`); the dependencies were downloaded and checksum-verified by CP2K's own toolchain scripts (`tools/toolchain` of that release). No patches were applied.
+**Source offer.** The same unmodified source archives are also preserved in the Zenodo record [10.5281/zenodo.24615769](https://doi.org/10.5281/zenodo.24615769) (file list and checksums in its `SOURCES.md`). Unmodified upstream sources: CP2K https://github.com/cp2k/cp2k/releases/download/v2026.2/cp2k-2026.2.tar.bz2 (SHA-256 `f9bd86f580f57a53a0768c0045d1417f9f9a1d66d851ed7f662f496200043373`); the dependencies were downloaded and checksum-verified by CP2K's own toolchain scripts (`tools/toolchain` of that release). No patches were applied.
 
 **Build options.** Toolchain: `install_cp2k_toolchain.sh --install-all --mpi-mode=openmpi --math-mode=openblas --with-gcc=system --with-dbcsr` with ACE, DeePMD, libtorch, SIRIUS, SpFFT, SpLA, libvdwxc, SMEAGOL, GauXC, GreenX, TREXIO, HDF5, LibFCI, PLUMED and COSMA off. CP2K (CMake): `-DCMAKE_BUILD_TYPE=Generic -DCP2K_USE_EVERYTHING=ON` with the same optional packages off (and DLA-Future, PEXSI, openPMD, MiMiC). On request to the maintainer, the corresponding source will be provided for three years from the release date. The build recipe is not distributed.
 

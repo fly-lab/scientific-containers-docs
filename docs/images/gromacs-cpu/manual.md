@@ -134,7 +134,7 @@ Also cite the force field and any method you used (for example Colvars, PME, the
 | hwloc | BSD-3-Clause |
 | Operating-system packages | mixed (GPL, LGPL, BSD, MIT); copyright files inside the image and in `THIRD_PARTY_LICENSES.txt` of the Zenodo record |
 
-**Source offer.** The programs were built from the unmodified upstream sources below; no patches were applied.
+**Source offer.** The same unmodified source archives are also preserved in the Zenodo record [10.5281/zenodo.24615769](https://doi.org/10.5281/zenodo.24615769) (file list and checksums in its `SOURCES.md`). The programs were built from the unmodified upstream sources below; no patches were applied.
 
 | Source | URL | SHA-256 |
 | --- | --- | --- |
