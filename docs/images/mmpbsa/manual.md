@@ -124,17 +124,17 @@ Record: the tag, the digest and the version DOI of the release note; the exact c
 <!-- BEGIN cite -->
 **Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
 
-> Noor, D. H. (2026). *gmx_MMPBSA 1.7.1 container image* (Version mmpbsa1.7.1-r1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24616390
+> Noor, D. H. (2026). *gmx_MMPBSA 1.7.1 container image* (Version mmpbsa1.7.1-r1+doc2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24628430
 
 ```bibtex
-@software{scdoc_mmpbsa_mmpbsa1_7_1_r1,
+@software{scdoc_mmpbsa_mmpbsa1_7_1_r1_doc2,
   author    = {Noor, Dilwar Hossain},
   title     = {gmx_MMPBSA 1.7.1 container image},
-  version   = {mmpbsa1.7.1-r1},
+  version   = {mmpbsa1.7.1-r1+doc2},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.24616390},
-  url       = {https://doi.org/10.5281/zenodo.24616390}
+  doi       = {10.5281/zenodo.24628430},
+  url       = {https://doi.org/10.5281/zenodo.24628430}
 }
 ```
 

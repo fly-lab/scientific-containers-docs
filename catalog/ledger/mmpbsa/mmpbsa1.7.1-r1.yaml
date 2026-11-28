@@ -1,7 +1,7 @@
 line: mmpbsa
 repository: firesimulations/gromacs
 tag: mmpbsa1.7.1-r1
-status: published
+status: superseded
 digest_index: sha256:a91119ad83bd185df3c1a6715090245fe3ad879e8fdd3ccb955d7179ff3ad5d2
 platforms:
   linux/amd64: sha256:6826c7843b2bfe8d30b5528ede566269e9e9187cc6afdd32a2c8e8681d756058
@@ -23,4 +23,4 @@ verified:
   smoke_uid4242_readonly: pass
   scan: pass
 licence_policy: full
-superseded_by: null
+superseded_by: 10.5281/zenodo.24628430
