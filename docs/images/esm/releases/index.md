@@ -4,4 +4,5 @@ Concept DOI (all versions): [10.5281/zenodo.24617761](https://doi.org/10.5281/ze
 
 | Tag | Version DOI | Digest (linux/amd64) | Status |
 | --- | --- | --- | --- |
+| [`2-cuda12.8-r1+doc2`](2-cuda12.8-r1-doc2.md) | [10.5281/zenodo.24628467](https://doi.org/10.5281/zenodo.24628467) | `sha256:cc5a8ec771a3…` | published |
 | [`2-cuda12.8-r1`](2-cuda12.8-r1.md) | [10.5281/zenodo.24617762](https://doi.org/10.5281/zenodo.24617762) | `sha256:cc5a8ec771a3…` | published |

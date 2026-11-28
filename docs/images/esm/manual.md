@@ -106,17 +106,17 @@ Record: the tag, the digest and the version DOI of the release note; the exact c
 <!-- BEGIN cite -->
 **Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
 
-> Noor, D. H. (2026). *ESM-2 protein language model container image (CUDA 12.8)* (Version 2-cuda12.8-r1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24617762
+> Noor, D. H. (2026). *ESM-2 protein language model container image (CUDA 12.8)* (Version 2-cuda12.8-r1+doc2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24628467
 
 ```bibtex
-@software{scdoc_esm_2_cuda12_8_r1,
+@software{scdoc_esm_2_cuda12_8_r1_doc2,
   author    = {Noor, Dilwar Hossain},
   title     = {ESM-2 protein language model container image (CUDA 12.8)},
-  version   = {2-cuda12.8-r1},
+  version   = {2-cuda12.8-r1+doc2},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.24617762},
-  url       = {https://doi.org/10.5281/zenodo.24617762}
+  doi       = {10.5281/zenodo.24628467},
+  url       = {https://doi.org/10.5281/zenodo.24628467}
 }
 ```
 
