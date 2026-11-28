@@ -31,6 +31,8 @@ def main(argv: list[str] | None = None) -> int:
     sr.add_argument("--yes-publish", action="store_true")
     sub.add_parser("cite", help="write the primary reference (the Zenodo record of the image) into every manual from the ledger")
     sub.add_parser("plan", help="per image line: published, draft or pending; warns when a published tag now has another digest")
+    ex = sub.add_parser("export", help="write export/containers.json and containers.md: every image, tag, link, DOI and citation in one file")
+    ex.add_argument("--out", help="output folder (default: export/ in the repository, not committed)")
     args = ap.parse_args(argv)
     if args.cmd == "release":
         from .release import run as rrun
@@ -50,6 +52,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "plan":
         from .plan import run as prun
         return prun()
+    if args.cmd == "export":
+        from .export import run as xrun
+        return xrun(args.out)
     if args.cmd == "doctor":
         from .doctor import run
     elif args.cmd == "check":
