@@ -1,0 +1,23 @@
+line: cadd-prep-adfr
+repository: firesimulations/cadd-prep
+tag: 26.0-adfr-r1
+status: published
+digest_index: sha256:349556e462df0ade1f1dd2c039f597d5f3f6899b9d6a8928ac7e3ef27d9596cf
+platforms:
+  linux/amd64: sha256:5924dcbf3eba235eee7685aa308725da5b2c897f23cda4fbeffb3aaa0717ee5d
+image_id: sha256:5924dcbf3eba235eee7685aa308725da5b2c897f23cda4fbeffb3aaa0717ee5d
+archive: null
+zenodo:
+  env: prod
+  record_id: 24617102
+  version_doi: 10.5281/zenodo.24617102
+  concept_doi: 10.5281/zenodo.24617101
+manual: images/cadd-prep-adfr/manual/
+release_note: images/cadd-prep-adfr/releases/26.0-adfr-r1/
+verified:
+  date: '2026-11-28'
+  smoke: pass
+  smoke_uid4242_readonly: pass
+  scan: pass
+licence_policy: docs-only
+superseded_by: null

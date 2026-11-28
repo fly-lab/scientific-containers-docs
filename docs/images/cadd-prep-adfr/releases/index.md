@@ -1,5 +1,7 @@
 # Releases of cadd-prep 26.0 with ADFR suite container image
 
-| Tag | Version DOI | Digest | Status |
+Concept DOI (all versions): [10.5281/zenodo.24617101](https://doi.org/10.5281/zenodo.24617101)
+
+| Tag | Version DOI | Digest (linux/amd64) | Status |
 | --- | --- | --- | --- |
-| `26.0-adfr-r1` | not yet issued | not yet recorded | pending |
+| [`26.0-adfr-r1`](26.0-adfr-r1.md) | [10.5281/zenodo.24617102](https://doi.org/10.5281/zenodo.24617102) | `sha256:5924dcbf3eba…` | published |
