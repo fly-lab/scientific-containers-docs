@@ -67,6 +67,9 @@ Rules the pipeline enforces: a published ledger entry never changes (`docs-check
 | `scdoc stubs` | manual stubs, overview, navigation from `catalog/images.yaml` |
 | `scdoc check` | schemas, forbidden strings, freeze rules (CI runs it) |
 | `scdoc verify-published` | DOIs, digests and pages of every production release (CI runs it weekly) |
+| `scdoc gpu [lines] [--provider P]` | collect the GPU environment and run the CPU-vs-GPU comparison for the GPU lines (gromacs-cuda, free-energy, ml-qsar, esm, gnina) on a GPU host; writes `catalog/gpu-validation/<line>/*.json` |
+| `scdoc gpu-docs` | write `docs/gpu-validation.md` and the GPU block of the five GPU manuals from those results |
+| `scdoc errata` | write `docs/errata.md` from the ledger |
 | `scdoc release <line> --env prod --doc-revision N --reason "..."` | publish a corrected **New version of an already released tag** (same image and digest, new version DOI, same concept DOI); the earlier record becomes `superseded` in the ledger and the new release note is `<tag>-docN` |
 | `scdoc export [--out DIR]` | write `export/containers.json` and `export/containers.md`: every image, tag, Docker Hub link, Zenodo record and DOI, digest, manual URL, citation (APA and BibTeX) and licence note in one file, built from the ledger (not committed; copy it into other projects) |
 
@@ -100,3 +103,7 @@ Docker Hub has no logo field for ordinary repositories, so a logo can only appea
 - Only use a logo whose licence allows it: check the repository licence, any logo or trademark notice (for example MDAnalysis restricts its logos, CC0 for GROMACS) and record it in `logo.licence`.
 - Currently shown (7): gromacs, interaction-profiler, qm-param, free-energy, ml-qsar, foldseek, phylo. Not shown: cadd-prep, md-analysis (MDAnalysis logos are restricted), tunnel-analysis (CAVER logo has no open licence), esm, gnina (no usable logo).
 - The Docker Hub organisation avatar is set through Gravatar (organisation settings), not by API.
+
+## 10. GPU validation (CUDA, driver, GPU architecture)
+
+The GPU images fix the CUDA runtime but not the host driver or the GPU, so each GPU line has recorded results: probes and CPU-vs-GPU comparison scripts live in `catalog/gpu/`, results in `catalog/gpu-validation/<line>/*.json`. To add a GPU or refresh results: run `scdoc gpu <line> --provider local|modal|community` on the GPU host, `scdoc gpu-docs`, commit and push, then publish a documentation revision for the five GPU lines (`scdoc release <line> --env prod --doc-revision N --reason "..."`), `scdoc errata`, `scdoc dockerhub --apply`, `scdoc export`. A record gets `gpu-environment.json` automatically when results with the same registry digest exist. Only claim what was tested; results are compared within stated differences, never as bitwise identical.
