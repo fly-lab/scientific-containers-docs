@@ -88,6 +88,22 @@ Expected: `gnina v1.3.3`. The release pipeline also ran the docking check above 
 
 The release pipeline additionally ran the image's smoke test as the image user and as uid 4242 on a read-only root file system, scanned the image for fixable critical or high vulnerabilities and for embedded secrets, and recorded the results in the release note and in `smoke-test-report.txt` of the Zenodo record.
 
+<!-- BEGIN gpu -->
+### GPU environment and CPU-vs-GPU comparison
+
+The CUDA runtime is inside the image; the **NVIDIA driver and the GPU are outside it** and are listed here for the tests that were actually run. Full matrix: [GPU validation and reproducibility](../../gpu-validation.md).
+
+**Tested host** (2026-12-04): NVIDIA GeForce RTX 3060 (compute capability 8.6, 12 GB), driver 621.24 (maximum CUDA supported by the driver: 13.5), Docker Desktop with WSL2, Docker engine 29.3.1.
+
+- Image: PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2), compiled architectures sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
+- Image: gnina v1.3.3 master:6fe1ce2 (CUDA 12.8 executable)
+- Comparison: PDB 3PTB, trypsin with benzamidine (public).
+- Comparison: Scoring the crystal pose: CNN score GPU 0.963388 vs CPU 0.963402; CNN affinity GPU 3.66232 vs CPU 3.66241; minimised affinity GPU -5.80642 vs CPU -5.80642.
+- Comparison: Docking with seed 1 (top 3 poses): minimised affinities GPU -6.20468 -6.20508 -5.75778 and CPU -6.20468 -6.20508 -5.75778; CNN scores GPU 0.9811563492 0.9810936451 0.9488507509 vs CPU 0.9811676145 0.9811102748 0.9488850236; two GPU runs with the same seed gave identical results.
+
+Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
+<!-- END gpu -->
+
 ## 10. Reproducibility checklist for a paper
 
 Record: the tag, the digest and the version DOI of the release note; the exact command lines; the SHA-256 of every input file; the exact command line including `--seed`, the receptor and ligand files' hashes, the box definition, and the GPU model and driver.

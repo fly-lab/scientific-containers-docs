@@ -1,0 +1,67 @@
+{
+  "schema": "gpu-validation/1",
+  "line": "gromacs-cuda",
+  "repository": "firesimulations/gromacs",
+  "tag": "2026.4-cuda12.9.1-auto-r1",
+  "registry_digest_linux_amd64": "sha256:f0753ed09ec9b8f9ec05698449e24b2192512e8e18de39020c296bfa4c310332",
+  "collected": "2026-12-04T03:51:48+06:00",
+  "provider": {
+    "name": "local",
+    "runtime": "Docker Desktop with WSL2"
+  },
+  "host": {
+    "gpu_name": "NVIDIA GeForce RTX 3060",
+    "compute_capability": "8.6",
+    "memory_mib": 12288,
+    "driver_version": "621.24",
+    "nvidia_smi_version": "620.73.02",
+    "driver_max_cuda_version": "13.5",
+    "kernel": "6.18.33.2-microsoft-standard-WSL2",
+    "wsl2": true,
+    "docker_version": "Docker version 29.3.1, build c2be9cc",
+    "docker_engine": "29.3.1",
+    "docker_host_os": "Docker Desktop",
+    "container_toolkit": "Docker Desktop built-in GPU support (no nvidia-ctk in the WSL distribution)",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13700"
+  },
+  "image_probe": [
+    {
+      "kind": "gromacs",
+      "gromacs_version": "2026.4",
+      "gpu_support": "CUDA",
+      "cuda_compiler": "/usr/local/cuda/bin/nvcc (NVIDIA 12.9.86)",
+      "cuda_targets": "50;60;70;75;80;86;89;90;100;120;120-virtual",
+      "cuda_driver": "13.50",
+      "cuda_runtime": "12.90",
+      "gpu_fft_library": "cuFFT",
+      "precision": "mixed"
+    }
+  ],
+  "validation": {
+    "kind": "gromacs_cpu_vs_gpu",
+    "system": "SPC/TIP3P-type water box, 3 nm cube (spc216 solvated), amber99sb, PME, 2 fs, v-rescale 300 K",
+    "single_frame": {
+      "potential_cpu_kj_mol": -35286.5625,
+      "potential_gpu_kj_mol": -35286.382812,
+      "potential_rel_diff": 5.092e-06,
+      "force_rms_diff": 0.001946054,
+      "force_rms": 1015.247,
+      "force_rms_diff_rel": 1.917e-06,
+      "force_max_abs_diff": 0.01
+    },
+    "average_potential_5000_steps_3_seeds": {
+      "cpu_values": " -34961.2456 -35017.9722 -35020.7678",
+      "gpu_values": " -35016.4786 -35043.3261 -34975.9700",
+      "cpu_mean": -35000.0,
+      "cpu_sem": 19.39,
+      "gpu_mean": -35011.92,
+      "gpu_sem": 19.58,
+      "difference_of_means": -11.93
+    },
+    "gpu_repeat_same_tpr_final_potential": {
+      "values": " -35442.7188 -35196.7500 -35065.6523",
+      "spread": 377.0665
+    }
+  },
+  "statement": "CPU and GPU results are compared within stated numerical differences; bitwise identical results are not claimed. Only the listed GPU and driver were tested."
+}

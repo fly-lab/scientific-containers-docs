@@ -1,0 +1,86 @@
+{
+  "schema": "gpu-validation/1",
+  "line": "free-energy",
+  "repository": "firesimulations/free-energy",
+  "tag": "1.13.0-cuda11.8-r1",
+  "registry_digest_linux_amd64": "sha256:41d62c797c3272ad89d8da2a62cf11903193b4ca04529f2fc0c36f8912e182d0",
+  "collected": "2026-12-04T03:51:59+06:00",
+  "provider": {
+    "name": "local",
+    "runtime": "Docker Desktop with WSL2"
+  },
+  "host": {
+    "gpu_name": "NVIDIA GeForce RTX 3060",
+    "compute_capability": "8.6",
+    "memory_mib": 12288,
+    "driver_version": "621.24",
+    "nvidia_smi_version": "620.73.02",
+    "driver_max_cuda_version": "13.5",
+    "kernel": "6.18.33.2-microsoft-standard-WSL2",
+    "wsl2": true,
+    "docker_version": "Docker version 29.3.1, build c2be9cc",
+    "docker_engine": "29.3.1",
+    "docker_host_os": "Docker Desktop",
+    "container_toolkit": "Docker Desktop built-in GPU support (no nvidia-ctk in the WSL distribution)",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13700"
+  },
+  "image_probe": [
+    {
+      "kind": "openmm",
+      "openmm": "8.2.0.dev-5377094",
+      "platforms": [
+        "Reference",
+        "CPU",
+        "CUDA"
+      ],
+      "cuda_properties": {
+        "DeviceIndex": "",
+        "DeviceName": "",
+        "UseBlockingSync": "false",
+        "Precision": "single",
+        "UseCpuPme": "false",
+        "CudaCompiler": "",
+        "TempDirectory": "/tmp",
+        "CudaHostCompiler": "",
+        "DisablePmeStream": "false",
+        "DeterministicForces": "false"
+      }
+    }
+  ],
+  "validation": {
+    "kind": "openmm_platforms",
+    "openmm": "8.2.0.dev-5377094",
+    "system": "TIP3P water box, 1503 particles, PME, cutoff 0.9 nm",
+    "reference_energy_kj_mol": -1606.997435013116,
+    "reference_force_rms": 11125.589309156041,
+    "platforms_vs_reference": {
+      "CPU": {
+        "energy_diff_kj_mol": 0.04880888864863664,
+        "energy_rel_diff": 3.0372723431408755e-05,
+        "force_rms_diff_rel": 6.4334036268666e-06,
+        "force_max_abs_diff": 0.7024608940701
+      },
+      "CUDA_single": {
+        "energy_diff_kj_mol": 0.08310915163747268,
+        "energy_rel_diff": 5.1717040629124806e-05,
+        "force_rms_diff_rel": 6.972130419109947e-06,
+        "force_max_abs_diff": 0.8082564544747584
+      },
+      "CUDA_mixed": {
+        "energy_diff_kj_mol": 0.08273093681054888,
+        "energy_rel_diff": 5.148168566297285e-05,
+        "force_rms_diff_rel": 6.9719224991869915e-06,
+        "force_max_abs_diff": 0.8082335662911646
+      },
+      "CUDA_double": {
+        "energy_diff_kj_mol": 0.044565739583049435,
+        "energy_rel_diff": 2.7732302872459593e-05,
+        "force_rms_diff_rel": 5.078319438744103e-06,
+        "force_max_abs_diff": 0.19086194187349292
+      }
+    },
+    "cuda_mixed_repeat_energy_diff": 1.4552351785823703e-06,
+    "cuda_mixed_repeat_force_max_diff": 0.0002593994140625
+  },
+  "statement": "CPU and GPU results are compared within stated numerical differences; bitwise identical results are not claimed. Only the listed GPU and driver were tested."
+}

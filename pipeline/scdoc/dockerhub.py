@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import difflib
+import re
 import sys
 
 import requests
@@ -45,6 +46,18 @@ def render(repo: str, *, include_pending: bool) -> tuple[str, str, int]:
             "bibtex": bib({**l, "tag": e["tag"], "version_label": e.get("version_label", e["tag"])}, project, doi, int(year)),
             "cite": f"{apa} ({year}). {l['title']} (Version {e.get('version_label', e['tag'])}) [Computer software]. Zenodo. https://doi.org/{doi}",
         })
+    from .gpudocs import LINES as GPU_LINES, results as gpu_results
+    for r in rows:
+        r["gpu_info"] = None
+    for e in entries:
+        if e["line"] in GPU_LINES:
+            gr = gpu_results(e["line"])
+            if gr:
+                h = gr[0]["host"]
+                m = re.search(r"cuda(\d+(?:\.\d+)*)", e["tag"])
+                for r in rows:
+                    if r["tag"] == e["tag"]:
+                        r["gpu_info"] = f"CUDA runtime {m.group(1) if m else 'see manual'} in the image; tested on {h['gpu_name']} (compute capability {h['compute_capability']}), driver {h['driver_version']}, {gr[0]['provider']['runtime']}"
     if include_pending:
         have = {(e["line"], e["tag"]) for e in entries}
         for l in ls:
@@ -55,7 +68,7 @@ def render(repo: str, *, include_pending: bool) -> tuple[str, str, int]:
         return "", meta["summary"], 0
     text = jenv().get_template("dockerhub-overview.md.j2").render(
         repository=repo, intro=meta["intro"], site=site, author_apa=project["authors"][0]["name_full"], logo=meta.get("logo"), rows=rows, example_tag=rows[-1]["tag"],
-        archive_note=any(r["full"] for r in rows), archive_name=f"{repo_name(repo)}_{rows[-1]['tag']}", gpu_note=any(r["gpu"] for r in rows), notes=[r for r in rows if r["note"]])
+        archive_note=any(r["full"] for r in rows), archive_name=f"{repo_name(repo)}_{rows[-1]['tag']}", gpu_note=any(r["gpu"] for r in rows), notes=[r for r in rows if r["note"]], gpu_infos=[r for r in rows if r.get("gpu_info")], gpu_page=site + "gpu-validation/")
     return text, meta["summary"], len(rows)
 
 

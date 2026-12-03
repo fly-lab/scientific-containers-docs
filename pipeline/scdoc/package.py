@@ -75,6 +75,17 @@ def package_static(line: dict, resolved: dict, report: dict, project: dict, rdir
     for name in ("software-versions.txt", "THIRD_PARTY_LICENSES.txt", "sbom.spdx.json"):
         if (workdir / name).is_file():
             shutil.copy(workdir / name, rdir / name)
+    gpu_files = []
+    gdir = ROOT / "catalog" / "gpu-validation" / line["id"]
+    if gdir.is_dir():
+        for f in sorted(gdir.glob("*.json")):
+            r = json.loads(f.read_text())
+            if r["registry_digest_linux_amd64"] == resolved["platforms"].get("linux/amd64", resolved["digest_index"]):
+                gpu_files.append(r)
+    if gpu_files:
+        (rdir / "gpu-environment.json").write_text(json.dumps({"schema": "gpu-environment/1", "image": f"{line['repository']}:{line['tag']}", "registry_digest_linux_amd64": gpu_files[0]["registry_digest_linux_amd64"],
+                                                                "note": "CUDA runtime is inside the image; NVIDIA driver, GPU and host are listed per tested host. Results on CPU and GPU agree within the stated differences; they are not bitwise identical.",
+                                                                "tested_hosts": gpu_files}, indent=2) + "\n")
     sm = report["smoke"]
     lines = [f"Smoke test report for {line['repository']}:{line['tag']}", f"date: {dt.date.today().isoformat()}", f"gpu used: {sm['gpu_used']}", ""]
     for k in ("image_user", "uid4242_readonly"):

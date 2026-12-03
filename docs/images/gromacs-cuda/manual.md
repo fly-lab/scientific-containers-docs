@@ -124,6 +124,22 @@ Expected: `GROMACS version: 2026.4`, SIMD `AVX2_256` on a modern CPU, and GPU su
 
 The release pipeline additionally runs a 20-step water-box simulation as the image user and as uid 4242 on a read-only root file system, and scans the image for fixable critical or high vulnerabilities and secrets.
 
+<!-- BEGIN gpu -->
+### GPU environment and CPU-vs-GPU comparison
+
+The CUDA runtime is inside the image; the **NVIDIA driver and the GPU are outside it** and are listed here for the tests that were actually run. Full matrix: [GPU validation and reproducibility](../../gpu-validation.md).
+
+**Tested host** (2026-12-04): NVIDIA GeForce RTX 3060 (compute capability 8.6, 12 GB), driver 621.24 (maximum CUDA supported by the driver: 13.5), Docker Desktop with WSL2, Docker engine 29.3.1.
+
+- Image: CUDA runtime 12.90, compiler NVIDIA 12.9.86, CUDA driver reported by GROMACS 13.50 (the host's), GPU FFT cuFFT, precision mixed, compiled architectures 50;60;70;75;80;86;89;90;100;120;120-virtual
+- Comparison: SPC/TIP3P-type water box, 3 nm cube (spc216 solvated), amber99sb, PME, 2 fs, v-rescale 300 K.
+- Comparison: One frame (same coordinates, `-rerun`): potential energy CPU -35286.56 and GPU -35286.38 kJ/mol (relative difference 5.1e-06); force RMS difference 1.92e-06 of the force RMS (1.02e+03 kJ/mol/nm).
+- Comparison: Average potential over 5000 steps, 3 seeds each: CPU -35000 ± 19 kJ/mol, GPU -35012 ± 20 kJ/mol (standard errors); difference of means -12 kJ/mol.
+- Comparison: GPU run-to-run: the same input run three times on the GPU ended with potential energies spread over 377 kJ/mol: GPU trajectories are not bitwise reproducible, only their statistics are comparable.
+
+Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
+<!-- END gpu -->
+
 ## 10. Reproducibility checklist for a paper
 
 Record: tag, digest and version DOI of the release note; the `.mdp`, `.tpr` and topology files with their SHA-256; the command lines including `-ntmpi`, `-ntomp`, `-nb`/`-pme`/`-update` choices; the SIMD level printed in the log header and the GPU, driver and CUDA versions (`nvidia-smi`). Results from different SIMD levels, thread counts or GPUs are not bit-identical; state which you used.

@@ -1,0 +1,75 @@
+{
+  "schema": "gpu-validation/1",
+  "line": "esm",
+  "repository": "firesimulations/esm",
+  "tag": "2-cuda12.8-r1",
+  "registry_digest_linux_amd64": "sha256:cc5a8ec771a3fd01d78d73fe1e2f660276d51b96cc958d8de11186d13d4fea5d",
+  "collected": "2026-12-04T03:52:48+06:00",
+  "provider": {
+    "name": "local",
+    "runtime": "Docker Desktop with WSL2"
+  },
+  "host": {
+    "gpu_name": "NVIDIA GeForce RTX 3060",
+    "compute_capability": "8.6",
+    "memory_mib": 12288,
+    "driver_version": "621.24",
+    "nvidia_smi_version": "620.73.02",
+    "driver_max_cuda_version": "13.5",
+    "kernel": "6.18.33.2-microsoft-standard-WSL2",
+    "wsl2": true,
+    "docker_version": "Docker version 29.3.1, build c2be9cc",
+    "docker_engine": "29.3.1",
+    "docker_host_os": "Docker Desktop",
+    "container_toolkit": "Docker Desktop built-in GPU support (no nvidia-ctk in the WSL distribution)",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13700"
+  },
+  "image_probe": [
+    {
+      "kind": "torch",
+      "torch": "2.8.0+cu128",
+      "cuda_build": "12.8",
+      "cudnn": 91002,
+      "cuda_available": true,
+      "arch_list": [
+        "sm_70",
+        "sm_75",
+        "sm_80",
+        "sm_86",
+        "sm_90",
+        "sm_100",
+        "sm_120"
+      ],
+      "gpu": "NVIDIA GeForce RTX 3060",
+      "compute_capability": [
+        8,
+        6
+      ],
+      "memory_mib": 12287
+    }
+  ],
+  "validation": {
+    "kind": "esm2_cpu_vs_gpu",
+    "dtype": "float32",
+    "tf32_matmul": false,
+    "torch": "2.8.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 3060",
+    "n_sequences": 5,
+    "models": {
+      "esm2_t12_35M_UR50D": {
+        "max_abs_diff": 3.337860107421875e-06,
+        "min_cosine_token": 0.9999995231628418,
+        "min_cosine_mean_embedding": 0.9999999403953552,
+        "max_abs_value": 6.696594715118408
+      },
+      "esm2_t33_650M_UR50D": {
+        "max_abs_diff": 1.0251998901367188e-05,
+        "min_cosine_token": 0.9999997019767761,
+        "min_cosine_mean_embedding": 0.9999999403953552,
+        "max_abs_value": 9.334317207336426
+      }
+    }
+  },
+  "statement": "CPU and GPU results are compared within stated numerical differences; bitwise identical results are not claimed. Only the listed GPU and driver were tested."
+}

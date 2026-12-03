@@ -25,7 +25,9 @@ docker pull {{ repository }}@sha256:<digest from the table>     # byte-exact; pr
 sha256sum -c SHA256SUMS.txt && gzip -dc {{ archive_name }}.tar.gz | docker load
 {% endif %}```
 
-{% if gpu_note %}GPU tags need an NVIDIA GPU and `docker run --gpus all`.
+{% if gpu_note %}GPU tags need an NVIDIA GPU and `docker run --gpus all`. The CUDA runtime is inside the image, the NVIDIA driver and the GPU are not:
+{% for r in gpu_infos %}- `{{ r.tag }}`: {{ r.gpu_info }}.
+{% endfor %}Details and CPU-vs-GPU comparisons: {{ gpu_page }}
 
 {% endif %}## How tags are named
 

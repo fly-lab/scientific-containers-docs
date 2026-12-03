@@ -97,6 +97,19 @@ Expected: `embedding width 1280 OK` and `embedding width 480 OK`, the CUDA versi
 
 The release pipeline additionally ran the image's smoke test as the image user and as uid 4242 on a read-only root file system, scanned the image for fixable critical or high vulnerabilities and for embedded secrets, and recorded the results in the release note and in `smoke-test-report.txt` of the Zenodo record.
 
+<!-- BEGIN gpu -->
+### GPU environment and CPU-vs-GPU comparison
+
+The CUDA runtime is inside the image; the **NVIDIA driver and the GPU are outside it** and are listed here for the tests that were actually run. Full matrix: [GPU validation and reproducibility](../../gpu-validation.md).
+
+**Tested host** (2026-12-04): NVIDIA GeForce RTX 3060 (compute capability 8.6, 12 GB), driver 621.24 (maximum CUDA supported by the driver: 13.5), Docker Desktop with WSL2, Docker engine 29.3.1.
+
+- Image: PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2), compiled architectures sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
+- Comparison: ESM-2 last-layer embeddings in float32 (TF32 off), 5 sequences, CPU vs GPU: esm2_t12_35M_UR50D: max absolute difference 3.34e-06 (embedding values up to 6.7), minimum cosine similarity per token 0.9999995; esm2_t33_650M_UR50D: max absolute difference 1.03e-05 (embedding values up to 9.3), minimum cosine similarity per token 0.9999997.
+
+Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
+<!-- END gpu -->
+
 ## 10. Reproducibility checklist for a paper
 
 Record: the tag, the digest and the version DOI of the release note; the exact command lines; the SHA-256 of every input file; the model name and revision (above), the sequence set and its hash, batch size, the GPU and driver, and whether half precision was used.

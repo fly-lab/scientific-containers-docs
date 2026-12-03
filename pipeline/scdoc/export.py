@@ -58,6 +58,9 @@ def collect() -> dict:
                              "smoke_test_uid4242_readonly": e["verified"].get("smoke_uid4242_readonly"), "scan": e["verified"].get("scan"),
                              "image_id": e.get("image_id")},
             "version_label": label, "documentation_revision": int(e.get("doc_revision", 1)), "earlier_records_of_this_tag": prev,
+            "gpu_validation": ([{"gpu": r["host"]["gpu_name"], "compute_capability": r["host"]["compute_capability"], "driver_version": r["host"]["driver_version"], "driver_max_cuda": r["host"]["driver_max_cuda_version"],
+                                 "runtime": r["provider"]["runtime"], "provider": r["provider"]["name"], "date": r["collected"][:10], "image_probe": r["image_probe"], "cpu_vs_gpu": r["validation"]}
+                                for r in __import__("scdoc.gpudocs", fromlist=["results"]).results(l["id"])] if l["gpu"] else None),
             "ledger_status": e["status"], "known_issue": ("README.md and CITATION.cff inside this Zenodo record show the version DOI on the line 'Concept DOI'; see the errata page" if (f"{l['id']}:{tag}" in errata_tags and not e.get("doc_revision")) else None),
         })
     src = None
