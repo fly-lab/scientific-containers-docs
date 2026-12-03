@@ -178,71 +178,85 @@ def run(line_id: str, *, env: str, tag: str | None = None, stop_after: str | Non
     if stop("draft"):
         return 0
 
-    # 5 render (needs the DOI)
-    say("5 render: README, citation files, manual snapshot, checksums")
-    prefix = st.d["version_doi"].split("/", 1)[0]
-    concept_doi = dep.get("conceptdoi") or (f"{prefix}/zenodo.{dep['conceptrecid']}" if dep.get("conceptrecid") else None)
-    if not concept_doi:
-        print("ERROR: the draft does not expose its concept record id; refusing to write a wrong concept DOI")
-        return 1
-    st.d["concept_doi_draft"] = concept_doi
-    pk.render_doi_files(line, resolved, report, project, rdir, archive, env=env, version_doi=st.d["version_doi"], concept_doi=concept_doi)
-    extra = {archive["file"]: archive["sha256"]} if (base_entry and archive) else None
-    pk.write_sums(rdir, extra)
-    st.mark("render")
-    if stop("render"):
-        return 0
-
-    # 6 upload
-    say("6 upload: files to the draft")
-    names = sorted(p.name for p in rdir.iterdir() if p.is_file())
-    have = {f["filename"]: f for f in zen.files(st.d["dep_id"])}
-    for name in names:
-        path = rdir / name
-        if name in have and have[name].get("checksum") == Zenodo.md5(path):
-            print(f"   skip {name} (already uploaded)")
-            continue
-        if name in have:
-            print(f"   replace {name}")
-            zen._req("DELETE", f"/api/deposit/depositions/{st.d['dep_id']}/files/{have[name]['id']}")
-        else:
-            print(f"   upload {name} ({path.stat().st_size} bytes)")
-        zen.upload(dep, path)
-    st.mark("upload")
-    if stop("upload"):
-        return 0
-
-    # 7 preview gate
-    say("7 preview: human gate")
-    print(f"   Draft URL: {st.d['draft_url']}\n   Reserved version DOI: {st.d['version_doi']}\n   Files: {len(names)}")
-    if not yes_publish:
-        print("   Review the draft, then run again with --yes-publish to publish. Publishing is permanent.")
-        return 0
-    if env == "prod":
-        typed = input(f"   Type the version DOI {st.d['version_doi']} to publish: ").strip()
-        if typed != st.d["version_doi"]:
-            print("   DOI does not match; not published")
+    # an earlier run may have published this draft and stopped before the ledger was written (for example a timeout of the publish call)
+    already = bool(dep.get("submitted")) and dep.get("state") == "done"
+    if already:
+        print("   this draft is already published on Zenodo (an earlier run stopped before the ledger was written): resuming at the ledger")
+        st.d.update(record_id=dep["id"], version_doi=dep["doi"], concept_doi=dep["conceptdoi"], record_url=dep["links"]["html"])
+        import requests
+        rec = requests.get(f"{zen.host}/api/records/{dep['id']}", timeout=60).json()
+        rdir.mkdir(parents=True, exist_ok=True)
+        for f in rec["files"]:
+            if f["size"] <= 200 * 2**20 and f["key"] != (archive or {}).get("file"):
+                (rdir / f["key"]).write_bytes(requests.get(f["links"]["self"], timeout=600).content)   # restore the files exactly as published
+        for stage in ("render", "upload", "preview", "publish"):
+            st.mark(stage)
+    if not already:
+        # 5 render (needs the DOI)
+        say("5 render: README, citation files, manual snapshot, checksums")
+        prefix = st.d["version_doi"].split("/", 1)[0]
+        concept_doi = dep.get("conceptdoi") or (f"{prefix}/zenodo.{dep['conceptrecid']}" if dep.get("conceptrecid") else None)
+        if not concept_doi:
+            print("ERROR: the draft does not expose its concept record id; refusing to write a wrong concept DOI")
             return 1
-    st.mark("preview")
+        st.d["concept_doi_draft"] = concept_doi
+        pk.render_doi_files(line, resolved, report, project, rdir, archive, env=env, version_doi=st.d["version_doi"], concept_doi=concept_doi)
+        extra = {archive["file"]: archive["sha256"]} if (base_entry and archive) else None
+        pk.write_sums(rdir, extra)
+        st.mark("render")
+        if stop("render"):
+            return 0
 
-    # 8 publish
-    say("8 publish")
-    if not st.done("publish"):
-        reserved = st.d["version_doi"]
-        rec = zen.publish(st.d["dep_id"])
-        got = rec["doi"]
-        same = got == reserved or (env == "sandbox" and got.split("/", 1)[1] == reserved.split("/", 1)[1])
-        if not same:
-            print(f"   ERROR: published DOI {got} differs from the DOI {reserved} written into the uploaded files")
-            return 1
-        if got != reserved:
-            print(f"   note: sandbox registers {got} while the files say {reserved} (sandbox DOI prefix; production uses the same prefix in both)")
-        st.d["record_id"] = rec["id"]
-        st.d["version_doi"] = rec["doi"]
-        st.d["concept_doi"] = rec["conceptdoi"]
-        st.d["record_url"] = rec["links"]["html"]
-        st.mark("publish")
-    print(f"   published {st.d['record_url']}  DOI {st.d['version_doi']}  concept {st.d['concept_doi']}")
+        # 6 upload
+        say("6 upload: files to the draft")
+        names = sorted(p.name for p in rdir.iterdir() if p.is_file())
+        have = {f["filename"]: f for f in zen.files(st.d["dep_id"])}
+        for name in names:
+            path = rdir / name
+            if name in have and have[name].get("checksum") == Zenodo.md5(path):
+                print(f"   skip {name} (already uploaded)")
+                continue
+            if name in have:
+                print(f"   replace {name}")
+                zen._req("DELETE", f"/api/deposit/depositions/{st.d['dep_id']}/files/{have[name]['id']}")
+            else:
+                print(f"   upload {name} ({path.stat().st_size} bytes)")
+            zen.upload(dep, path)
+        st.mark("upload")
+        if stop("upload"):
+            return 0
+
+        # 7 preview gate
+        say("7 preview: human gate")
+        print(f"   Draft URL: {st.d['draft_url']}\n   Reserved version DOI: {st.d['version_doi']}\n   Files: {len(names)}")
+        if not yes_publish:
+            print("   Review the draft, then run again with --yes-publish to publish. Publishing is permanent.")
+            return 0
+        if env == "prod":
+            typed = input(f"   Type the version DOI {st.d['version_doi']} to publish: ").strip()
+            if typed != st.d["version_doi"]:
+                print("   DOI does not match; not published")
+                return 1
+        st.mark("preview")
+
+        # 8 publish
+        say("8 publish")
+        if not st.done("publish"):
+            reserved = st.d["version_doi"]
+            rec = zen.publish(st.d["dep_id"])
+            got = rec["doi"]
+            same = got == reserved or (env == "sandbox" and got.split("/", 1)[1] == reserved.split("/", 1)[1])
+            if not same:
+                print(f"   ERROR: published DOI {got} differs from the DOI {reserved} written into the uploaded files")
+                return 1
+            if got != reserved:
+                print(f"   note: sandbox registers {got} while the files say {reserved} (sandbox DOI prefix; production uses the same prefix in both)")
+            st.d["record_id"] = rec["id"]
+            st.d["version_doi"] = rec["doi"]
+            st.d["concept_doi"] = rec["conceptdoi"]
+            st.d["record_url"] = rec["links"]["html"]
+            st.mark("publish")
+        print(f"   published {st.d['record_url']}  DOI {st.d['version_doi']}  concept {st.d['concept_doi']}")
 
     # 9 ledger
     say("9 ledger")

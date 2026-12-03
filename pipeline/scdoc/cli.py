@@ -35,6 +35,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("plan", help="per image line: published, draft or pending; warns when a published tag now has another digest")
     ex = sub.add_parser("export", help="write export/containers.json and containers.md: every image, tag, link, DOI and citation in one file")
     ex.add_argument("--out", help="output folder (default: export/ in the repository, not committed)")
+    sub.add_parser("errata", help="write docs/errata.md from the ledger (documentation revisions)")
     sub.add_parser("gpu-docs", help="write docs/gpu-validation.md and the GPU block of the five GPU manuals from catalog/gpu-validation")
     gp = sub.add_parser("gpu", help="collect the GPU environment and run the CPU-vs-GPU comparison for GPU image lines (needs a GPU host)")
     gp.add_argument("lines", nargs="*", help="gromacs-cuda free-energy ml-qsar esm gnina (default: all)")
@@ -61,6 +62,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "export":
         from .export import run as xrun
         return xrun(args.out)
+    if args.cmd == "errata":
+        from .errata import run as erun
+        return erun()
     if args.cmd == "gpu-docs":
         from .gpudocs import run as gdrun
         return gdrun()

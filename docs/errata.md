@@ -9,9 +9,9 @@ On 28 November 2026 every image record was republished as a **documentation revi
 
 ## Which DOI to use
 
-Use the **corrected version DOI** (fourth column) for new work. The earlier version DOIs stay valid and resolve; they identify the same image and are marked "superseded" in the release notes of this site. The concept DOI (last column) is the same for all versions of a line.
+Use the **newest version DOI** of a tag for new work (the corrected version DOI in the table below, or the one in the GPU table if the line has one). The earlier version DOIs stay valid and resolve; they identify the same image and are marked "superseded" in the release notes of this site. The concept DOI is the same for all versions of a line.
 
-| Image line | Tag | Earlier version DOI (superseded) | Corrected version DOI | Concept DOI (all versions) |
+| Image line | Tag | Earlier version DOI (superseded) | Corrected version DOI (revision 2) | Concept DOI (all versions) |
 | --- | --- | --- | --- | --- |
 | gromacs-cpu | `2026.4-auto-r1` | [10.5281/zenodo.24615954](https://doi.org/10.5281/zenodo.24615954) | [10.5281/zenodo.24628429](https://doi.org/10.5281/zenodo.24628429) | [10.5281/zenodo.24615953](https://doi.org/10.5281/zenodo.24615953) |
 | gromacs-cuda | `2026.4-cuda12.9.1-auto-r1` | [10.5281/zenodo.24616300](https://doi.org/10.5281/zenodo.24616300) | [10.5281/zenodo.24628435](https://doi.org/10.5281/zenodo.24628435) | [10.5281/zenodo.24616299](https://doi.org/10.5281/zenodo.24616299) |
@@ -34,4 +34,16 @@ Use the **corrected version DOI** (fourth column) for new work. The earlier vers
 | phylo | `1.0-r1` | [10.5281/zenodo.24615802](https://doi.org/10.5281/zenodo.24615802) | [10.5281/zenodo.24628031](https://doi.org/10.5281/zenodo.24628031) | [10.5281/zenodo.24615801](https://doi.org/10.5281/zenodo.24615801) |
 | phylo-hmmer | `1.0-hmmer-r1` | [10.5281/zenodo.24615809](https://doi.org/10.5281/zenodo.24615809) | [10.5281/zenodo.24628087](https://doi.org/10.5281/zenodo.24628087) | [10.5281/zenodo.24615808](https://doi.org/10.5281/zenodo.24615808) |
 
-The registry digest of every tag is unchanged. The release notes of each tag list both records.
+The registry digest of every tag is unchanged. The release notes of each tag list all records.
+
+## GPU environment records (documentation revision 3, 4 December 2026)
+
+The five GPU images received a further documentation revision (`<tag>+doc3`; same image and digest) in reaction to a question about the CUDA and driver versions behind GPU results. Each now contains `gpu-environment.json` (GPU, driver, maximum CUDA of the driver, CUDA runtime and compiled architectures of the image, host system, CPU-vs-GPU comparison) and a GPU section in the manual; the matrix is on the [GPU validation page](gpu-validation.md). Use the newest version DOI:
+
+| Image line | Tag | Previous version DOI (superseded) | Version DOI with GPU environment record |
+| --- | --- | --- | --- |
+| gromacs-cuda | `2026.4-cuda12.9.1-auto-r1` | [10.5281/zenodo.24628435](https://doi.org/10.5281/zenodo.24628435) | [10.5281/zenodo.24801035](https://doi.org/10.5281/zenodo.24801035) |
+| free-energy | `1.13.0-cuda11.8-r1` | [10.5281/zenodo.24628445](https://doi.org/10.5281/zenodo.24628445) | [10.5281/zenodo.24801047](https://doi.org/10.5281/zenodo.24801047) |
+| ml-qsar | `1.0-cuda12.8-r1` | [10.5281/zenodo.24628442](https://doi.org/10.5281/zenodo.24628442) | [10.5281/zenodo.24801062](https://doi.org/10.5281/zenodo.24801062) |
+| esm | `2-cuda12.8-r1` | [10.5281/zenodo.24628467](https://doi.org/10.5281/zenodo.24628467) | [10.5281/zenodo.24801077](https://doi.org/10.5281/zenodo.24801077) |
+| gnina | `1.3.3-cuda12.8-r1` | [10.5281/zenodo.24628488](https://doi.org/10.5281/zenodo.24628488) | [10.5281/zenodo.24801089](https://doi.org/10.5281/zenodo.24801089) |
