@@ -1,0 +1,33 @@
+line: free-energy
+repository: firesimulations/free-energy
+tag: 1.13.0-cuda11.8-r1
+status: published
+digest_index: sha256:d122416e2b5be74a2d02afb4ca503dc015959ec658bcb0879d74109a2f9837a6
+platforms:
+  linux/amd64: sha256:41d62c797c3272ad89d8da2a62cf11903193b4ca04529f2fc0c36f8912e182d0
+image_id: sha256:41d62c797c3272ad89d8da2a62cf11903193b4ca04529f2fc0c36f8912e182d0
+archive:
+  file: free-energy_1.13.0-cuda11.8-r1.tar.gz
+  sha256: b3681738633f4c5a8d0963fe09ef6d14866909215e86bdff4e459ee39a368cc6
+  bytes: 2606565329
+zenodo:
+  env: prod
+  record_id: 24801047
+  version_doi: 10.5281/zenodo.24801047
+  concept_doi: 10.5281/zenodo.24616691
+manual: images/free-energy/manual/
+release_note: images/free-energy/releases/1.13.0-cuda11.8-r1-doc3/
+verified:
+  date: '2026-12-04'
+  smoke: pass
+  smoke_uid4242_readonly: pass
+  scan: pass
+licence_policy: full
+superseded_by: null
+version_label: 1.13.0-cuda11.8-r1+doc3
+doc_revision: 3
+supersedes: 10.5281/zenodo.24628445
+doc_revision_reason: 'added the GPU environment record (gpu-environment.json: GPU,
+  driver, CUDA runtime, compiled architectures, host), a per-image GPU environment
+  and CPU-vs-GPU comparison section in the manual, and a link to the new GPU validation
+  page'
