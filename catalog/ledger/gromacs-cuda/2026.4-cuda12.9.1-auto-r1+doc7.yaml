@@ -1,7 +1,7 @@
 line: gromacs-cuda
 repository: firesimulations/gromacs
 tag: 2026.4-cuda12.9.1-auto-r1
-status: published
+status: superseded
 digest_index: sha256:ce5a73590cfaa651a70a0e0f28b7b4381df4aa8597244913f3a1d591afb4b421
 platforms:
   linux/amd64: sha256:f0753ed09ec9b8f9ec05698449e24b2192512e8e18de39020c296bfa4c310332
@@ -23,7 +23,7 @@ verified:
   smoke_uid4242_readonly: pass
   scan: pass
 licence_policy: full
-superseded_by: null
+superseded_by: 10.5281/zenodo.24839767
 version_label: 2026.4-cuda12.9.1-auto-r1+doc7
 doc_revision: 7
 supersedes: 10.5281/zenodo.24820472
