@@ -18,7 +18,7 @@ def run() -> int:
         d = ent.get(l["id"], {})
         if 1 in d and 2 in d:
             rows2.append(f"| {l['id']} | `{l['tag']}` | {link(d[1]['zenodo']['version_doi'])} | {link(d[2]['zenodo']['version_doi'])} | {link(d[max(d)]['zenodo']['concept_doi'])} |")
-        if 3 in d and 4 in d:
+        if 3 in d and 4 in d and l["id"] != "gromacs-cpu":
             rows4.append(f"| {l['id']} | `{l['tag']}` | {link(d[3]['zenodo']['version_doi'])} | {link(d[4]['zenodo']['version_doi'])} |")
         if l["id"] == "gromacs-cpu" and 2 in d and 3 in d:
             rows5.append(f"| {l['id']} | `{l['tag']}` | {link(d[2]['zenodo']['version_doi'])} | {link(d[max(d)]['zenodo']['version_doi'])} |")

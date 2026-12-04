@@ -54,7 +54,6 @@ The `gpu-environment.json` of the five GPU images was extended from one tested G
 
 | Image line | Tag | Previous version DOI (superseded) | Newest version DOI (six GPUs) |
 | --- | --- | --- | --- |
-| gromacs-cpu | `2026.4-auto-r1` | [10.5281/zenodo.24810618](https://doi.org/10.5281/zenodo.24810618) | [10.5281/zenodo.24820501](https://doi.org/10.5281/zenodo.24820501) |
 | gromacs-cuda | `2026.4-cuda12.9.1-auto-r1` | [10.5281/zenodo.24801035](https://doi.org/10.5281/zenodo.24801035) | [10.5281/zenodo.24808205](https://doi.org/10.5281/zenodo.24808205) |
 | free-energy | `1.13.0-cuda11.8-r1` | [10.5281/zenodo.24801047](https://doi.org/10.5281/zenodo.24801047) | [10.5281/zenodo.24808261](https://doi.org/10.5281/zenodo.24808261) |
 | ml-qsar | `1.0-cuda12.8-r1` | [10.5281/zenodo.24801062](https://doi.org/10.5281/zenodo.24801062) | [10.5281/zenodo.24808332](https://doi.org/10.5281/zenodo.24808332) |
