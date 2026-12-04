@@ -134,17 +134,17 @@ Record: tag, digest and version DOI of the release note; the `.mdp`, `.tpr` and 
 <!-- BEGIN cite -->
 **Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
 
-> Noor, D. H. (2026). *GROMACS 2026.4 CPU container image* (Version 2026.4-auto-r1+doc2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24628429
+> Noor, D. H. (2026). *GROMACS 2026.4 CPU container image* (Version 2026.4-auto-r1+doc3) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24810618
 
 ```bibtex
-@software{scdoc_gromacs_cpu_2026_4_auto_r1_doc2,
+@software{scdoc_gromacs_cpu_2026_4_auto_r1_doc3,
   author    = {Noor, Dilwar Hossain},
   title     = {GROMACS 2026.4 CPU container image},
-  version   = {2026.4-auto-r1+doc2},
+  version   = {2026.4-auto-r1+doc3},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.24628429},
-  url       = {https://doi.org/10.5281/zenodo.24628429}
+  doi       = {10.5281/zenodo.24810618},
+  url       = {https://doi.org/10.5281/zenodo.24810618}
 }
 ```
 

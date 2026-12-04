@@ -1,0 +1,30 @@
+line: gromacs-cpu
+repository: firesimulations/gromacs
+tag: 2026.4-auto-r1
+status: published
+digest_index: sha256:648b22e98783196d661a28707b75d594faee71abbb82aefcc591aa5edc42cdf8
+platforms:
+  linux/amd64: sha256:684bc573826010c38d39b4dd3beef884986b2756af05aca0dea9d6f4c88cee47
+image_id: sha256:684bc573826010c38d39b4dd3beef884986b2756af05aca0dea9d6f4c88cee47
+archive:
+  file: gromacs_2026.4-auto-r1.tar.gz
+  sha256: 8f8e418320eca773dc0811a74aa78e074565365c9c4c738bae5db2e9ebeba7ef
+  bytes: 138547692
+zenodo:
+  env: prod
+  record_id: 24810618
+  version_doi: 10.5281/zenodo.24810618
+  concept_doi: 10.5281/zenodo.24615953
+manual: images/gromacs-cpu/manual/
+release_note: images/gromacs-cpu/releases/2026.4-auto-r1-doc3/
+verified:
+  date: '2026-12-04'
+  smoke: pass
+  smoke_uid4242_readonly: pass
+  scan: pass
+licence_policy: full
+superseded_by: null
+version_label: 2026.4-auto-r1+doc3
+doc_revision: 3
+supersedes: 10.5281/zenodo.24628429
+doc_revision_reason: Added CPU ns/day baseline (local and Modal CPU container)
