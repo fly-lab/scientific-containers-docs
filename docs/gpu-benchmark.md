@@ -303,7 +303,7 @@ A practical case: 16 independent replicas of 10 ns each of the protein system (1
 
 ### With NVIDIA MPS
 
-NVIDIA MPS (multi-process service) lets kernels of several processes run on the GPU at the same time instead of being time-sliced. The benchmark script starts the MPS daemon inside the container (`nvidia-cuda-mps-control -d`) and records whether it started (`"mps": true` in the result files); it started on all GPUs tested. Everything else is as above: separate processes, 2 threads each, 3 repeats. Tested on Tesla T4, L4, A10, A100-SXM4-80GB, H100 80GB HBM3, L40S, B200 (all Modal). Numbers in brackets are the gain over one run with 8 threads without MPS.
+NVIDIA MPS (multi-process service) lets kernels of several processes run on the GPU at the same time instead of being time-sliced. The benchmark script starts the MPS daemon inside the container (`nvidia-cuda-mps-control -d`) and records whether it started (`"mps": true` in the result files); it started on all GPUs tested. Everything else is as above: separate processes, 2 threads each, 3 repeats. Tested on Tesla T4, L4, A10, A100-SXM4-40GB, A100-SXM4-80GB, H100 80GB HBM3, L40S, B200 (all Modal). Numbers in brackets are the gain over one run with 8 threads without MPS.
 
 #### System S (3 k atoms), MPS
 
@@ -312,6 +312,7 @@ NVIDIA MPS (multi-process service) lets kernels of several processes run on the 
 | Tesla T4 | 2146 | 2077 (0.97x) | 2784 (1.30x) | 3212 (1.50x) | 3392 (1.58x) | 3338 (1.56x) | 3339 (1.56x) |
 | L4 | 2239 | 2143 (0.96x) | 3853 (1.72x) | n/a | 5438 (2.43x) | n/a | 6658 (2.97x) |
 | A10 | 2782 | 2724 (0.98x) | 4318 (1.55x) | 5331 (1.92x) | 6031 (2.17x) | 6748 (2.43x) | 7029 (2.53x) |
+| A100-SXM4-40GB | 2022 | 2093 (1.03x) | 3319 (1.64x) | 4253 (2.10x) | 5099 (2.52x) | 5850 (2.89x) | 6275 (3.10x) |
 | A100-SXM4-80GB | 2022 | 2060 (1.02x) | 3331 (1.65x) | 4163 (2.06x) | 4790 (2.37x) | 5241 (2.59x) | 5214 (2.58x) |
 | H100 80GB HBM3 | 2680 | 2489 (0.93x) | 4231 (1.58x) | n/a | 6196 (2.31x) | n/a | 7216 (2.69x) |
 | L40S | 3219 | 2882 (0.90x) | 5688 (1.77x) | 7585 (2.36x) | 9088 (2.82x) | 11052 (3.43x) | 12122 (3.77x) |
@@ -324,6 +325,7 @@ NVIDIA MPS (multi-process service) lets kernels of several processes run on the 
 | Tesla T4 | 417 | 388 (0.93x) | 442 (1.06x) | 447 (1.07x) | 444 (1.06x) | 442 (1.06x) | 438 (1.05x) |
 | L4 | 744 | 686 (0.92x) | 917 (1.23x) | n/a | 994 (1.34x) | n/a | 924 (1.24x) |
 | A10 | 818 | 749 (0.92x) | 962 (1.18x) | 1035 (1.27x) | 1056 (1.29x) | 1059 (1.30x) | 1059 (1.29x) |
+| A100-SXM4-40GB | 842 | 761 (0.90x) | 1166 (1.38x) | 1422 (1.69x) | 1555 (1.85x) | 1646 (1.95x) | 1677 (1.99x) |
 | A100-SXM4-80GB | 842 | 735 (0.87x) | 1148 (1.36x) | 1367 (1.62x) | 1502 (1.78x) | 1623 (1.93x) | 1669 (1.98x) |
 | H100 80GB HBM3 | 1100 | 1007 (0.92x) | 1551 (1.41x) | n/a | 2138 (1.94x) | n/a | 2365 (2.15x) |
 | L40S | 1409 | 1156 (0.82x) | 1932 (1.37x) | 2368 (1.68x) | 2765 (1.96x) | 3059 (2.17x) | 3131 (2.22x) |
@@ -336,6 +338,7 @@ NVIDIA MPS (multi-process service) lets kernels of several processes run on the 
 | Tesla T4 | 104 | 97 (0.93x) | 110 (1.05x) | 114 (1.09x) | 114 (1.09x) | 113 (1.09x) | 113 (1.08x) |
 | L4 | 225 | 190 (0.85x) | 242 (1.08x) | n/a | 245 (1.09x) | n/a | 237 (1.05x) |
 | A10 | 242 | 208 (0.86x) | 245 (1.01x) | 270 (1.12x) | 272 (1.13x) | 272 (1.12x) | 270 (1.12x) |
+| A100-SXM4-40GB | 348 | 261 (0.75x) | 381 (1.10x) | 445 (1.28x) | 494 (1.42x) | 508 (1.46x) | 507 (1.46x) |
 | A100-SXM4-80GB | 348 | 244 (0.70x) | 347 (1.00x) | 449 (1.29x) | 483 (1.39x) | 504 (1.45x) | 507 (1.46x) |
 | H100 80GB HBM3 | 458 | 353 (0.77x) | 555 (1.21x) | n/a | 720 (1.57x) | n/a | 757 (1.65x) |
 | L40S | 584 | 375 (0.64x) | 671 (1.15x) | 781 (1.34x) | 847 (1.45x) | 873 (1.49x) | 852 (1.46x) |
@@ -348,6 +351,7 @@ NVIDIA MPS (multi-process service) lets kernels of several processes run on the 
 | Tesla T4 | 30 | 28 (0.93x) | 32 (1.07x) | 32 (1.08x) | 32 (1.08x) | 32 (1.08x) | 32 (1.08x) |
 | L4 | 66 | 54 (0.82x) | 68 (1.03x) | n/a | 72 (1.09x) | n/a | 71 (1.08x) |
 | A10 | 73 | 60 (0.83x) | 77 (1.05x) | 79 (1.09x) | 79 (1.09x) | 79 (1.09x) | 79 (1.09x) |
+| A100-SXM4-40GB | 107 | 85 (0.80x) | 128 (1.20x) | 147 (1.38x) | 152 (1.42x) | 153 (1.44x) | 154 (1.44x) |
 | A100-SXM4-80GB | 107 | 76 (0.71x) | 113 (1.06x) | 145 (1.36x) | 148 (1.39x) | 155 (1.45x) | 155 (1.46x) |
 | H100 80GB HBM3 | 161 | 112 (0.70x) | 177 (1.10x) | n/a | 246 (1.52x) | n/a | 258 (1.60x) |
 | L40S | 185 | 124 (0.67x) | 183 (0.99x) | 232 (1.25x) | 258 (1.39x) | 255 (1.38x) | 256 (1.38x) |
@@ -360,6 +364,7 @@ NVIDIA MPS (multi-process service) lets kernels of several processes run on the 
 | Tesla T4 | 260 | 237 (0.91x) | 285 (1.10x) | 300 (1.15x) | 298 (1.14x) | 296 (1.14x) | 297 (1.14x) |
 | L4 | 464 | 401 (0.86x) | 560 (1.21x) | n/a | 638 (1.38x) | n/a | 598 (1.29x) |
 | A10 | 526 | 419 (0.80x) | 598 (1.14x) | 652 (1.24x) | 665 (1.27x) | 687 (1.31x) | 690 (1.31x) |
+| A100-SXM4-40GB | 627 | 468 (0.75x) | 766 (1.22x) | 936 (1.49x) | 1029 (1.64x) | 1089 (1.74x) | 1109 (1.77x) |
 | A100-SXM4-80GB | 627 | 451 (0.72x) | 711 (1.13x) | 904 (1.44x) | 992 (1.58x) | 1080 (1.72x) | 1095 (1.75x) |
 | H100 80GB HBM3 | 920 | 702 (0.76x) | 1170 (1.27x) | n/a | 1679 (1.82x) | n/a | 2001 (2.18x) |
 | L40S | 982 | 682 (0.69x) | 1180 (1.20x) | 1519 (1.55x) | 1765 (1.80x) | 2003 (2.04x) | 2121 (2.16x) |
@@ -382,6 +387,7 @@ The 16 replicas of 10 ns of the protein system (P) again: time to finish and GPU
 | Tesla T4 | 14.7 | 14.2 | 12.8 | 8.70 | 7.56 |
 | L4 | 8.3 | 7.7 | 6.0 | 6.62 | 4.81 |
 | A10 | 7.3 | 7.2 | 5.6 | 8.04 | 6.12 |
+| A100-SXM4-40GB | 6.1 | 6.4 | 3.5 | 12.87 | 7.27 |
 | A100-SXM4-80GB | 6.1 | 6.4 | 3.5 | 12.87 | 7.36 |
 | H100 80GB HBM3 | 4.2 | 4.5 | 1.9 | 16.49 | 7.58 |
 | L40S | 3.9 | 3.5 | 1.8 | 7.62 | 3.53 |
@@ -449,11 +455,11 @@ Four simultaneous runs against one run, with 1, 2, 4 and 6 OpenMP threads per ru
 
 - **Without MPS there is no general gain.** Against one well-configured run (8 threads), the total of several simultaneous runs is within about 10 percent of it for most GPU and system combinations. The totals are roughly flat from 2 to 8 runs, so each individual run gets about 1/n of the speed (10 to 19 percent of a single run with 8 runs at once, ideal sharing is 12.5 percent), and the GPU is shared evenly (slowest and fastest run differ by 2 to 10 percent). Only the fastest GPUs gain on the largest systems (L and XL): H100 1.2x to 1.3x, B200 1.2x to 1.3x, L40S 1.3x, A100 up to 1.17x; the L40S also gains 1.1x on M and P.
 - **Where it does not help without MPS.** On small systems (S, M) and the protein system (P) the total is at best equal to a single run and often lower (S on the B200 0.77x, P on the H100 0.92x). The idle RTX 3060 loses in every system: with two runs at once the total falls to about half on S (1045 to 545 ns/day) and by 4 to 20 percent on the others.
-- **With NVIDIA MPS it does help (all seven Modal GPUs, most on the fastest).** The total of up to 8 simultaneous runs is 1.5x to 2.7x that of a single 8-thread run on the H100 and B200 (S 2.6x and 2.7x, M 2.1x and 2.2x, P 2.2x, L and XL 1.5x to 1.7x) and 1.5x to 2.6x on the A100, 1.4x to 3.8x on the L40S (S 3.8x, M 2.2x, P 2.2x, L 1.5x, XL 1.4x) (measured on an 80 GB card against the single-run baseline of the 40 GB card, so the gain may be somewhat overstated). Most of the gain is there with 4 runs; 8 runs add another 10 to 25 percent on the small systems. The L4 gains 3.0x on S but only 1.1x on L and XL and 1.3x to 1.4x on M and P, and saturates at 2 to 4 runs. The A10 behaves like the L4 (S 2.5x, M and P 1.3x, L and XL 1.1x) and the T4 gains 1.6x on S and only 1.1x to 1.15x on the others: a GPU that is already full with one run has nothing left to share. Each simulation then takes about 2 to 3 times longer than alone, but the GPU finishes several of them in that time.
+- **With NVIDIA MPS it does help (all seven Modal GPUs, most on the fastest).** The total of up to 8 simultaneous runs is 1.5x to 2.7x that of a single 8-thread run on the H100 and B200 (S 2.6x and 2.7x, M 2.1x and 2.2x, P 2.2x, L and XL 1.5x to 1.7x) and 1.4x to 3.1x on the A100 (SXM4-40GB; an SXM4-80GB card gave the same within noise except 2.6x on S), 1.4x to 3.8x on the L40S (S 3.8x, M 2.2x, P 2.2x, L 1.5x, XL 1.4x) . Most of the gain is there with 4 runs; 8 runs add another 10 to 25 percent on the small systems. The L4 gains 3.0x on S but only 1.1x on L and XL and 1.3x to 1.4x on M and P, and saturates at 2 to 4 runs. The A10 behaves like the L4 (S 2.5x, M and P 1.3x, L and XL 1.1x) and the T4 gains 1.6x on S and only 1.1x to 1.15x on the others: a GPU that is already full with one run has nothing left to share. Each simulation then takes about 2 to 3 times longer than alone, but the GPU finishes several of them in that time.
 - **Why.** Without MPS the kernels of different processes are time-sliced on one GPU instead of running side by side. This is consistent with the flat totals, with the loss on small systems, and with the MPS result; we did not look inside the GPU scheduler. Putting several simulations into one MPI job with `gmx_mpi -multidir` gave the same totals as separate processes on the RTX 3060, so it does not replace MPS.
 - **Threads matter (single run).** A clean thread sweep shows that a GPU-resident run still depends on the CPU: with 2 instead of 8 threads the B200 keeps 68 percent of its speed on the protein system and 67 percent on XL, the L4 83 and 81 percent; pinning makes no difference. Hence the 2-thread single run used as a first baseline understated what one run can do.
 - **Threads matter (simultaneous runs).** On the RTX 3060, four simultaneous runs with 1, 2 or 4 threads each give 0.5 to 1.0 times the total of a single run, and with 6 threads each (24 threads on a CPU with 24 logical processors) the total collapses to 0.2 to 0.45 times: never oversubscribe the CPU.
-- **Campaign view (16 replicas of 10 ns of the protein system).** Without MPS, simultaneous runs change the time and cost of the whole campaign by 12 percent or less on every GPU. With MPS the L40S finishes in 1.8 hours instead of 3.9, the H100 in 1.9 instead of 4.2, the A100 in 3.5 instead of 6.1 and the B200 in 1.5 instead of 3.2, and the cost of GPU time at Modal list prices falls by 43 to 55 percent (L40S 7.6 to 3.5 USD, H100 16.5 to 7.6 USD, A100 12.9 to 7.4 USD, B200 20.3 to 9.4 USD; the A100 is priced at the A100-40GB list price although the card was an 80 GB card); the T4 saves 13 percent and the A10 24 percent. Without MPS the L4 is the cheapest (6.6 USD, 8.3 hours). With MPS the **L40S is both the cheapest and among the fastest** (3.5 USD in 1.8 hours), ahead of the L4 (4.8 USD, 6.0 hours) and the H100 (7.6 USD, 1.9 hours).
+- **Campaign view (16 replicas of 10 ns of the protein system).** Without MPS, simultaneous runs change the time and cost of the whole campaign by 12 percent or less on every GPU. With MPS the L40S finishes in 1.8 hours instead of 3.9, the H100 in 1.9 instead of 4.2, the A100 in 3.5 instead of 6.1 and the B200 in 1.5 instead of 3.2, and the cost of GPU time at Modal list prices falls by 43 to 55 percent (L40S 7.6 to 3.5 USD, H100 16.5 to 7.6 USD, A100 12.9 to 7.3 USD, B200 20.3 to 9.4 USD); the T4 saves 13 percent and the A10 24 percent. Without MPS the L4 is the cheapest (6.6 USD, 8.3 hours). With MPS the **L40S is both the cheapest and among the fastest** (3.5 USD in 1.8 hours), ahead of the L4 (4.8 USD, 6.0 hours) and the H100 (7.6 USD, 1.9 hours).
 - **Practical rule.** One simulation per GPU with enough CPU threads (8 here) is the right default when MPS is not available. When you control the GPU server and can start MPS, run 4 to 8 independent simulations at once on an L40S, H100, A100 or B200 (the L40S gives the lowest cost per ns in this study); on a T4, L4 or A10 MPS helps only the smallest systems, and without MPS there is nothing to gain on any of them. Never run more simulations than the CPU can feed.
 - **Limits.** MPS was tested on seven GPUs in Modal containers, with one protein and four water systems, one GROMACS build, 2 threads per run and up to 8 runs; MPS was not tested on the local WSL2 setup. The numerical check under MPS (below) covers the H100 and the L4. The `A10G` request returned a card that `nvidia-smi` reports as `NVIDIA A10` (compute capability 8.6, 24 GB); it is listed under that name.
 - **Correction.** The first version of this section (4 December) reported gains of up to 1.8x on Modal and up to 3.2x on the local GPU without MPS. It compared against a single run with 2 threads only, which is CPU-limited on large systems, and the local run overlapped with another job on the GPU. Both are corrected here; the old data is replaced by the series above.
