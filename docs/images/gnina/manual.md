@@ -93,6 +93,24 @@ The release pipeline additionally ran the image's smoke test as the image user a
 
 The CUDA runtime is inside the image; the **NVIDIA driver and the GPU are outside it** and are listed here for the tests that were actually run. Full matrix: [GPU validation and reproducibility](../../gpu-validation.md).
 
+**Tested host** (2026-12-04): Tesla T4 (compute capability 7.5, 15 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type T4), Docker engine n/a.
+
+- Image: PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2), compiled architectures sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
+- Image: gnina v1.3.3 master:6fe1ce2 (CUDA 12.8 executable)
+- Comparison: PDB 3PTB, trypsin with benzamidine (public).
+- Comparison: Scoring the crystal pose: CNN score GPU 0.963402 vs CPU 0.963401; CNN affinity GPU 3.66241 vs CPU 3.66241; minimised affinity GPU -5.80642 vs CPU -5.80642.
+- Comparison: Docking with seed 1 (top 3 poses): minimised affinities GPU -6.20468 -6.20508 -5.75778 and CPU -6.20468 -6.20508 -5.75778; CNN scores GPU 0.9811676145 0.9811102748 0.9488848448 vs CPU 0.9811676145 0.9811102748 0.9488849044; two GPU runs with the same seed gave identical results.
+
+Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
+**Tested host** (2026-12-04): NVIDIA A100-SXM4-40GB (compute capability 8.0, 40 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type A100-40GB), Docker engine n/a.
+
+- Image: PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2), compiled architectures sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
+- Image: gnina v1.3.3 master:6fe1ce2 (CUDA 12.8 executable)
+- Comparison: PDB 3PTB, trypsin with benzamidine (public).
+- Comparison: Scoring the crystal pose: CNN score GPU 0.963367 vs CPU 0.963402; CNN affinity GPU 3.66229 vs CPU 3.66241; minimised affinity GPU -5.80642 vs CPU -5.80642.
+- Comparison: Docking with seed 1 (top 3 poses): minimised affinities GPU -6.20468 -6.20508 -5.75778 and CPU -6.20468 -6.20508 -5.75778; CNN scores GPU 0.9811326861 0.9810761213 0.9488064647 vs CPU 0.9811676145 0.9811102748 0.9488850236; two GPU runs with the same seed gave identical results.
+
+Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
 **Tested host** (2026-12-04): NVIDIA GeForce RTX 3060 (compute capability 8.6, 12 GB), driver 621.24 (maximum CUDA supported by the driver: 13.5), Docker Desktop with WSL2, Docker engine 29.3.1.
 
 - Image: PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2), compiled architectures sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
@@ -100,6 +118,33 @@ The CUDA runtime is inside the image; the **NVIDIA driver and the GPU are outsid
 - Comparison: PDB 3PTB, trypsin with benzamidine (public).
 - Comparison: Scoring the crystal pose: CNN score GPU 0.963388 vs CPU 0.963402; CNN affinity GPU 3.66232 vs CPU 3.66241; minimised affinity GPU -5.80642 vs CPU -5.80642.
 - Comparison: Docking with seed 1 (top 3 poses): minimised affinities GPU -6.20468 -6.20508 -5.75778 and CPU -6.20468 -6.20508 -5.75778; CNN scores GPU 0.9811563492 0.9810936451 0.9488507509 vs CPU 0.9811676145 0.9811102748 0.9488850236; two GPU runs with the same seed gave identical results.
+
+Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
+**Tested host** (2026-12-04): NVIDIA L4 (compute capability 8.9, 22 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type L4), Docker engine n/a.
+
+- Image: PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2), compiled architectures sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
+- Image: gnina v1.3.3 master:6fe1ce2 (CUDA 12.8 executable)
+- Comparison: PDB 3PTB, trypsin with benzamidine (public).
+- Comparison: Scoring the crystal pose: CNN score GPU 0.963388 vs CPU 0.963401; CNN affinity GPU 3.66228 vs CPU 3.66241; minimised affinity GPU -5.80642 vs CPU -5.80642.
+- Comparison: Docking with seed 1 (top 3 poses): minimised affinities GPU -6.20468 -6.20508 -5.75778 and CPU -6.20468 -6.20508 -5.75778; CNN scores GPU 0.9811562300 0.9810935259 0.9488422275 vs CPU 0.9811676145 0.9811102748 0.9488849044; two GPU runs with the same seed gave identical results.
+
+Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
+**Tested host** (2026-12-04): NVIDIA H100 80GB HBM3 (compute capability 9.0, 79 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type H100), Docker engine n/a.
+
+- Image: PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2), compiled architectures sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
+- Image: gnina v1.3.3 master:6fe1ce2 (CUDA 12.8 executable)
+- Comparison: PDB 3PTB, trypsin with benzamidine (public).
+- Comparison: Scoring the crystal pose: CNN score GPU 0.963365 vs CPU 0.963402; CNN affinity GPU 3.66226 vs CPU 3.66241; minimised affinity GPU -5.80642 vs CPU -5.80642.
+- Comparison: Docking with seed 1 (top 3 poses): minimised affinities GPU -6.20468 -6.20508 -5.75778 and CPU -6.20468 -6.20508 -5.75778; CNN scores GPU 0.9811336994 0.9810773730 0.9488184452 vs CPU 0.9811676145 0.9811102748 0.9488850236; two GPU runs with the same seed gave identical results.
+
+Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
+**Tested host** (2026-12-04): NVIDIA B200 (compute capability 10.0, 179 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type B200), Docker engine n/a.
+
+- Image: PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2), compiled architectures sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
+- Image: gnina v1.3.3 master:6fe1ce2 (CUDA 12.8 executable)
+- Comparison: PDB 3PTB, trypsin with benzamidine (public).
+- Comparison: Scoring the crystal pose: CNN score GPU 0.963371 vs CPU 0.963402; CNN affinity GPU 3.66228 vs CPU 3.66241; minimised affinity GPU -5.80642 vs CPU -5.80642.
+- Comparison: Docking with seed 1 (top 3 poses): minimised affinities GPU -6.20468 -6.20508 -5.75778 and CPU -6.20468 -6.20508 -5.75778; CNN scores GPU 0.9811340570 0.9810769558 0.9488047361 vs CPU 0.9811676145 0.9811102748 0.9488849044; two GPU runs with the same seed gave identical results.
 
 Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
 <!-- END gpu -->

@@ -2,7 +2,7 @@
 
 ## 1. What this image is
 
-`firesimulations/free-energy:1.13.0-cuda11.8-r1` is **OpenFE 1.13.0** (relative and absolute binding free energies) on **OpenMM 8.2.0 with the CUDA platform**, with openmmtools, openmmforcefields, AmberTools 24.8, openff-toolkit and pymbar, installed from OpenFE's own release lock. An **NVIDIA GPU is required** for real runs (`--gpus all`); without a GPU only the CPU platform is available. Python 3.12.15, `linux/amd64`. **Supported GPUs:** the OpenMM build uses CUDA 11.8, so GPUs up to Hopper (compute capability 9.0: RTX 20/30/40, A100, H100) work; **Blackwell (RTX 50 series, compute capability 12.0) is not supported by this image.**
+`firesimulations/free-energy:1.13.0-cuda11.8-r1` is **OpenFE 1.13.0** (relative and absolute binding free energies) on **OpenMM 8.2.0 with the CUDA platform**, with openmmtools, openmmforcefields, AmberTools 24.8, openff-toolkit and pymbar, installed from OpenFE's own release lock. An **NVIDIA GPU is required** for real runs (`--gpus all`); without a GPU only the CPU platform is available. Python 3.12.15, `linux/amd64`. **Supported GPUs:** the OpenMM build uses CUDA 11.8, so GPUs up to Hopper (compute capability 9.0: RTX 20/30/40, A100, H100) are the designed target. The CPU-vs-GPU comparison also passed on a data-centre Blackwell GPU (B200, compute capability 10.0) in December 2026, see the [GPU validation page](../../gpu-validation.md); **consumer Blackwell GPUs (RTX 50 series, compute capability 12.0) were not tested**.
 
 ## 2. Tags and versions
 
@@ -99,6 +99,24 @@ The release pipeline additionally ran the image's smoke test as the image user a
 
 The CUDA runtime is inside the image; the **NVIDIA driver and the GPU are outside it** and are listed here for the tests that were actually run. Full matrix: [GPU validation and reproducibility](../../gpu-validation.md).
 
+**Tested host** (2026-12-04): Tesla T4 (compute capability 7.5, 15 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type T4), Docker engine n/a.
+
+- Image: OpenMM 8.2.0.dev-5377094, platforms Reference, CPU, CUDA, CUDA default precision single
+- Comparison: TIP3P water box, 1503 particles, PME, cutoff 0.9 nm; energy -1606.997 kJ/mol on the Reference platform.
+- Comparison: Force RMS difference relative to Reference (RMS force 1.11e+04 kJ/mol/nm): CPU 6.44e-06, CUDA_single 6.97e-06, CUDA_mixed 6.97e-06, CUDA_double 5.08e-06.
+- Comparison: Energy relative difference to Reference: CPU 3.0e-05, CUDA_single 5.2e-05, CUDA_mixed 5.1e-05, CUDA_double 2.8e-05.
+- Comparison: CUDA mixed precision repeated on the same input: energy differs by 4.85e-05 kJ/mol, largest force component by 0.000175 kJ/mol/nm.
+
+Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
+**Tested host** (2026-12-04): NVIDIA A100-SXM4-40GB (compute capability 8.0, 40 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type A100-40GB), Docker engine n/a.
+
+- Image: OpenMM 8.2.0.dev-5377094, platforms Reference, CPU, CUDA, CUDA default precision single
+- Comparison: TIP3P water box, 1503 particles, PME, cutoff 0.9 nm; energy -1606.997 kJ/mol on the Reference platform.
+- Comparison: Force RMS difference relative to Reference (RMS force 1.11e+04 kJ/mol/nm): CPU 6.44e-06, CUDA_single 6.97e-06, CUDA_mixed 6.97e-06, CUDA_double 5.08e-06.
+- Comparison: Energy relative difference to Reference: CPU 3.0e-05, CUDA_single 5.4e-05, CUDA_mixed 5.1e-05, CUDA_double 2.8e-05.
+- Comparison: CUDA mixed precision repeated on the same input: energy differs by 5.37e-05 kJ/mol, largest force component by 0.000183 kJ/mol/nm.
+
+Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
 **Tested host** (2026-12-04): NVIDIA GeForce RTX 3060 (compute capability 8.6, 12 GB), driver 621.24 (maximum CUDA supported by the driver: 13.5), Docker Desktop with WSL2, Docker engine 29.3.1.
 
 - Image: OpenMM 8.2.0.dev-5377094, platforms Reference, CPU, CUDA, CUDA default precision single
@@ -106,6 +124,33 @@ The CUDA runtime is inside the image; the **NVIDIA driver and the GPU are outsid
 - Comparison: Force RMS difference relative to Reference (RMS force 1.11e+04 kJ/mol/nm): CPU 6.43e-06, CUDA_single 6.97e-06, CUDA_mixed 6.97e-06, CUDA_double 5.08e-06.
 - Comparison: Energy relative difference to Reference: CPU 3.0e-05, CUDA_single 5.2e-05, CUDA_mixed 5.1e-05, CUDA_double 2.8e-05.
 - Comparison: CUDA mixed precision repeated on the same input: energy differs by 1.46e-06 kJ/mol, largest force component by 0.000259 kJ/mol/nm.
+
+Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
+**Tested host** (2026-12-04): NVIDIA L4 (compute capability 8.9, 22 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type L4), Docker engine n/a.
+
+- Image: OpenMM 8.2.0.dev-5377094, platforms Reference, CPU, CUDA, CUDA default precision single
+- Comparison: TIP3P water box, 1503 particles, PME, cutoff 0.9 nm; energy -1606.997 kJ/mol on the Reference platform.
+- Comparison: Force RMS difference relative to Reference (RMS force 1.11e+04 kJ/mol/nm): CPU 6.46e-06, CUDA_single 6.97e-06, CUDA_mixed 6.97e-06, CUDA_double 5.08e-06.
+- Comparison: Energy relative difference to Reference: CPU 3.0e-05, CUDA_single 5.2e-05, CUDA_mixed 5.1e-05, CUDA_double 2.8e-05.
+- Comparison: CUDA mixed precision repeated on the same input: energy differs by -3.1e-05 kJ/mol, largest force component by 0.000183 kJ/mol/nm.
+
+Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
+**Tested host** (2026-12-04): NVIDIA H100 80GB HBM3 (compute capability 9.0, 79 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type H100), Docker engine n/a.
+
+- Image: OpenMM 8.2.0.dev-5377094, platforms Reference, CPU, CUDA, CUDA default precision single
+- Comparison: TIP3P water box, 1503 particles, PME, cutoff 0.9 nm; energy -1606.997 kJ/mol on the Reference platform.
+- Comparison: Force RMS difference relative to Reference (RMS force 1.11e+04 kJ/mol/nm): CPU 6.45e-06, CUDA_single 6.97e-06, CUDA_mixed 6.97e-06, CUDA_double 5.08e-06.
+- Comparison: Energy relative difference to Reference: CPU 3.0e-05, CUDA_single 5.0e-05, CUDA_mixed 5.1e-05, CUDA_double 2.8e-05.
+- Comparison: CUDA mixed precision repeated on the same input: energy differs by 5.67e-06 kJ/mol, largest force component by 0.000168 kJ/mol/nm.
+
+Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
+**Tested host** (2026-12-04): NVIDIA B200 (compute capability 10.0, 179 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type B200), Docker engine n/a.
+
+- Image: OpenMM 8.2.0.dev-5377094, platforms Reference, CPU, CUDA, CUDA default precision single
+- Comparison: TIP3P water box, 1503 particles, PME, cutoff 0.9 nm; energy -1606.997 kJ/mol on the Reference platform.
+- Comparison: Force RMS difference relative to Reference (RMS force 1.11e+04 kJ/mol/nm): CPU 6.44e-06, CUDA_single 6.97e-06, CUDA_mixed 6.97e-06, CUDA_double 5.08e-06.
+- Comparison: Energy relative difference to Reference: CPU 3.0e-05, CUDA_single 5.3e-05, CUDA_mixed 5.1e-05, CUDA_double 2.8e-05.
+- Comparison: CUDA mixed precision repeated on the same input: energy differs by -3.78e-05 kJ/mol, largest force component by 0.000153 kJ/mol/nm.
 
 Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
 <!-- END gpu -->
@@ -150,7 +195,7 @@ OpenFE and OpenMM are MIT-licensed; AmberTools 24.8 components carry their own l
 
 ## 13. Known limits and troubleshooting
 
-- **Blackwell GPUs (compute capability 12.0) are not supported**; a later image with a newer CUDA toolkit will be published as a separate tag series when OpenFE publishes a lock for it.
+- **Consumer Blackwell GPUs (RTX 50 series, compute capability 12.0) were not tested.** A data-centre Blackwell GPU (B200, compute capability 10.0) passed the comparison tests, but the image is built for the CUDA 11.8 toolkit; a later image with a newer CUDA toolkit will be published as a separate tag series when OpenFE publishes a lock for it.
 - Tested on one GPU model (RTX 3060); not tested on multi-GPU hosts.
 - Not tested: your receptor's non-standard residues or cofactors, long production runs.
 
