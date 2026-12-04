@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import platform
 import re
 import shutil
@@ -141,7 +142,7 @@ BENCH = {"gromacs-cuda": {"mode": "gpu", "gpus": True}, "gromacs-cpu": {"mode": 
 BENCHDIR = CATALOG / "gpu-benchmark"
 
 
-def bench_local(line_id: str, threads: int = 8) -> Path:
+def bench_local(line_id: str, threads: int = 8, parallel: bool = False) -> Path:
     """GROMACS ns/day benchmark of one image on this machine (GPU image with the GPU, CPU image without)."""
     ls = {l["id"]: l for l in lines()}
     line = ls[line_id]
@@ -152,7 +153,7 @@ def bench_local(line_id: str, threads: int = 8) -> Path:
     ref = f"{line['repository']}@{digest}"
     run(["docker", "pull", "--platform", "linux/amd64", ref], quiet=True)
     host = host_facts(gpu=b["gpus"])
-    cmd = ["docker", "run", "--rm"] + (["--gpus", "all"] if b["gpus"] else []) + ["-v", f"{GPU}:/v:ro", "-e", f"BENCH_MODE={b['mode']}", "-e", f"BENCH_THREADS={threads}", "--entrypoint", "bash", ref, "/v/bench-gromacs.sh"]
+    cmd = ["docker", "run", "--rm"] + (["--gpus", "all"] if b["gpus"] else []) + ["-v", f"{GPU}:/v:ro", "-e", f"BENCH_MODE={b['mode']}", "-e", f"BENCH_THREADS={2 if parallel else threads}"] + (["-e", f"QUICK={os.environ['QUICK']}"] if os.environ.get("QUICK") else []) + ["--entrypoint", "bash", ref, "/v/bench-gromacs-parallel.sh" if parallel else "/v/bench-gromacs.sh"]
     p = run(cmd, check=False, quiet=True, timeout=7200)
     bench = None
     for l in reversed((p.stdout or "").splitlines()):
@@ -167,7 +168,7 @@ def bench_local(line_id: str, threads: int = 8) -> Path:
            "host": host, "benchmark": bench,
            "statement": "Short runs on public systems for orientation; ns/day depends on system, settings, CPU, driver and host (shared or virtualised hosts are noisier)."}
     slug = re.sub(r"[^a-z0-9]+", "-", f"{host['gpu_name']}-local".lower()).strip("-")
-    out = BENCHDIR / line_id / f"{slug}.json"
+    out = BENCHDIR / (line_id + ("-parallel" if parallel else "")) / f"{slug}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
     print(f"bench: {line_id} on {host['gpu_name']} -> {out.relative_to(ROOT)}")

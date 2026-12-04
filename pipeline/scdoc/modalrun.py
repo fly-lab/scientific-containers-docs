@@ -68,7 +68,7 @@ SAFETY = 1.4          # billed time also includes container start and image load
 DEFAULT_MINUTES = 6   # assumed duration of one run until it was measured (measured so far: 0.3 to 2.2 minutes)
 
 
-def run_bench(line_id: str, gpu: str | None, threads: int = 8) -> str:
+def run_bench(line_id: str, gpu: str | None, threads: int = 8, parallel: bool = False) -> str:
     """GROMACS ns/day benchmark of an image on a Modal GPU (gpu given) or on a CPU-only Modal container (gpu None)."""
     import modal
     from . import modal_remote
@@ -82,26 +82,29 @@ def run_bench(line_id: str, gpu: str | None, threads: int = 8) -> str:
     amd64 = e["platforms"].get("linux/amd64", e["digest_index"])
     image = modal.Image.from_registry(ref, add_python="3.12" if line_id in NEEDS_PYTHON or line_id == "gromacs-cpu" else None).entrypoint([]).add_local_dir(str(GPU), "/v").add_local_python_source("scdoc")
     app = modal.App(f"scdoc-bench-{line_id}")
-    fn = app.function(image=image, gpu=gpu, cpu=float(threads), memory=16384, timeout=3600)(modal_remote.remote_job)
-    spec = {"env": {"BENCH_MODE": b["mode"], "BENCH_THREADS": str(threads)}, "bench": "bench-gromacs.sh"}
+    if parallel:
+        threads = 2   # threads per run; 16 vCPUs for up to 8 concurrent runs
+    vcpu = 16 if parallel else threads
+    fn = app.function(image=image, gpu=gpu, cpu=float(vcpu), memory=32768 if parallel else 16384, timeout=3600)(modal_remote.remote_job)
+    spec = {"env": {"BENCH_MODE": b["mode"], "BENCH_THREADS": str(threads)}, "bench": "bench-gromacs-parallel.sh" if parallel else "bench-gromacs.sh"}
     with modal.enable_output():
         with app.run():
             res = fn.remote(spec)
     host = res["host"]
     doc = {"schema": "gpu-benchmark/1", "line": line_id, "repository": line["repository"], "tag": line["tag"], "registry_digest_linux_amd64": amd64,
            "collected": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
-           "provider": {"name": "modal", "runtime": f"Modal container ({gpu or 'CPU only'}; {threads} vCPUs requested)"},
+           "provider": {"name": "modal", "runtime": f"Modal container ({gpu or 'CPU only'}; {vcpu} vCPUs requested)"},
            "host": host, "benchmark": res["benchmark"],
            "statement": "Short runs on public systems for orientation; ns/day depends on system, settings, CPU, driver and host (shared or virtualised hosts are noisier)."}
     slug = re.sub(r"[^a-z0-9]+", "-", f"{host['gpu_name']}-modal".lower()).strip("-")
-    out = BENCHDIR / line_id / f"{slug}.json"
+    out = BENCHDIR / (line_id + ("-parallel" if parallel else "")) / f"{slug}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
     print(f"modal-bench: {line_id} on {host['gpu_name']} -> {out.relative_to(ROOT)}")
     return str(out)
 
 
-def run_bench_cmd(gpus: list[str], budget: float) -> int:
+def run_bench_cmd(gpus: list[str], budget: float, parallel: bool = False) -> int:
     """gpus: Modal GPU names, or the word 'cpu' for a CPU-only container running the CPU image."""
     import json as j
     import time
@@ -109,7 +112,7 @@ def run_bench_cmd(gpus: list[str], budget: float) -> int:
     for k in ("MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET"):
         os.environ[k] = env[k]
     os.environ.setdefault("MODAL_IMAGE_BUILDER_VERSION", "2025.06")
-    spendf = ROOT / "state" / ("modal-bench-spend-" + "-".join(gpus) + ".json")
+    spendf = ROOT / "state" / ("modal-bench-spend-" + ("parallel-" if parallel else "") + "-".join(gpus) + ".json")
     spent = j.loads(spendf.read_text()) if spendf.exists() else {"total_usd": 0.0, "runs": []}
     for g in gpus:
         est = (25 / 60) * ((RATE.get(g, 0.0)) + OVERHEAD_PER_H) * SAFETY
@@ -119,7 +122,7 @@ def run_bench_cmd(gpus: list[str], budget: float) -> int:
         t0 = time.time()
         ok = True
         try:
-            run_bench("gromacs-cpu" if g == "cpu" else "gromacs-cuda", None if g == "cpu" else g)
+            run_bench("gromacs-cpu" if g == "cpu" else "gromacs-cuda", None if g == "cpu" else g, parallel=parallel)
         except Exception as exc:
             ok = False
             print(f"modal-bench: {g} FAILED: {type(exc).__name__}: {str(exc)[:600]}")
