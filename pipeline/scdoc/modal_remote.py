@@ -42,6 +42,8 @@ def remote_job(spec: dict) -> dict:
                 return j.loads(l)
         raise RuntimeError(f"{f} gave no JSON (exit {p.returncode}): {(p.stdout + p.stderr)[-1200:]}")
 
+    if spec.get("extra"):
+        return {"host": host, "extra": {key: script((interp, f)) for key, interp, f in spec["extra"]}}
     if spec.get("bench"):
         env = dict(os.environ, **spec["env"])
         p = subprocess.run(["bash", f"/v/{spec['bench']}"], capture_output=True, text=True, env=env)

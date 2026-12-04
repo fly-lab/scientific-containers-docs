@@ -25,6 +25,40 @@ SPEC = {
 }
 
 
+# additional steps that are merged into the existing result file of a GPU host (key in the JSON, interpreter, script)
+EXTRA = {"gromacs-cuda": [("validation_long", "bash", "validate-gromacs-long.sh")], "esm": [("weights", "bash", "probe-esm-weights.sh")]}
+
+
+def merge_extra(path: Path, results: dict) -> None:
+    doc = json.loads(path.read_text())
+    for key, val in results.items():
+        if key == "weights":
+            doc["image_probe"] = [p for p in doc["image_probe"] if p.get("kind") != "esm_weights"] + [val]
+        else:
+            doc[key] = val
+    path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+
+def extra_local(line_id: str) -> Path | None:
+    steps = EXTRA.get(line_id)
+    if not steps:
+        return None
+    spec = SPEC[line_id]
+    ls = {l["id"]: l for l in lines()}
+    line = ls[line_id]
+    entries = latest_entries([load_yaml(f) for f in sorted((CATALOG / "ledger").glob("*/*.yaml"))])
+    e = entries[(line_id, line["tag"])]
+    digest = e["platforms"].get("linux/amd64", e["digest_index"])
+    ref = f"{line['repository']}@{digest}"
+    host = host_facts()
+    slug = re.sub(r"[^a-z0-9]+", "-", f"{host['gpu_name']}-local".lower()).strip("-")
+    path = RESULTS / line_id / f"{slug}.json"
+    res = {key: in_image(ref, spec["env"], (interp, script)) for key, interp, script in steps}
+    merge_extra(path, res)
+    print(f"gpu-extra: {line_id} -> {path.relative_to(ROOT)} ({', '.join(res)})")
+    return path
+
+
 def sh(cmd: list[str]) -> str:
     p = subprocess.run(cmd, capture_output=True, text=True)
     return (p.stdout or p.stderr).strip() if p.returncode == 0 else ""
@@ -140,12 +174,15 @@ def bench_local(line_id: str, threads: int = 8) -> Path:
     return out
 
 
-def run_cmd(line_ids: list[str], provider: str) -> int:
+def run_cmd(line_ids: list[str], provider: str, extra: bool = False) -> int:
     ids = line_ids or list(SPEC)
     for l in ids:
         if l not in SPEC:
             print(f"{l} is not a GPU line; choose from {', '.join(SPEC)}")
             return 2
     for l in ids:
-        collect(l, provider)
+        if extra:
+            extra_local(l)
+        else:
+            collect(l, provider)
     return 0

@@ -16,7 +16,7 @@ GPUS = {"T4": 7.5, "L4": 8.9, "A10G": 8.6, "A100-40GB": 8.0, "L40S": 8.9, "H100"
 NEEDS_PYTHON = {"gromacs-cuda"}   # the GROMACS image has no Python; Modal needs one to start its agent
 
 
-def run_line(line_id: str, gpu: str, provider: str = "modal") -> str:
+def run_line(line_id: str, gpu: str, provider: str = "modal", extra_only: bool = False) -> str:
     import modal
     from . import modal_remote
     spec = SPEC[line_id]
@@ -30,6 +30,19 @@ def run_line(line_id: str, gpu: str, provider: str = "modal") -> str:
     image = modal.Image.from_registry(ref, add_python="3.12" if line_id in NEEDS_PYTHON else None).entrypoint([]).add_local_dir(str(GPU), "/v").add_local_python_source("scdoc")
     app = modal.App(f"scdoc-gpu-{line_id}")
     fn = app.function(image=image, gpu=gpu, cpu=8.0, memory=16384, timeout=2400)(modal_remote.remote_job)
+    from .gpuenv import EXTRA, merge_extra
+    if extra_only:
+        steps = EXTRA.get(line_id)
+        if not steps:
+            return ""
+        with modal.enable_output():
+            with app.run():
+                res = fn.remote({"env": spec["env"], "extra": [list(x) for x in steps]})
+        slug = re.sub(r"[^a-z0-9]+", "-", f"{res['host']['gpu_name']}-{provider}".lower()).strip("-")
+        out = RESULTS / line_id / f"{slug}.json"
+        merge_extra(out, res["extra"])
+        print(f"modal-extra: {line_id} on {res['host']['gpu_name']} -> {out.relative_to(ROOT)} ({', '.join(res['extra'])})")
+        return str(out)
     with modal.enable_output():
         with app.run():
             res = fn.remote({"env": spec["env"], "probes": spec["probes"], "validate": spec["validate"]})
@@ -119,16 +132,16 @@ def run_bench_cmd(gpus: list[str], budget: float) -> int:
     return 0
 
 
-def run_cmd(line_ids: list[str], gpus: list[str], budget: float = 12.0) -> int:
+def run_cmd(line_ids: list[str], gpus: list[str], budget: float = 12.0, extra: bool = False) -> int:
     import json as j
     import time
-    spendf = ROOT / "state" / ("modal-spend-" + "-".join(gpus) + ".json")   # one file per GPU group, so parallel runs do not overwrite each other
+    spendf = ROOT / "state" / ("modal-spend-" + ("extra-" if extra else "") + "-".join(gpus) + ".json")   # one file per GPU group, so parallel runs do not overwrite each other
     spendf.parent.mkdir(parents=True, exist_ok=True)
     spent = j.loads(spendf.read_text()) if spendf.exists() else {"total_usd": 0.0, "runs": []}
-    return _run(line_ids, gpus, budget, spent, spendf, j, time)
+    return _run(line_ids, gpus, budget, spent, spendf, j, time, extra)
 
 
-def _run(line_ids, gpus, budget, spent, spendf, j, time) -> int:
+def _run(line_ids, gpus, budget, spent, spendf, j, time, extra=False) -> int:
     env = load_env()
     for k in ("MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET"):
         if not env.get(k):
@@ -151,7 +164,7 @@ def _run(line_ids, gpus, budget, spent, spendf, j, time) -> int:
                 return 3
             t0 = time.time()
             try:
-                run_line(l, g)
+                run_line(l, g, extra_only=extra)
                 ok = True
             except Exception as exc:   # keep going: one failed combination must not stop the others
                 failed += 1

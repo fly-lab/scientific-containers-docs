@@ -44,6 +44,7 @@ def main(argv: list[str] | None = None) -> int:
     gp = sub.add_parser("gpu", help="collect the GPU environment and run the CPU-vs-GPU comparison for GPU image lines (needs a GPU host)")
     gp.add_argument("lines", nargs="*", help="gromacs-cuda free-energy ml-qsar esm gnina (default: all)")
     gp.add_argument("--provider", default="local", help="where the GPU is: local, modal, community, ...")
+    gp.add_argument("--extra", action="store_true", help="only the additional steps (100 ps GROMACS statistics, ESM weight checksums), merged into the existing result files")
     gp.add_argument("--budget-usd", type=float, default=12.0, help="with --provider modal: stop before the estimated spending would exceed this (default 12)")
     gp.add_argument("--modal-gpu", action="append", help="with --provider modal: Modal GPU type (T4, L4, A10G, A100-40GB, L40S, H100, B200); repeat for several")
     args = ap.parse_args(argv)
@@ -87,8 +88,8 @@ def main(argv: list[str] | None = None) -> int:
         from .gpuenv import run_cmd as grun
         if args.provider == "modal":
             from .modalrun import run_cmd as mrun
-            return mrun(args.lines, args.modal_gpu or ["T4"], args.budget_usd)
-        return grun(args.lines, args.provider)
+            return mrun(args.lines, args.modal_gpu or ["T4"], args.budget_usd, args.extra)
+        return grun(args.lines, args.provider, args.extra)
     if args.cmd == "doctor":
         from .doctor import run
     elif args.cmd == "check":
