@@ -36,6 +36,8 @@ def main(argv: list[str] | None = None) -> int:
     ex = sub.add_parser("export", help="write export/containers.json and containers.md: every image, tag, link, DOI and citation in one file")
     ex.add_argument("--out", help="output folder (default: export/ in the repository, not committed)")
     sub.add_parser("errata", help="write docs/errata.md from the ledger (documentation revisions)")
+    gv = sub.add_parser("gpu-verify", help="coverage table of the GROMACS GPU result files per GPU (validation, 100 ps validation, benchmark, simultaneous runs, MPS, thread sweep)")
+    gv.add_argument("--expect", nargs="*", default=[], help="GPUs that should be present, for example L40S A10G")
     sub.add_parser("gpu-bench-plots", help="draw the benchmark plots (needs the plots extra: uv run --project pipeline --extra plots ...)")
     sub.add_parser("gpu-docs", help="write docs/gpu-validation.md and the GPU block of the five GPU manuals from catalog/gpu-validation")
     bn = sub.add_parser("gpu-bench", help="GROMACS ns/day benchmark: local (GPU image with the GPU, CPU image without) or on Modal GPUs / a Modal CPU-only container")
@@ -44,9 +46,11 @@ def main(argv: list[str] | None = None) -> int:
     bn.add_argument("--budget-usd", type=float, default=10.0)
     bn.add_argument("--concurrent", default="1 2 4 8", help="with --parallel: numbers of simultaneous runs, e.g. '1 2 4 8'")
     bn.add_argument("--threads", type=int, default=2, help="with --parallel: OpenMP threads per run")
-    bn.add_argument("--systems", default="S M L XL P", help="with --parallel: systems to run")
+    bn.add_argument("--systems", default=None, help="systems to run (default: S M L XL P; for --ntomp-sweep: P XL)")
     bn.add_argument("--mps", action="store_true", help="with --parallel: try NVIDIA MPS (stored in its own result directory)")
     bn.add_argument("--multidir", action="store_true", help="with --parallel: one mdrun process with -multidir (own result directory)")
+    bn.add_argument("--ntomp-sweep", action="store_true", help="OpenMP thread sweep (1, 2, 4, 8, 16; pinning off and on) of a single GPU-resident run on P and XL; GPU image only")
+    bn.add_argument("--mps-validate", action="store_true", help="CPU-vs-GPU numerical check while the GPU is shared with 3 other runs under NVIDIA MPS (stored under catalog/gpu-validation/gromacs-cuda-mps)")
     bn.add_argument("--study", default="", help="with --parallel: result directory suffix for side studies (threads, mps); default: the main series")
     bn.add_argument("--parallel", action="store_true", help="several simultaneous runs on one GPU (1, 2, 4, 8) instead of the single-run benchmark; GPU image only")
     gp = sub.add_parser("gpu", help="collect the GPU environment and run the CPU-vs-GPU comparison for GPU image lines (needs a GPU host)")
@@ -81,16 +85,20 @@ def main(argv: list[str] | None = None) -> int:
         from .errata import run as erun
         return erun()
     if args.cmd == "gpu-bench":
-        penv = {"BENCH_CONCURRENT": args.concurrent, "BENCH_THREADS": args.threads, "BENCH_SYSTEMS": args.systems, **({"BENCH_MPS": 1} if args.mps else {}), **({"BENCH_MULTIDIR": 1} if args.multidir else {})}
+        penv = {"BENCH_CONCURRENT": args.concurrent, "BENCH_THREADS": args.threads, "BENCH_SYSTEMS": args.systems or ("P XL" if args.ntomp_sweep else "S M L XL P"), **({"BENCH_MPS": 1} if args.mps else {}), **({"BENCH_MULTIDIR": 1} if args.multidir else {})}
         pdir = "parallel" + ("-" + args.study if args.study else "-multidir" if args.multidir else "-mps" if args.mps else "")
+        side = "ntomp" if args.ntomp_sweep else "mps-validate" if args.mps_validate else None
         if args.local:
             from .gpuenv import bench_local
-            for l in (("gromacs-cuda",) if args.parallel else ("gromacs-cuda", "gromacs-cpu")):
-                bench_local(l, parallel=args.parallel, penv=penv, pdir=pdir)
+            for l in (("gromacs-cuda",) if args.parallel or side else ("gromacs-cuda", "gromacs-cpu")):
+                bench_local(l, parallel=args.parallel, penv=penv, pdir=pdir, study=side)
         if args.modal:
             from .modalrun import run_bench_cmd
-            return run_bench_cmd(args.modal, args.budget_usd, args.parallel, penv, pdir)
+            return run_bench_cmd(args.modal, args.budget_usd, args.parallel, penv, pdir, side)
         return 0
+    if args.cmd == "gpu-verify":
+        from .gpuverify import run as gvrun
+        return gvrun(args.expect)
     if args.cmd == "gpu-bench-plots":
         from . import benchplots
         return benchplots.run()

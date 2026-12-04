@@ -140,9 +140,14 @@ def collect(line_id: str, provider: str = "local") -> Path:
 
 BENCH = {"gromacs-cuda": {"mode": "gpu", "gpus": True}, "gromacs-cpu": {"mode": "cpu", "gpus": False}}
 BENCHDIR = CATALOG / "gpu-benchmark"
+# side studies of the GROMACS GPU image: script in catalog/gpu, result directory, vCPUs on Modal, key of the result inside the JSON file
+STUDIES = {
+    "ntomp": {"script": "bench-gromacs-ntomp.sh", "root": "gpu-benchmark", "dir": "gromacs-cuda-ntomp", "vcpu": 16, "key": "benchmark"},
+    "mps-validate": {"script": "validate-gromacs-mps.sh", "root": "gpu-validation", "dir": "gromacs-cuda-mps", "vcpu": 8, "key": "validation"},
+}
 
 
-def bench_local(line_id: str, threads: int = 8, parallel: bool = False, penv: dict | None = None, pdir: str = "parallel") -> Path:
+def bench_local(line_id: str, threads: int = 8, parallel: bool = False, penv: dict | None = None, pdir: str = "parallel", study: str | None = None) -> Path:
     """GROMACS ns/day benchmark of one image on this machine (GPU image with the GPU, CPU image without)."""
     ls = {l["id"]: l for l in lines()}
     line = ls[line_id]
@@ -153,7 +158,7 @@ def bench_local(line_id: str, threads: int = 8, parallel: bool = False, penv: di
     ref = f"{line['repository']}@{digest}"
     run(["docker", "pull", "--platform", "linux/amd64", ref], quiet=True)
     host = host_facts(gpu=b["gpus"])
-    cmd = ["docker", "run", "--rm"] + (["--gpus", "all"] if b["gpus"] else []) + ["-v", f"{GPU}:/v:ro", "-e", f"BENCH_MODE={b['mode']}", "-e", f"BENCH_THREADS={(penv or {}).get('BENCH_THREADS', 2) if parallel else threads}"] + [x for k, v in (penv or {}).items() if k != "BENCH_THREADS" for x in ("-e", f"{k}={v}")] + (["-e", f"QUICK={os.environ['QUICK']}"] if os.environ.get("QUICK") else []) + ["--entrypoint", "bash", ref, "/v/bench-gromacs-parallel.sh" if parallel else "/v/bench-gromacs.sh"]
+    cmd = ["docker", "run", "--rm"] + (["--gpus", "all"] if b["gpus"] else []) + ["-v", f"{GPU}:/v:ro", "-e", f"BENCH_MODE={b['mode']}", "-e", f"BENCH_THREADS={(penv or {}).get('BENCH_THREADS', 2) if parallel else threads}"] + [x for k, v in (penv or {}).items() if k != "BENCH_THREADS" for x in ("-e", f"{k}={v}")] + (["-e", f"QUICK={os.environ['QUICK']}"] if os.environ.get("QUICK") else []) + ["--entrypoint", "bash", ref, "/v/" + (STUDIES[study]["script"] if study else "bench-gromacs-parallel.sh" if parallel else "bench-gromacs.sh")]
     p = run(cmd, check=False, quiet=True, timeout=7200)
     bench = None
     for l in reversed((p.stdout or "").splitlines()):
@@ -165,10 +170,10 @@ def bench_local(line_id: str, threads: int = 8, parallel: bool = False, penv: di
     doc = {"schema": "gpu-benchmark/1", "line": line_id, "repository": line["repository"], "tag": line["tag"], "registry_digest_linux_amd64": digest,
            "collected": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
            "provider": {"name": "local", "runtime": "Docker Desktop with WSL2" if host["wsl2"] else "Docker Engine"},
-           "host": host, "benchmark": bench,
+           "host": host, (STUDIES[study]["key"] if study else "benchmark"): bench,
            "statement": "Short runs on public systems for orientation; ns/day depends on system, settings, CPU, driver and host (shared or virtualised hosts are noisier)."}
     slug = re.sub(r"[^a-z0-9]+", "-", f"{host['gpu_name']}-local".lower()).strip("-")
-    out = BENCHDIR / (line_id + (("-" + pdir) if parallel else "")) / f"{slug}.json"
+    out = (CATALOG / STUDIES[study]["root"] / STUDIES[study]["dir"] if study else BENCHDIR / (line_id + (("-" + pdir) if parallel else ""))) / f"{slug}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
     print(f"bench: {line_id} on {host['gpu_name']} -> {out.relative_to(ROOT)}")
