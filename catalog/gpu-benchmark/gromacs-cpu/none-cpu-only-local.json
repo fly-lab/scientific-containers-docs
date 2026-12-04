@@ -4,7 +4,7 @@
   "repository": "firesimulations/gromacs",
   "tag": "2026.4-auto-r1",
   "registry_digest_linux_amd64": "sha256:684bc573826010c38d39b4dd3beef884986b2756af05aca0dea9d6f4c88cee47",
-  "collected": "2026-12-04T08:49:11+06:00",
+  "collected": "2026-12-04T14:27:00+06:00",
   "provider": {
     "name": "local",
     "runtime": "Docker Desktop with WSL2"
@@ -40,14 +40,14 @@
         "steps": 2000,
         "gpu_memory_peak_mib": 0,
         "ns_per_day_runs": [
-          421.161,
-          408.947,
-          387.901
+          586.875,
+          570.568,
+          510.416
         ],
-        "ns_per_day_median": 408.95,
-        "min": 387.9,
-        "max": 421.16,
-        "spread_percent": 8.1
+        "ns_per_day_median": 570.57,
+        "min": 510.42,
+        "max": 586.88,
+        "spread_percent": 13.4
       },
       {
         "system": "M",
@@ -57,14 +57,14 @@
         "steps": 2000,
         "gpu_memory_peak_mib": 0,
         "ns_per_day_runs": [
-          68.648,
-          68.34,
-          65.097
+          85.297,
+          81.42,
+          86.988
         ],
-        "ns_per_day_median": 68.34,
-        "min": 65.1,
-        "max": 68.65,
-        "spread_percent": 5.2
+        "ns_per_day_median": 85.3,
+        "min": 81.42,
+        "max": 86.99,
+        "spread_percent": 6.5
       },
       {
         "system": "P",
@@ -74,14 +74,14 @@
         "steps": 2000,
         "gpu_memory_peak_mib": 0,
         "ns_per_day_runs": [
-          39.565,
-          38.115,
-          35.409
+          45.222,
+          45.52,
+          47.215
         ],
-        "ns_per_day_median": 38.12,
-        "min": 35.41,
-        "max": 39.56,
-        "spread_percent": 10.9
+        "ns_per_day_median": 45.52,
+        "min": 45.22,
+        "max": 47.22,
+        "spread_percent": 4.4
       }
     ]
   },
