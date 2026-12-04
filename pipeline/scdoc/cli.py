@@ -46,6 +46,7 @@ def main(argv: list[str] | None = None) -> int:
     bn.add_argument("--threads", type=int, default=2, help="with --parallel: OpenMP threads per run")
     bn.add_argument("--systems", default="S M L XL P", help="with --parallel: systems to run")
     bn.add_argument("--mps", action="store_true", help="with --parallel: try NVIDIA MPS (stored in its own result directory)")
+    bn.add_argument("--multidir", action="store_true", help="with --parallel: one mdrun process with -multidir (own result directory)")
     bn.add_argument("--study", default="", help="with --parallel: result directory suffix for side studies (threads, mps); default: the main series")
     bn.add_argument("--parallel", action="store_true", help="several simultaneous runs on one GPU (1, 2, 4, 8) instead of the single-run benchmark; GPU image only")
     gp = sub.add_parser("gpu", help="collect the GPU environment and run the CPU-vs-GPU comparison for GPU image lines (needs a GPU host)")
@@ -80,8 +81,8 @@ def main(argv: list[str] | None = None) -> int:
         from .errata import run as erun
         return erun()
     if args.cmd == "gpu-bench":
-        penv = {"BENCH_CONCURRENT": args.concurrent, "BENCH_THREADS": args.threads, "BENCH_SYSTEMS": args.systems, **({"BENCH_MPS": 1} if args.mps else {})}
-        pdir = "parallel" + ("-" + args.study if args.study else "")
+        penv = {"BENCH_CONCURRENT": args.concurrent, "BENCH_THREADS": args.threads, "BENCH_SYSTEMS": args.systems, **({"BENCH_MPS": 1} if args.mps else {}), **({"BENCH_MULTIDIR": 1} if args.multidir else {})}
+        pdir = "parallel" + ("-" + args.study if args.study else "-multidir" if args.multidir else "-mps" if args.mps else "")
         if args.local:
             from .gpuenv import bench_local
             for l in (("gromacs-cuda",) if args.parallel else ("gromacs-cuda", "gromacs-cpu")):

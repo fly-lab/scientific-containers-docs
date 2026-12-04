@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Several independent GROMACS runs at the same time on ONE GPU (GPU image only). Prints one JSON document.
-#   BENCH_MPS=1 (try NVIDIA MPS)   BENCH_THREADS=2 (OpenMP threads per run)   BENCH_CONCURRENT="1 2 4 8"   BENCH_SYSTEMS="S M L P"   BENCH_REPEATS=2   QUICK=1
+#   BENCH_MULTIDIR=1 (one MPI job with gmx_mpi -multidir instead of separate processes)   BENCH_MPS=1 (try NVIDIA MPS)   BENCH_THREADS=2 (OpenMP threads per run)   BENCH_CONCURRENT="1 2 4 8"   BENCH_SYSTEMS="S M L P"   BENCH_REPEATS=2   QUICK=1
 # The systems and mdrun flags are those of bench-gromacs.sh variant A (everything on the GPU); each process has its own directory and no CPU pinning.
 set -u
 MODE=gpu; T=${BENCH_THREADS:-2}; QUICK=${QUICK:-0}
@@ -78,7 +78,7 @@ build_protein() {
 }
 natoms() { head -2 "$1/em.gro" | tail -1 | tr -d ' '; }
 FIRST=1
-printf '{"kind":"gromacs_parallel","mps":%s,"threads_per_run":%s,"repeats":%s,"quick":%s,"gromacs":"%s","gpu_lines":"%s","results":[' "$MPS" "$T" "$REPEATS" "$QUICK" "$(gmx --version 2>&1 | grep -m1 'GROMACS version' | sed -E 's/.*: *//')" "$(gmx --version 2>&1 | grep -E 'CUDA (driver|runtime)|GPU support' | sed -E 's/ +/ /g' | paste -sd';')"
+printf '{"kind":"gromacs_parallel","multidir":%s,"mps":%s,"threads_per_run":%s,"repeats":%s,"quick":%s,"gromacs":"%s","gpu_lines":"%s","results":[' "$([ "${BENCH_MULTIDIR:-0}" = 1 ] && echo true || echo false)" "$MPS" "$T" "$REPEATS" "$QUICK" "$(gmx --version 2>&1 | grep -m1 'GROMACS version' | sed -E 's/.*: *//')" "$(gmx --version 2>&1 | grep -E 'CUDA (driver|runtime)|GPU support' | sed -E 's/ +/ /g' | paste -sd';')"
 for S in $SYSTEMS; do
   case $S in S) build_water S 3;; M) build_water M 6;; L) build_water L 10;; XL) build_water XL 15;; P) build_protein || continue;; esac
   N=$(steps $S); NA=$(natoms $S)
@@ -87,13 +87,17 @@ for S in $SYSTEMS; do
   for C in $CONC; do
     AGG=""; MEAN=""; OK=1; MINS=""; MAXS=""
     for r in $(seq 1 "$REPEATS"); do
-      pids=""
-      for i in $(seq 1 "$C"); do
-        mkdir -p "$S/c$i"; cp "$S/bench.tpr" "$S/c$i/"
-        ( cd "$S/c$i" && rm -f run.log && gmx mdrun -s bench.tpr -deffnm run -ntmpi 1 -ntomp "$T" -pin off $FLAGS -nsteps "$N" -resethway -noconfout -notunepme > run.out 2>&1 ) &
-        pids="$pids $!"
-      done
-      wait $pids
+      pids=""; DIRS=""
+      for i in $(seq 1 "$C"); do mkdir -p "$S/c$i"; cp "$S/bench.tpr" "$S/c$i/"; rm -f "$S/c$i/run.log"; DIRS="$DIRS c$i"; done
+      if [ "${BENCH_MULTIDIR:-0}" = 1 ]; then
+        ( cd "$S" && mpirun --allow-run-as-root --oversubscribe -np "$C" -x OMP_NUM_THREADS gmx_mpi mdrun -multidir $DIRS -s bench.tpr -deffnm run -ntomp "$T" -pin off -gpu_id 0 $FLAGS -nsteps "$N" -resethway -noconfout -notunepme > multi.out 2>&1 )
+      else
+        for i in $(seq 1 "$C"); do
+          ( cd "$S/c$i" && gmx mdrun -s bench.tpr -deffnm run -ntmpi 1 -ntomp "$T" -pin off $FLAGS -nsteps "$N" -resethway -noconfout -notunepme > run.out 2>&1 ) &
+          pids="$pids $!"
+        done
+        wait $pids
+      fi
       SUM=0; CNT=0; PMIN=""; PMAX=""
       for i in $(seq 1 "$C"); do
         P=$(grep -m1 '^Performance:' "$S/c$i/run.log" 2>/dev/null | awk '{print $2}')
