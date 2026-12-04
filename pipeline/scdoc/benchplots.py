@@ -160,6 +160,7 @@ def run() -> int:
     save(fig, "repeat-spread.svg")
     _parallel(plt, save, colour, RATE)
     _mps(plt, save, RATE)
+    _ntomp(plt, save)
     print(f"gpu-bench-plots: {len(list(OUT.glob('*.svg')))} plot(s) in {OUT}")
     return 0
 
@@ -385,14 +386,14 @@ def _mps(plt, save, RATE):
                 mn[i, j] = b / best(pd[l], s)
     from matplotlib.colors import TwoSlopeNorm
     fig, axs = plt.subplots(1, 2, figsize=(10, 3), sharey=True)
-    for ax, m, t in zip(axs, (m8, mn), ("against 1 run with 8 threads", "against the best total without MPS")):
+    for ax, m, t in zip(axs, (m8, mn), ("gain over 1 run, 8 threads", "gain over best without MPS")):
         im = ax.imshow(m, cmap="RdBu", norm=TwoSlopeNorm(vcenter=1.0, vmin=0.6, vmax=max(1.6, float(np.nanmax(m)))), aspect="auto")
         ax.set_xticks(range(len(systems)))
         ax.set_xticklabels(systems)
         ax.set_yticks(range(len(labs)))
         ax.set_yticklabels(labs, fontsize=8)
         ax.grid(False)
-        ax.set_title("Best total speed with MPS " + t, fontsize=9)
+        ax.set_title("MPS: " + t, fontsize=9)
         for i in range(m.shape[0]):
             for j in range(m.shape[1]):
                 if not np.isnan(m[i, j]):
@@ -418,3 +419,29 @@ def _mps(plt, save, RATE):
     axs[0].legend(fontsize=7)
     fig.suptitle("16 replicas of 10 ns of the protein system (P), with and without MPS")
     save(fig, "mps-campaign.svg")
+
+
+def _ntomp(plt, save):
+    from .gpudocs import ORDER, ntomp_results
+    nt = ntomp_results()
+    if not nt:
+        return
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.8))
+    for ax, sname in zip(axs, ("P", "XL")):
+        for r in nt:
+            lab = short_gpu(r)
+            c = COL[next((i for i, k in enumerate(ORDER) if k in lab), 0)]
+            for pin, ls in (("on", "-"), ("off", "--")):
+                xs = sorted(x["threads"] for x in r["benchmark"]["results"] if x["system"] == sname and x["pin"] == pin)
+                ys = [next(x["ns_per_day_median"] for x in r["benchmark"]["results"] if x["system"] == sname and x["pin"] == pin and x["threads"] == t) for t in xs]
+                ax.plot(xs, ys, ls=ls, marker="o", ms=4, color=c, label=f"{lab}, pin {pin}")
+        ax.set_xscale("log", base=2)
+        ax.set_yscale("log")
+        ax.set_xticks([1, 2, 4, 8, 16])
+        ax.set_xticklabels(["1", "2", "4", "8", "16"])
+        ax.set_xlabel("OpenMP threads of one run")
+        ax.set_ylabel("ns/day")
+        ax.set_title(f"system {sname}")
+    axs[0].legend(fontsize=7)
+    fig.suptitle("A single GPU-resident run against the number of CPU threads")
+    save(fig, "ntomp-sweep.svg")

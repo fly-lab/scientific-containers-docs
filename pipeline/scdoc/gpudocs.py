@@ -297,7 +297,7 @@ def rs_files(lid):
     return []
 
 
-PARALLEL_TEXT = '- **Without MPS there is no general gain.** Against one well-configured run (8 threads), the total of several simultaneous runs is within about 10 percent of it for most GPU and system combinations. The totals are roughly flat from 2 to 8 runs, so each individual run gets about 1/n of the speed (10 to 19 percent of a single run with 8 runs at once, ideal sharing is 12.5 percent), and the GPU is shared evenly (slowest and fastest run differ by 2 to 10 percent). Only the H100 and B200 gain 1.18x to 1.29x on the largest systems (L and XL), the A100 up to 1.17x.\n- **Where it does not help without MPS.** On small systems (S, M) and the protein system (P) the total is at best equal to a single run and often lower (S on the B200 0.77x, P on the H100 0.92x). The idle RTX 3060 loses in every system: with two runs at once the total falls to about half on S (1045 to 545 ns/day) and by 4 to 20 percent on the others.\n- **With NVIDIA MPS it does help (H100, B200, L4).** The total of 8 simultaneous runs is 1.5x to 2.7x that of a single 8-thread run on the H100 and B200 (S 2.6x and 2.7x, M 2.1x and 2.2x, P 2.2x, L and XL 1.5x to 1.7x). Most of the gain is there with 4 runs; 8 runs add another 10 to 25 percent on the small systems. The L4 gains 3.0x on S but only 1.1x on L and XL and 1.3x to 1.4x on M and P, and saturates at 2 to 4 runs. Each simulation then takes about 2 to 3 times longer than alone, but the GPU finishes several of them in that time.\n- **Why.** Without MPS the kernels of different processes are time-sliced on one GPU instead of running side by side. This is consistent with the flat totals, with the loss on small systems, and with the MPS result; we did not look inside the GPU scheduler. Putting several simulations into one MPI job with `gmx_mpi -multidir` gave the same totals as separate processes on the RTX 3060, so it does not replace MPS.\n- **Threads matter.** On the RTX 3060, four simultaneous runs with 1, 2 or 4 threads each give 0.5 to 1.0 times the total of a single run, and with 6 threads each (24 threads on a CPU with 24 logical processors) the total collapses to 0.2 to 0.45 times: never oversubscribe the CPU.\n- **Campaign view (16 replicas of 10 ns of the protein system).** Without MPS, simultaneous runs change the time and cost of the whole campaign by 12 percent or less on every GPU. With MPS the H100 finishes in 1.9 hours instead of 4.2 and the B200 in 1.5 hours instead of 3.2, and the cost of GPU time at Modal list prices falls by about 55 percent (H100 16.5 to 7.6 USD, B200 20.3 to 9.4 USD). The L4 stays the cheapest (6.6 to 4.8 USD) but needs 6.0 hours; the H100 with MPS costs about 1.6 times as much and finishes about three times sooner.\n- **Practical rule.** One simulation per GPU with enough CPU threads (8 here) is the right default when MPS is not available. When you control the GPU server and can start MPS, run 4 to 8 independent simulations at once on an H100 or B200 (more than 2 for the large GPUs and small or medium systems); on a T4 or an A100 without MPS there is nothing to gain. Never run more simulations than the CPU can feed.\n- **Limits.** MPS was tested on three GPUs in Modal containers, with one protein and four water systems, one GROMACS build, 2 threads per run and up to 8 runs; MPS was not tested on the T4, the A100 or the local WSL2 setup. A100 and T4 results without MPS are in the tables above.\n- **Correction.** The first version of this section (4 December) reported gains of up to 1.8x on Modal and up to 3.2x on the local GPU without MPS. It compared against a single run with 2 threads only, which is CPU-limited on large systems, and the local run overlapped with another job on the GPU. Both are corrected here; the old data is replaced by the series above.'
+PARALLEL_TEXT = '- **Without MPS there is no general gain.** Against one well-configured run (8 threads), the total of several simultaneous runs is within about 10 percent of it for most GPU and system combinations. The totals are roughly flat from 2 to 8 runs, so each individual run gets about 1/n of the speed (10 to 19 percent of a single run with 8 runs at once, ideal sharing is 12.5 percent), and the GPU is shared evenly (slowest and fastest run differ by 2 to 10 percent). Only the H100 and B200 gain 1.18x to 1.29x on the largest systems (L and XL), the A100 up to 1.17x.\n- **Where it does not help without MPS.** On small systems (S, M) and the protein system (P) the total is at best equal to a single run and often lower (S on the B200 0.77x, P on the H100 0.92x). The idle RTX 3060 loses in every system: with two runs at once the total falls to about half on S (1045 to 545 ns/day) and by 4 to 20 percent on the others.\n- **With NVIDIA MPS it does help (all five GPUs, most on the fastest).** The total of up to 8 simultaneous runs is 1.5x to 2.7x that of a single 8-thread run on the H100 and B200 (S 2.6x and 2.7x, M 2.1x and 2.2x, P 2.2x, L and XL 1.5x to 1.7x) and 1.5x to 2.6x on the A100 (measured on an 80 GB card against the single-run baseline of the 40 GB card, so the gain may be somewhat overstated). Most of the gain is there with 4 runs; 8 runs add another 10 to 25 percent on the small systems. The L4 gains 3.0x on S but only 1.1x on L and XL and 1.3x to 1.4x on M and P, and saturates at 2 to 4 runs. The T4 gains 1.6x on S and only 1.1x to 1.15x on the others: a GPU that is already full with one run has nothing left to share. Each simulation then takes about 2 to 3 times longer than alone, but the GPU finishes several of them in that time.\n- **Why.** Without MPS the kernels of different processes are time-sliced on one GPU instead of running side by side. This is consistent with the flat totals, with the loss on small systems, and with the MPS result; we did not look inside the GPU scheduler. Putting several simulations into one MPI job with `gmx_mpi -multidir` gave the same totals as separate processes on the RTX 3060, so it does not replace MPS.\n- **Threads matter (single run).** A clean thread sweep shows that a GPU-resident run still depends on the CPU: with 2 instead of 8 threads the B200 keeps 68 percent of its speed on the protein system and 67 percent on XL, the L4 83 and 81 percent; pinning makes no difference. Hence the 2-thread single run used as a first baseline understated what one run can do.\n- **Threads matter (simultaneous runs).** On the RTX 3060, four simultaneous runs with 1, 2 or 4 threads each give 0.5 to 1.0 times the total of a single run, and with 6 threads each (24 threads on a CPU with 24 logical processors) the total collapses to 0.2 to 0.45 times: never oversubscribe the CPU.\n- **Campaign view (16 replicas of 10 ns of the protein system).** Without MPS, simultaneous runs change the time and cost of the whole campaign by 12 percent or less on every GPU. With MPS the H100 finishes in 1.9 hours instead of 4.2, the A100 in 3.5 instead of 6.1 and the B200 in 1.5 instead of 3.2, and the cost of GPU time at Modal list prices falls by 43 to 55 percent (H100 16.5 to 7.6 USD, A100 12.9 to 7.4 USD, B200 20.3 to 9.4 USD; the A100 is priced at the A100-40GB list price although the card was an 80 GB card); the T4 saves 13 percent. The L4 stays the cheapest (6.6 to 4.8 USD) but needs 6.0 hours; the H100 with MPS costs about 1.6 times as much and finishes about three times sooner.\n- **Practical rule.** One simulation per GPU with enough CPU threads (8 here) is the right default when MPS is not available. When you control the GPU server and can start MPS, run 4 to 8 independent simulations at once on an H100 or B200 (more than 2 for the large GPUs and small or medium systems); on a T4 or an A100 without MPS there is nothing to gain. Never run more simulations than the CPU can feed.\n- **Limits.** MPS was tested on five GPUs in Modal containers, with one protein and four water systems, one GROMACS build, 2 threads per run and up to 8 runs; MPS was not tested on the local WSL2 setup. The numerical check under MPS (below) covers the H100 and the L4.\n- **Correction.** The first version of this section (4 December) reported gains of up to 1.8x on Modal and up to 3.2x on the local GPU without MPS. It compared against a single run with 2 threads only, which is CPU-limited on large systems, and the local run overlapped with another job on the GPU. Both are corrected here; the old data is replaced by the series above.'
 
 SYSTEMS5 = ("S", "M", "L", "XL", "P")
 
@@ -321,8 +321,18 @@ def variant_data(dirname: str) -> dict:
     out = {}
     for r in rs:
         lab = short_gpu(r)
-        out[lab] = {"r": r, "by": {(x["system"], x["concurrent"]): x for x in r["benchmark"]["results"] if x["aggregate_ns_per_day"] > 0}, "single8": single8.get(lab, {})}
+        out[lab] = {"r": r, "by": {(x["system"], x["concurrent"]): x for x in r["benchmark"]["results"] if x["aggregate_ns_per_day"] > 0}, "single8": single8.get(lab) or single8.get(lab.replace("80GB", "40GB")) or {}}
     return out
+
+
+def ntomp_results() -> list[dict]:
+    d = CATALOG / "gpu-benchmark" / "gromacs-cuda-ntomp"
+    return sorted((json.loads(f.read_text()) for f in d.glob("*.json")), key=_rank) if d.is_dir() else []
+
+
+def mps_validation_results() -> list[dict]:
+    d = CATALOG / "gpu-validation" / "gromacs-cuda-mps"
+    return sorted((json.loads(f.read_text()) for f in d.glob("*.json") if json.loads(f.read_text()).get("validation", {}).get("mps")), key=_rank) if d.is_dir() else []
 
 
 def thread_results() -> dict:
@@ -417,7 +427,7 @@ def mps_section(pd, atoms, systems, rk, RATE) -> list[str]:
     if md:
         cols = sorted({c for v in md.values() for (_, c) in v["by"]})
         out += ["", "### With NVIDIA MPS", "",
-                "NVIDIA MPS (multi-process service) lets kernels of several processes run on the GPU at the same time instead of being time-sliced. The benchmark script starts the MPS daemon inside the container (`nvidia-cuda-mps-control -d`) and records whether it started (`\"mps\": true` in the result files); it started on all three GPUs tested. Everything else is as above: separate processes, 2 threads each, 3 repeats. Tested on the L4, H100 and B200 only (Modal). Numbers in brackets are the gain over one run with 8 threads without MPS.", ""]
+                "NVIDIA MPS (multi-process service) lets kernels of several processes run on the GPU at the same time instead of being time-sliced. The benchmark script starts the MPS daemon inside the container (`nvidia-cuda-mps-control -d`) and records whether it started (`\"mps\": true` in the result files); it started on all GPUs tested. Everything else is as above: separate processes, 2 threads each, 3 repeats. Tested on " + ", ".join(md) + " (all Modal). Numbers in brackets are the gain over one run with 8 threads without MPS.", ""]
         for s in systems:
             if not any(k[0] == s for v in md.values() for k in v["by"]):
                 continue
@@ -460,6 +470,34 @@ def mps_section(pd, atoms, systems, rk, RATE) -> list[str]:
                     continue
                 out.append(f"| {s} | {sg:.0f} | " + " | ".join((f"{v['by'][(s, c)]['aggregate_ns_per_day']:.0f} ({v['by'][(s, c)]['aggregate_ns_per_day'] / sg:.2f}x)" if (s, c) in v["by"] else "n/a") for c in cols) + " |")
         out += ["", "It gives the same totals as separate processes, so the time-slicing limit is in how the GPU is shared, not in the number of processes; one MPI job does not replace MPS.", ""]
+    mv = mps_validation_results()
+    if mv:
+        out += ["### Are results under MPS still correct?", "",
+                "The CPU-vs-GPU check of the GROMACS image (`validate-gromacs.sh`) was repeated while three other GROMACS runs shared the GPU under MPS. Same measures as on the [GPU validation](gpu-validation.md) page: single-frame force RMS difference and potential-energy relative difference against the CPU, and the difference of the mean potential over 5000 steps and 3 seeds in units of the combined standard error.", "",
+                "| GPU | Force RMS difference | Potential energy difference | Mean potential difference (kJ/mol) | Difference / combined SEM |", "| --- | --- | --- | --- | --- |"]
+        for r in mv:
+            f = r["validation"]["validation"]
+            a = f["average_potential_5000_steps_3_seeds"]
+            z = a["difference_of_means"] / ((a["cpu_sem"] ** 2 + a["gpu_sem"] ** 2) ** 0.5)
+            out.append(f"| {short_gpu(r)} | {f['single_frame']['force_rms_diff_rel']:.2e} | {f['single_frame']['potential_rel_diff']:.2e} | {a['difference_of_means']:.1f} | {abs(z):.2f} |")
+        out += ["", "The values are of the same size as without MPS (force differences about 2e-6, differences of the mean within 2 combined standard errors); MPS did not change the numerical agreement within what this test can resolve.", ""]
+    nt = ntomp_results()
+    if nt:
+        A2 = "assets/benchmark/"
+        out += ["### OpenMP threads of a single GPU-resident run", "",
+                "Why a single run with 2 threads is slower than one with 8 threads even though everything runs on the GPU: the host thread still launches kernels and does the remaining CPU work. A clean sweep (variant A, 1, 2, 4, 8 and 16 threads, pinning off and on, median of 3 repeats):", "",
+                "| GPU | System | " + " | ".join(f"{t} threads" for t in (1, 2, 4, 8, 16)) + " |", "| --- | --- | --- | --- | --- | --- | --- |"]
+        for r in nt:
+            for sname in ("P", "XL"):
+                row = {}
+                for x in r["benchmark"]["results"]:
+                    if x["system"] == sname and x["pin"] == "off":
+                        row[x["threads"]] = x["ns_per_day_median"]
+                if row:
+                    out.append(f"| {short_gpu(r)} | {sname} | " + " | ".join((f"{row[t]:.0f} ({100 * row[t] / row[8]:.0f}%)" if t in row and 8 in row else "n/a") for t in (1, 2, 4, 8, 16)) + " |")
+        out += ["", "ns/day with pinning off; the percentage is relative to 8 threads.", "",
+                f"![thread sweep]({A2}ntomp-sweep.svg)", "",
+                "The same sweep with `-pin on` (solid) and `-pin off` (dashed). The two agree within the run-to-run spread, so pinning does not explain the thread dependence; the faster GPU loses more when threads are taken away (B200 on P: 2 threads give 68 percent of the 8-thread speed, L4: 83 percent). Going to 16 threads adds at most 10 percent.", ""]
     return out
 
 
