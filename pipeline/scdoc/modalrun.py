@@ -48,7 +48,23 @@ def run_line(line_id: str, gpu: str, provider: str = "modal") -> str:
     return str(out)
 
 
-def run_cmd(line_ids: list[str], gpus: list[str]) -> int:
+# approximate Modal prices in USD per hour (GPU) plus CPU and memory of the container (8 cores, 16 GiB); used only to keep the spending under the budget
+RATE = {"T4": 0.59, "L4": 0.80, "A10G": 1.10, "A100-40GB": 2.10, "L40S": 1.95, "H100": 3.95, "B200": 6.25}
+OVERHEAD_PER_H = 0.55
+SAFETY = 1.4          # billed time also includes container start and image load
+DEFAULT_MINUTES = 6   # assumed duration of one run until it was measured (measured so far: 0.3 to 2.2 minutes)
+
+
+def run_cmd(line_ids: list[str], gpus: list[str], budget: float = 12.0) -> int:
+    import json as j
+    import time
+    spendf = ROOT / "state" / ("modal-spend-" + "-".join(gpus) + ".json")   # one file per GPU group, so parallel runs do not overwrite each other
+    spendf.parent.mkdir(parents=True, exist_ok=True)
+    spent = j.loads(spendf.read_text()) if spendf.exists() else {"total_usd": 0.0, "runs": []}
+    return _run(line_ids, gpus, budget, spent, spendf, j, time)
+
+
+def _run(line_ids, gpus, budget, spent, spendf, j, time) -> int:
     env = load_env()
     for k in ("MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET"):
         if not env.get(k):
@@ -62,11 +78,27 @@ def run_cmd(line_ids: list[str], gpus: list[str]) -> int:
         print(f"unknown Modal GPU {bad}; choose from {', '.join(GPUS)}")
         return 2
     failed = 0
+    measured: dict = {}
     for g in gpus:
         for l in ids:
+            est = (measured.get(l, DEFAULT_MINUTES) / 60) * (RATE[g] + OVERHEAD_PER_H) * SAFETY
+            if spent["total_usd"] + est > budget:
+                print(f"modal: stop before {l} on {g}: estimated spend {spent['total_usd']:.2f} + {est:.2f} USD would exceed the budget of {budget:.2f} USD")
+                return 3
+            t0 = time.time()
             try:
                 run_line(l, g)
+                ok = True
             except Exception as exc:   # keep going: one failed combination must not stop the others
                 failed += 1
+                ok = False
                 print(f"modal: {l} on {g} FAILED: {type(exc).__name__}: {str(exc)[:600]}")
+            minutes = (time.time() - t0) / 60
+            cost = (minutes / 60) * (RATE[g] + OVERHEAD_PER_H) * SAFETY
+            if ok:
+                measured[l] = minutes
+            spent["total_usd"] = round(spent["total_usd"] + cost, 4)
+            spent["runs"].append({"line": l, "gpu": g, "minutes": round(minutes, 2), "estimated_usd": round(cost, 3), "ok": ok})
+            spendf.write_text(j.dumps(spent, indent=2))
+            print(f"modal: {l} on {g}: {minutes:.1f} min, estimated {cost:.2f} USD, running total {spent['total_usd']:.2f} USD (budget {budget:.2f})", flush=True)
     return 1 if failed else 0
