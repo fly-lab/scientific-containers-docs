@@ -297,37 +297,102 @@ def rs_files(lid):
     return []
 
 
-PARALLEL_TEXT = 'Running several simulations at once helps less than expected on the Modal GPUs and a lot on the local one:\n\n- **Modal, large systems (L, 98 k atoms; M and P somewhat less):** the aggregate speed rises with two runs at once and then flattens. On the B200 and H100 two simultaneous runs give about 1.6x to 1.8x the single-run speed on L (B200 387 to 631 ns/day, H100 349 to 515); more than two runs add little. The A100 and L4 gain about 1.4x and 1.2x on L.\n- **Modal, small system (S, 2.6 k atoms):** no gain, and on the H100 and A100 the aggregate speed is about 20 percent **lower** with two or more runs than with one. The GPU is shared between processes by time-slicing, and the switching costs more than the idle time that it fills. Only the L4 gains a little (about 20 percent at eight runs).\n- **Local RTX 3060 (WSL2):** the gains are large (S 3.2x, M 2.4x, P 1.9x at eight runs; L 1.7x), because a single run on WSL2 is limited by kernel launch latency and other processes fill the gaps. Large systems saturate the 3060 earlier.\n- **Cost:** with the best number of runs the cost per ns on the Modal GPUs improves by roughly 10 to 80 percent for M, L and P and not at all for S, so the order of the GPUs in the cost plot does not change: the L4 stays cheapest per ns, only the faster GPUs get closer to it on large systems.\n\nSo an idle large GPU is not automatically recovered by running more simulations at once. We did not test NVIDIA MPS (multi-process service), CUDA streams in one process (`-multidir` with one GPU), or more CPU cores per run, and the sandbox may prevent MPS; any of them could change the result. With 8 runs of 2 threads each the 16 vCPUs of the Modal containers were fully used, so CPU limits cannot be separated from GPU limits in these runs. The A100 in this test was an 80 GB card (Modal gave an A100-80GB for the `A100-40GB` request), unlike in the single-run benchmark, so its numbers are not directly comparable with the table above; the cost plot uses the A100-40GB list price for it.'
+PARALLEL_TEXT = '- **No general gain.** Against one well-configured run (8 threads), the total of several simultaneous runs is within about 10 percent of it for most GPU and system combinations. The totals are roughly flat from 2 to 8 runs, so each individual run gets about 1/n of the speed (10 to 19 percent of a single run with 8 runs at once, ideal sharing is 12.5 percent), and the GPU is shared evenly (slowest and fastest run differ by 2 to 10 percent).\n- **Where it helps.** Only on the fastest GPUs with the largest systems: H100 and B200 gain 1.18x to 1.29x on L and XL (98 k and 326 k atoms), the A100 up to 1.17x. A single run on these GPUs cannot use all of the GPU, but the gain is small and arrives with two runs at once; more runs add little.\n- **Where it does not.** On small systems (S, M) and the protein system (P) the total is at best equal to a single run and often lower (for example S on the B200 0.77x, P on the H100 0.92x). The idle RTX 3060 loses in every system: with two runs at once the total falls to about half on S (1045 to 545 ns/day) and by 4 to 20 percent on the others. The L4 gains 7 to 10 percent on S, M and P, and the T4 nothing.\n- **Why (hypothesis, not tested here).** Without NVIDIA MPS, kernels of different processes are time-sliced on one GPU rather than running side by side, so a second process fills idle gaps only to a limited extent and the switching costs time. MPS or running several simulations inside one process could behave differently; we did not test it, and the Modal sandbox may not allow MPS.\n- **Threads matter more.** On the RTX 3060, four simultaneous runs with 1, 2 or 4 threads each give 0.5 to 1.0 times the total of a single run, and with 6 threads each (24 threads on a CPU with 24 logical processors) the total collapses to 0.2 to 0.45 times: never oversubscribe the CPU.\n- **Campaign view (16 replicas of 10 ns of the protein system).** Simultaneous runs change the time and cost of the whole campaign by 12 percent or less on every GPU, in either direction. What decides cost and time is the GPU: the L4 is cheapest (about 6 to 7 USD of GPU time at Modal list prices), the B200 finishes first (about 3 hours) and costs about three times as much.\n- **Practical rule.** One simulation per GPU with enough CPU threads (8 here) is a good default. Two or three simultaneous runs are worth trying only for systems of 100 k atoms or more on an H100 or B200 (the gain is about 15 to 30 percent); never run more simulations than the CPU can feed.\n- **Correction.** The first version of this section (4 December) reported gains of up to 1.8x on Modal and up to 3.2x on the local GPU. It compared against a single run with 2 threads only, which is CPU-limited on large systems, and the local run overlapped with another job on the GPU. Both are corrected here; the old data is replaced by the series above.'
+
+SYSTEMS5 = ("S", "M", "L", "XL", "P")
+
+
+def par_data() -> dict:
+    """{gpu label: {"r": result, "by": {(system, c): rec}, "single8": {system: ns/day}}} for the main simultaneous-runs series."""
+    single8 = {short_gpu(r): {x["system"]: x["ns_per_day_median"] for x in r["benchmark"]["results"] if x["variant"] == "A"} for r in bench_results("gromacs-cuda")}
+    out = {}
+    for r in parallel_results():
+        lab = short_gpu(r)
+        out[lab] = {"r": r, "by": {(x["system"], x["concurrent"]): x for x in r["benchmark"]["results"]},
+                    "single8": single8.get(lab) or single8.get(lab.replace("80GB", "40GB")) or {}}
+    return out
+
+
+def thread_results() -> dict:
+    """{threads per run: result} of the local thread study (4 simultaneous runs against one)."""
+    out = {}
+    for d in sorted((CATALOG / "gpu-benchmark").glob("gromacs-cuda-parallel-threads-*")):
+        for f in d.glob("*.json"):
+            r = json.loads(f.read_text())
+            out[r["benchmark"]["threads_per_run"]] = r
+    return dict(sorted(out.items()))
 
 
 def parallel_section() -> list[str]:
-    pr = parallel_results()
-    if not pr:
+    pd = par_data()
+    if not pd:
         return []
     from .modalrun import RATE
-    rk = {"T4": "T4", "L4": "L4", "A100": "A100-40GB", "H100": "H100", "B200": "B200"}
-    systems = [s for s in ("S", "M", "L", "P") if any(x["system"] == s for x in pr[0]["benchmark"]["results"])]
-    atoms = {x["system"]: x["atoms"] for x in pr[0]["benchmark"]["results"]}
-    conc = sorted({x["concurrent"] for x in pr[0]["benchmark"]["results"]})
-    get = lambda r, s, c: next((x for x in r["benchmark"]["results"] if x["system"] == s and x["concurrent"] == c), None)
+    rk = lambda lab: next((k for k in RATE if k in lab or (k == "A100-40GB" and "A100" in lab)), None)
+    first = next(iter(pd.values()))
+    atoms = {x["system"]: x["atoms"] for x in first["r"]["benchmark"]["results"]}
+    systems = [s for s in SYSTEMS5 if any(s == k[0] for v in pd.values() for k in v["by"])]
     A = "assets/benchmark/"
+    gain8 = {}   # best aggregate over all concurrency levels / single run with 8 threads
+    for lab, v in pd.items():
+        for s in systems:
+            recs = [x for (sn, c), x in v["by"].items() if sn == s]
+            if recs and v["single8"].get(s):
+                best = max(recs, key=lambda x: x["aggregate_ns_per_day"])
+                gain8[(lab, s)] = (best["aggregate_ns_per_day"] / v["single8"][s], best["concurrent"])
+    vals = [g for g, _ in gain8.values()]
+    top = max(gain8.items(), key=lambda kv: kv[1][0])
+    n_low = sum(1 for g in vals if g < 1.05)
     out = ["## Several runs at once on one GPU", "",
-           "The single-run numbers above leave large GPUs idle on small systems. Here 1, 2, 4 and 8 independent simulations (same system, same settings as variant A, 2 OpenMP threads each, no CPU pinning) run at the same time on one GPU in separate processes; the table gives the **sum** of their ns/day (median of 2 repeats) and in brackets the gain over a single run. Modal containers had 16 vCPUs; the local CPU has 16 cores and 24 threads.", ""]
+           "Does an idle large GPU become more efficient when several independent simulations run on it at the same time (separate processes, same system, same settings as variant A, 2 OpenMP threads each, no CPU pinning, no MPS)? The tables give the **sum** of the ns/day of all simultaneous runs (median of 3 repeats; 2 for the first A100-80GB series), with the gain in brackets **against the single run with 8 threads of the benchmark above**. That is the fair baseline: a single run with only 2 threads is often limited by the CPU, so comparing against it would credit the simultaneous runs with the extra CPU threads. Modal containers had 16 vCPUs, the local CPU has 16 cores and 24 threads.", "",
+           f"**Short answer:** no, not in general. Compared with one well-configured run, running several at once gave at most {top[1][0]:.2f}x ({top[0][0]}, system {top[0][1]}); in {n_low} of {len(vals)} GPU and system combinations the gain is below 5 percent, and for several small systems the total is lower than a single run. The gain exists on the fastest GPUs and the largest systems, where a single run cannot use all of the GPU.", ""]
+    cols = sorted({c for v in pd.values() for (_, c) in v["by"]})
     for s in systems:
-        out += [f"### System {s} ({atoms[s] / 1000:.0f} k atoms)", "", "| GPU | " + " | ".join(f"{c} at once" for c in conc) + " |", "| --- | " + " | ".join("---" for _ in conc) + " |"]
-        for r in pr:
-            base = get(r, s, 1)
+        out += [f"### System {s} ({atoms[s] / 1000:.0f} k atoms)", "", "Sum of ns/day (gain over one run with 8 threads).", "",
+                "| GPU | 1 run, 8 threads | " + " | ".join(f"{c} at once" for c in cols) + " |", "| --- | --- | " + " | ".join("---" for _ in cols) + " |"]
+        for lab, v in pd.items():
+            sg = v["single8"].get(s)
             row = []
-            for c in conc:
-                x = get(r, s, c)
-                row.append("n/a" if not x or not base else f"{x['aggregate_ns_per_day']:.0f} ({x['aggregate_ns_per_day'] / base['aggregate_ns_per_day']:.1f}x{'' if x['all_runs_finished'] else ', incomplete'})")
-            out.append(f"| {short_gpu(r)} | " + " | ".join(row) + " |")
+            for c in cols:
+                x = v["by"].get((s, c))
+                row.append("n/a" if not x or not sg else f"{x['aggregate_ns_per_day']:.0f} ({x['aggregate_ns_per_day'] / sg:.2f}x{'' if x['all_runs_finished'] else ', incomplete'})")
+            out.append(f"| {lab} | {sg:.0f} | " + " | ".join(row) + " |" if sg else f"| {lab} | n/a | " + " | ".join("n/a" for _ in cols) + " |")
         out.append("")
-    out += ["### Plots", "", f"![aggregate ns/day with simultaneous runs]({A}parallel-aggregate.svg)", "",
-            "Aggregate speed against the number of simultaneous runs. A line that keeps rising means the GPU had spare capacity; a flat line means it is full.", "",
+    out += ["The A100 appears twice because Modal gave an 80 GB card in the first series (2 repeats, 1, 2, 4, 8 runs) and the 40 GB card in the second; the single-run table above used the 40 GB card for both. The RTX 3060 was measured on an idle GPU (an earlier series on a busy GPU was replaced and is not used).", "",
+            "### Plots", "",
+            f"![aggregate ns/day with simultaneous runs]({A}parallel-aggregate.svg)", "",
+            "Aggregate speed against the number of simultaneous runs; the star marks the single run with 8 threads. A line that stays below the star means that the extra runs do not pay off.", "",
+            f"![gain heat maps]({A}parallel-gain-heatmaps.svg)", "",
+            "Best total speed over 1 to 8 simultaneous runs, divided by a single run with 2 threads (left) and with 8 threads (right). The left map mixes two effects: sharing the GPU and using more CPU threads in total. The right map is the practical gain.", "",
+            f"![speed of each run]({A}parallel-per-run.svg)", "",
+            "What each individual simulation gets: its own ns/day relative to a single run with the same 2 threads. With n runs at once, each run takes at least n times as long to finish unless the total speed rises. Time to the first result gets worse when the GPU is already full.", "",
+            f"![fairness]({A}parallel-fairness.svg)", "",
+            "Slowest run divided by fastest run among the 8 simultaneous runs (1.0 means all runs are equally fast). Values clearly above 1 mean that the GPU scheduler favours some processes.", "",
             f"![ns per dollar with simultaneous runs]({A}parallel-ns-per-dollar.svg)", "",
-            "Simulated ns per US dollar of GPU time (Modal list prices, GPU time only) with 1 and with the best number of simultaneous runs; same caveats as in the cost plot above.", "",
-            "### What it shows", "", PARALLEL_TEXT, ""]
+            "Simulated ns per US dollar of GPU time (Modal list prices, GPU time only) against the number of simultaneous runs; the star is the single run with 8 threads.", "",
+            f"![campaign time and cost]({A}parallel-campaign.svg)", "",
+            "A practical case: 16 independent replicas of 10 ns each of the protein system (160 ns in total). Time to finish all replicas, and the GPU cost on Modal, with the single 8-thread run one after another and with the best number of simultaneous runs.", ""]
+    # campaign table
+    out += ["| GPU | One after another (8 threads): hours | Best simultaneous (2 threads each): hours | Best number at once | Cost one after another (USD) | Cost best simultaneous (USD) |", "| --- | --- | --- | --- | --- | --- |"]
+    for lab, v in pd.items():
+        recs = [x for (sn, c), x in v["by"].items() if sn == "P"]
+        sg = v["single8"].get("P")
+        if not recs or not sg:
+            continue
+        best = max(recs, key=lambda x: x["aggregate_ns_per_day"])
+        h1, h2 = 160 / sg * 24, 160 / best["aggregate_ns_per_day"] * 24
+        price = RATE.get(rk(lab) or "")
+        out.append(f"| {lab} | {h1:.1f} | {h2:.1f} | {best['concurrent']} | " + (f"{h1 * price:.2f} | {h2 * price:.2f} |" if price else "- | - |"))
+    th = thread_results()
+    if th:
+        out += ["", "### How many threads per run? (local RTX 3060)", "",
+                f"![threads study]({A}parallel-threads.svg)", "",
+                "Four simultaneous runs against one run, with 1, 2, 4 and 6 OpenMP threads per run (systems S, M, P): total ns/day of 4 runs relative to the single run with the same thread count.", "",
+                "| Threads per run | " + " | ".join(f"{s}: 1 run / 4 runs" for s in ("S", "M", "P")) + " |", "| --- | --- | --- | --- |"]
+        for t, r in th.items():
+            g = lambda sn, c: next((x["aggregate_ns_per_day"] for x in r["benchmark"]["results"] if x["system"] == sn and x["concurrent"] == c), None)
+            out.append(f"| {t} | " + " | ".join(f"{g(sn, 1):.0f} / {g(sn, 4):.0f} ({g(sn, 4) / g(sn, 1):.2f}x)" if g(sn, 1) and g(sn, 4) else "n/a" for sn in ("S", "M", "P")) + " |")
+    out += ["", "### What it shows", "", PARALLEL_TEXT, ""]
     return out
 
 
