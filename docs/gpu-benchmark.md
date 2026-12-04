@@ -161,68 +161,141 @@ Spread of the three repeats (max minus min, percent of the median). Small system
 
 ## Several runs at once on one GPU
 
-The single-run numbers above leave large GPUs idle on small systems. Here 1, 2, 4 and 8 independent simulations (same system, same settings as variant A, 2 OpenMP threads each, no CPU pinning) run at the same time on one GPU in separate processes; the table gives the **sum** of their ns/day (median of 2 repeats) and in brackets the gain over a single run. Modal containers had 16 vCPUs; the local CPU has 16 cores and 24 threads.
+Does an idle large GPU become more efficient when several independent simulations run on it at the same time (separate processes, same system, same settings as variant A, 2 OpenMP threads each, no CPU pinning, no MPS)? The tables give the **sum** of the ns/day of all simultaneous runs (median of 3 repeats; 2 for the first A100-80GB series), with the gain in brackets **against the single run with 8 threads of the benchmark above**. That is the fair baseline: a single run with only 2 threads is often limited by the CPU, so comparing against it would credit the simultaneous runs with the extra CPU threads. Modal containers had 16 vCPUs, the local CPU has 16 cores and 24 threads.
+
+**Short answer:** no, not in general. Compared with one well-configured run, running several at once gave at most 1.29x (H100 80GB HBM3, system XL); in 24 of 34 GPU and system combinations the gain is below 5 percent, and for several small systems the total is lower than a single run. The gain exists on the fastest GPUs and the largest systems, where a single run cannot use all of the GPU.
 
 ### System S (3 k atoms)
 
-| GPU | 1 at once | 2 at once | 4 at once | 8 at once |
-| --- | --- | --- | --- | --- |
-| RTX 3060 | 111 (1.0x) | 171 (1.5x) | 265 (2.4x) | 358 (3.2x) |
-| L4 | 2055 (1.0x) | 2288 (1.1x) | 2405 (1.2x) | 2478 (1.2x) |
-| A100-SXM4-80GB | 2054 (1.0x) | 1586 (0.8x) | 1601 (0.8x) | 1632 (0.8x) |
-| H100 80GB HBM3 | 2510 (1.0x) | 1934 (0.8x) | 1959 (0.8x) | 1995 (0.8x) |
-| B200 | 2522 (1.0x) | 2443 (1.0x) | 2515 (1.0x) | 2549 (1.0x) |
+Sum of ns/day (gain over one run with 8 threads).
+
+| GPU | 1 run, 8 threads | 1 at once | 2 at once | 3 at once | 4 at once | 6 at once | 8 at once | 12 at once |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Tesla T4 | 2146 | 2031 (0.95x) | 1804 (0.84x) | 1796 (0.84x) | 1796 (0.84x) | 1792 (0.84x) | 1812 (0.84x) | n/a |
+| RTX 3060 | 1085 | 1045 (0.96x) | 545 (0.50x) | 542 (0.50x) | 543 (0.50x) | 535 (0.49x) | 558 (0.51x) | 586 (0.54x) |
+| L4 | 2239 | 1969 (0.88x) | 2353 (1.05x) | 2403 (1.07x) | 2421 (1.08x) | 2445 (1.09x) | 2459 (1.10x) | n/a |
+| A100-SXM4-40GB | 2022 | 1865 (0.92x) | 1516 (0.75x) | 1541 (0.76x) | 1558 (0.77x) | 1559 (0.77x) | 1564 (0.77x) | n/a |
+| A100-SXM4-80GB | 2022 | 2054 (1.02x) | 1586 (0.78x) | n/a | 1601 (0.79x) | n/a | 1632 (0.81x) | n/a |
+| H100 80GB HBM3 | 2680 | 2485 (0.93x) | 1930 (0.72x) | 1950 (0.73x) | 1954 (0.73x) | 2007 (0.75x) | 1993 (0.74x) | n/a |
+| B200 | 3435 | 2643 (0.77x) | 2459 (0.72x) | 2472 (0.72x) | 2530 (0.74x) | 2511 (0.73x) | 2588 (0.75x) | n/a |
 
 ### System M (21 k atoms)
 
-| GPU | 1 at once | 2 at once | 4 at once | 8 at once |
-| --- | --- | --- | --- | --- |
-| RTX 3060 | 99 (1.0x) | 152 (1.5x) | 216 (2.2x) | 240 (2.4x) |
-| L4 | 666 (1.0x) | 802 (1.2x) | 795 (1.2x) | 794 (1.2x) |
-| A100-SXM4-80GB | 748 (1.0x) | 844 (1.1x) | 823 (1.1x) | 841 (1.1x) |
-| H100 80GB HBM3 | 947 (1.0x) | 1108 (1.2x) | 1093 (1.2x) | 1101 (1.2x) |
-| B200 | 1082 (1.0x) | 1358 (1.3x) | 1377 (1.3x) | 1403 (1.3x) |
+Sum of ns/day (gain over one run with 8 threads).
+
+| GPU | 1 run, 8 threads | 1 at once | 2 at once | 3 at once | 4 at once | 6 at once | 8 at once | 12 at once |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Tesla T4 | 417 | 404 (0.97x) | 419 (1.00x) | 418 (1.00x) | 420 (1.01x) | 421 (1.01x) | 420 (1.01x) | n/a |
+| RTX 3060 | 448 | 411 (0.92x) | 327 (0.73x) | 339 (0.76x) | 335 (0.75x) | 326 (0.73x) | 337 (0.75x) | 338 (0.76x) |
+| L4 | 744 | 657 (0.88x) | 777 (1.04x) | 793 (1.07x) | 794 (1.07x) | 790 (1.06x) | 788 (1.06x) | n/a |
+| A100-SXM4-40GB | 842 | 697 (0.83x) | 815 (0.97x) | 799 (0.95x) | 812 (0.96x) | 818 (0.97x) | 823 (0.98x) | n/a |
+| A100-SXM4-80GB | 842 | 748 (0.89x) | 844 (1.00x) | n/a | 823 (0.98x) | n/a | 841 (1.00x) | n/a |
+| H100 80GB HBM3 | 1100 | 954 (0.87x) | 1077 (0.98x) | 1104 (1.00x) | 1113 (1.01x) | 1122 (1.02x) | 1138 (1.03x) | n/a |
+| B200 | 1430 | 1100 (0.77x) | 1364 (0.95x) | 1357 (0.95x) | 1377 (0.96x) | 1384 (0.97x) | 1429 (1.00x) | n/a |
 
 ### System L (98 k atoms)
 
-| GPU | 1 at once | 2 at once | 4 at once | 8 at once |
-| --- | --- | --- | --- | --- |
-| RTX 3060 | 57 (1.0x) | 63 (1.1x) | 87 (1.5x) | 98 (1.7x) |
-| L4 | 192 (1.0x) | 223 (1.2x) | 226 (1.2x) | 228 (1.2x) |
-| A100-SXM4-80GB | 286 (1.0x) | 355 (1.2x) | 385 (1.3x) | 400 (1.4x) |
-| H100 80GB HBM3 | 349 (1.0x) | 515 (1.5x) | 536 (1.5x) | 553 (1.6x) |
-| B200 | 387 (1.0x) | 631 (1.6x) | 694 (1.8x) | 694 (1.8x) |
+Sum of ns/day (gain over one run with 8 threads).
+
+| GPU | 1 run, 8 threads | 1 at once | 2 at once | 3 at once | 4 at once | 6 at once | 8 at once | 12 at once |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Tesla T4 | 104 | 102 (0.98x) | 104 (1.00x) | 106 (1.02x) | 106 (1.02x) | 106 (1.02x) | 106 (1.02x) | n/a |
+| RTX 3060 | 155 | 129 (0.83x) | 115 (0.74x) | 116 (0.75x) | 112 (0.73x) | 117 (0.76x) | 116 (0.75x) | 116 (0.75x) |
+| L4 | 225 | 189 (0.84x) | 222 (0.99x) | 221 (0.98x) | 219 (0.97x) | 220 (0.98x) | 220 (0.98x) | n/a |
+| A100-SXM4-40GB | 348 | 255 (0.73x) | 361 (1.04x) | 380 (1.09x) | 384 (1.10x) | 383 (1.10x) | 390 (1.12x) | n/a |
+| A100-SXM4-80GB | 348 | 286 (0.82x) | 355 (1.02x) | n/a | 385 (1.11x) | n/a | 400 (1.15x) | n/a |
+| H100 80GB HBM3 | 458 | 344 (0.75x) | 505 (1.10x) | 533 (1.16x) | 541 (1.18x) | 550 (1.20x) | 560 (1.22x) | n/a |
+| B200 | 610 | 384 (0.63x) | 631 (1.03x) | 671 (1.10x) | 686 (1.13x) | 719 (1.18x) | 710 (1.16x) | n/a |
+
+### System XL (326 k atoms)
+
+Sum of ns/day (gain over one run with 8 threads).
+
+| GPU | 1 run, 8 threads | 1 at once | 2 at once | 3 at once | 4 at once | 6 at once | 8 at once | 12 at once |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Tesla T4 | 30 | 29 (0.97x) | 30 (0.99x) | 31 (1.02x) | 30 (1.02x) | 30 (1.02x) | 30 (1.01x) | n/a |
+| RTX 3060 | 48 | 41 (0.87x) | 34 (0.70x) | 33 (0.70x) | 34 (0.72x) | 34 (0.71x) | 33 (0.70x) | 34 (0.71x) |
+| L4 | 66 | 55 (0.83x) | 63 (0.96x) | 63 (0.96x) | 63 (0.96x) | 63 (0.96x) | 64 (0.96x) | n/a |
+| A100-SXM4-40GB | 107 | 84 (0.79x) | 111 (1.04x) | 120 (1.13x) | 124 (1.16x) | 123 (1.16x) | 124 (1.17x) | n/a |
+| A100-SXM4-80GB | 107 | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| H100 80GB HBM3 | 161 | 113 (0.70x) | 172 (1.06x) | 191 (1.18x) | 197 (1.22x) | 204 (1.27x) | 208 (1.29x) | n/a |
+| B200 | 209 | 128 (0.61x) | 196 (0.94x) | 239 (1.14x) | 248 (1.19x) | 252 (1.20x) | 263 (1.26x) | n/a |
 
 ### System P (37 k atoms)
 
-| GPU | 1 at once | 2 at once | 4 at once | 8 at once |
-| --- | --- | --- | --- | --- |
-| RTX 3060 | 107 (1.0x) | 129 (1.2x) | 186 (1.7x) | 208 (1.9x) |
-| L4 | 394 (1.0x) | 501 (1.3x) | 505 (1.3x) | 505 (1.3x) |
-| A100-SXM4-80GB | 521 (1.0x) | 605 (1.2x) | 587 (1.1x) | 602 (1.2x) |
-| H100 80GB HBM3 | 693 (1.0x) | 848 (1.2x) | 811 (1.2x) | 825 (1.2x) |
-| B200 | 744 (1.0x) | 1005 (1.4x) | 1001 (1.3x) | 1052 (1.4x) |
+Sum of ns/day (gain over one run with 8 threads).
+
+| GPU | 1 run, 8 threads | 1 at once | 2 at once | 3 at once | 4 at once | 6 at once | 8 at once | 12 at once |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Tesla T4 | 260 | 249 (0.96x) | 271 (1.04x) | 271 (1.04x) | 271 (1.04x) | 269 (1.03x) | 270 (1.04x) | n/a |
+| RTX 3060 | 314 | 293 (0.93x) | 281 (0.89x) | 270 (0.86x) | 281 (0.89x) | 270 (0.86x) | 271 (0.86x) | 264 (0.84x) |
+| L4 | 464 | 394 (0.85x) | 488 (1.05x) | 498 (1.07x) | 495 (1.07x) | 487 (1.05x) | 486 (1.05x) | n/a |
+| A100-SXM4-40GB | 627 | 473 (0.76x) | 589 (0.94x) | 582 (0.93x) | 592 (0.94x) | 578 (0.92x) | 604 (0.96x) | n/a |
+| A100-SXM4-80GB | 627 | 521 (0.83x) | 605 (0.97x) | n/a | 587 (0.94x) | n/a | 602 (0.96x) | n/a |
+| H100 80GB HBM3 | 920 | 656 (0.71x) | 846 (0.92x) | 824 (0.90x) | 820 (0.89x) | 830 (0.90x) | 821 (0.89x) | n/a |
+| B200 | 1182 | 737 (0.62x) | 1003 (0.85x) | 1020 (0.86x) | 1050 (0.89x) | 1042 (0.88x) | 1061 (0.90x) | n/a |
+
+The A100 appears twice because Modal gave an 80 GB card in the first series (2 repeats, 1, 2, 4, 8 runs) and the 40 GB card in the second; the single-run table above used the 40 GB card for both. The RTX 3060 was measured on an idle GPU (an earlier series on a busy GPU was replaced and is not used).
 
 ### Plots
 
 ![aggregate ns/day with simultaneous runs](assets/benchmark/parallel-aggregate.svg)
 
-Aggregate speed against the number of simultaneous runs. A line that keeps rising means the GPU had spare capacity; a flat line means it is full.
+Aggregate speed against the number of simultaneous runs; the star marks the single run with 8 threads. A line that stays below the star means that the extra runs do not pay off.
+
+![gain heat maps](assets/benchmark/parallel-gain-heatmaps.svg)
+
+Best total speed over 1 to 8 simultaneous runs, divided by a single run with 2 threads (left) and with 8 threads (right). The left map mixes two effects: sharing the GPU and using more CPU threads in total. The right map is the practical gain.
+
+![speed of each run](assets/benchmark/parallel-per-run.svg)
+
+What each individual simulation gets: its own ns/day relative to a single run with the same 2 threads. With n runs at once, each run takes at least n times as long to finish unless the total speed rises. Time to the first result gets worse when the GPU is already full.
+
+![fairness](assets/benchmark/parallel-fairness.svg)
+
+Slowest run divided by fastest run among the 8 simultaneous runs (1.0 means all runs are equally fast). Values clearly above 1 mean that the GPU scheduler favours some processes.
 
 ![ns per dollar with simultaneous runs](assets/benchmark/parallel-ns-per-dollar.svg)
 
-Simulated ns per US dollar of GPU time (Modal list prices, GPU time only) with 1 and with the best number of simultaneous runs; same caveats as in the cost plot above.
+Simulated ns per US dollar of GPU time (Modal list prices, GPU time only) against the number of simultaneous runs; the star is the single run with 8 threads.
+
+![campaign time and cost](assets/benchmark/parallel-campaign.svg)
+
+A practical case: 16 independent replicas of 10 ns each of the protein system (160 ns in total). Time to finish all replicas, and the GPU cost on Modal, with the single 8-thread run one after another and with the best number of simultaneous runs.
+
+| GPU | One after another (8 threads): hours | Best simultaneous (2 threads each): hours | Best number at once | Cost one after another (USD) | Cost best simultaneous (USD) |
+| --- | --- | --- | --- | --- | --- |
+| Tesla T4 | 14.7 | 14.2 | 2 | 8.70 | 8.35 |
+| RTX 3060 | 12.2 | 13.1 | 1 | - | - |
+| L4 | 8.3 | 7.7 | 3 | 6.62 | 6.17 |
+| A100-SXM4-40GB | 6.1 | 6.4 | 8 | 12.87 | 13.35 |
+| A100-SXM4-80GB | 6.1 | 6.4 | 2 | 12.87 | 13.34 |
+| H100 80GB HBM3 | 4.2 | 4.5 | 2 | 16.49 | 17.94 |
+| B200 | 3.2 | 3.6 | 8 | 20.31 | 22.61 |
+
+### How many threads per run? (local RTX 3060)
+
+![threads study](assets/benchmark/parallel-threads.svg)
+
+Four simultaneous runs against one run, with 1, 2, 4 and 6 OpenMP threads per run (systems S, M, P): total ns/day of 4 runs relative to the single run with the same thread count.
+
+| Threads per run | S: 1 run / 4 runs | M: 1 run / 4 runs | P: 1 run / 4 runs |
+| --- | --- | --- | --- |
+| 1 | 1071 / 544 (0.51x) | 370 / 348 (0.94x) | 269 / 262 (0.97x) |
+| 2 | 1076 / 558 (0.52x) | 384 / 337 (0.88x) | 288 / 244 (0.85x) |
+| 4 | 942 / 590 (0.63x) | 430 / 329 (0.76x) | 266 / 271 (1.02x) |
+| 6 | 950 / 183 (0.19x) | 377 / 169 (0.45x) | 265 / 92 (0.35x) |
 
 ### What it shows
 
-Running several simulations at once helps less than expected on the Modal GPUs and a lot on the local one:
-
-- **Modal, large systems (L, 98 k atoms; M and P somewhat less):** the aggregate speed rises with two runs at once and then flattens. On the B200 and H100 two simultaneous runs give about 1.6x to 1.8x the single-run speed on L (B200 387 to 631 ns/day, H100 349 to 515); more than two runs add little. The A100 and L4 gain about 1.4x and 1.2x on L.
-- **Modal, small system (S, 2.6 k atoms):** no gain, and on the H100 and A100 the aggregate speed is about 20 percent **lower** with two or more runs than with one. The GPU is shared between processes by time-slicing, and the switching costs more than the idle time that it fills. Only the L4 gains a little (about 20 percent at eight runs).
-- **Local RTX 3060 (WSL2):** the gains are large (S 3.2x, M 2.4x, P 1.9x at eight runs; L 1.7x), because a single run on WSL2 is limited by kernel launch latency and other processes fill the gaps. Large systems saturate the 3060 earlier.
-- **Cost:** with the best number of runs the cost per ns on the Modal GPUs improves by roughly 10 to 80 percent for M, L and P and not at all for S, so the order of the GPUs in the cost plot does not change: the L4 stays cheapest per ns, only the faster GPUs get closer to it on large systems.
-
-So an idle large GPU is not automatically recovered by running more simulations at once. We did not test NVIDIA MPS (multi-process service), CUDA streams in one process (`-multidir` with one GPU), or more CPU cores per run, and the sandbox may prevent MPS; any of them could change the result. With 8 runs of 2 threads each the 16 vCPUs of the Modal containers were fully used, so CPU limits cannot be separated from GPU limits in these runs. The A100 in this test was an 80 GB card (Modal gave an A100-80GB for the `A100-40GB` request), unlike in the single-run benchmark, so its numbers are not directly comparable with the table above; the cost plot uses the A100-40GB list price for it.
+- **No general gain.** Against one well-configured run (8 threads), the total of several simultaneous runs is within about 10 percent of it for most GPU and system combinations. The totals are roughly flat from 2 to 8 runs, so each individual run gets about 1/n of the speed (10 to 19 percent of a single run with 8 runs at once, ideal sharing is 12.5 percent), and the GPU is shared evenly (slowest and fastest run differ by 2 to 10 percent).
+- **Where it helps.** Only on the fastest GPUs with the largest systems: H100 and B200 gain 1.18x to 1.29x on L and XL (98 k and 326 k atoms), the A100 up to 1.17x. A single run on these GPUs cannot use all of the GPU, but the gain is small and arrives with two runs at once; more runs add little.
+- **Where it does not.** On small systems (S, M) and the protein system (P) the total is at best equal to a single run and often lower (for example S on the B200 0.77x, P on the H100 0.92x). The idle RTX 3060 loses in every system: with two runs at once the total falls to about half on S (1045 to 545 ns/day) and by 4 to 20 percent on the others. The L4 gains 7 to 10 percent on S, M and P, and the T4 nothing.
+- **Why (hypothesis, not tested here).** Without NVIDIA MPS, kernels of different processes are time-sliced on one GPU rather than running side by side, so a second process fills idle gaps only to a limited extent and the switching costs time. MPS or running several simulations inside one process could behave differently; we did not test it, and the Modal sandbox may not allow MPS.
+- **Threads matter more.** On the RTX 3060, four simultaneous runs with 1, 2 or 4 threads each give 0.5 to 1.0 times the total of a single run, and with 6 threads each (24 threads on a CPU with 24 logical processors) the total collapses to 0.2 to 0.45 times: never oversubscribe the CPU.
+- **Campaign view (16 replicas of 10 ns of the protein system).** Simultaneous runs change the time and cost of the whole campaign by 12 percent or less on every GPU, in either direction. What decides cost and time is the GPU: the L4 is cheapest (about 6 to 7 USD of GPU time at Modal list prices), the B200 finishes first (about 3 hours) and costs about three times as much.
+- **Practical rule.** One simulation per GPU with enough CPU threads (8 here) is a good default. Two or three simultaneous runs are worth trying only for systems of 100 k atoms or more on an H100 or B200 (the gain is about 15 to 30 percent); never run more simulations than the CPU can feed.
+- **Correction.** The first version of this section (4 December) reported gains of up to 1.8x on Modal and up to 3.2x on the local GPU. It compared against a single run with 2 threads only, which is CPU-limited on large systems, and the local run overlapped with another job on the GPU. Both are corrected here; the old data is replaced by the series above.
 
 ## Limits
 
