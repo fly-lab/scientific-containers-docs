@@ -1,0 +1,86 @@
+{
+  "schema": "gpu-validation/1",
+  "line": "free-energy",
+  "repository": "firesimulations/free-energy",
+  "tag": "1.13.0-cuda11.8-r1",
+  "registry_digest_linux_amd64": "sha256:41d62c797c3272ad89d8da2a62cf11903193b4ca04529f2fc0c36f8912e182d0",
+  "collected": "2026-12-04T07:46:39+06:00",
+  "provider": {
+    "name": "modal",
+    "runtime": "Modal container (GPU type H100)"
+  },
+  "host": {
+    "gpu_name": "NVIDIA H100 80GB HBM3",
+    "compute_capability": "9.0",
+    "memory_mib": 81559,
+    "driver_version": "620.70.06",
+    "nvidia_smi_version": "620.70.06",
+    "driver_max_cuda_version": "13.5",
+    "kernel": "4.19.0-gvisor",
+    "wsl2": false,
+    "docker_version": "not applicable (Modal managed container runtime)",
+    "docker_engine": "n/a",
+    "docker_host_os": "Modal",
+    "container_toolkit": "Modal managed",
+    "cpu": "unknown"
+  },
+  "image_probe": [
+    {
+      "kind": "openmm",
+      "openmm": "8.2.0.dev-5377094",
+      "platforms": [
+        "Reference",
+        "CPU",
+        "CUDA"
+      ],
+      "cuda_properties": {
+        "DeviceIndex": "",
+        "DeviceName": "",
+        "UseBlockingSync": "false",
+        "Precision": "single",
+        "UseCpuPme": "false",
+        "CudaCompiler": "",
+        "TempDirectory": "/tmp",
+        "CudaHostCompiler": "",
+        "DisablePmeStream": "false",
+        "DeterministicForces": "false"
+      }
+    }
+  ],
+  "validation": {
+    "kind": "openmm_platforms",
+    "openmm": "8.2.0.dev-5377094",
+    "system": "TIP3P water box, 1503 particles, PME, cutoff 0.9 nm",
+    "reference_energy_kj_mol": -1606.997435013116,
+    "reference_force_rms": 11125.589309156041,
+    "platforms_vs_reference": {
+      "CPU": {
+        "energy_diff_kj_mol": 0.04880888864863664,
+        "energy_rel_diff": 3.0372723431408755e-05,
+        "force_rms_diff_rel": 6.447171257946215e-06,
+        "force_max_abs_diff": 0.7180858940701
+      },
+      "CUDA_single": {
+        "energy_diff_kj_mol": 0.07974625199130969,
+        "energy_rel_diff": 4.962438038406627e-05,
+        "force_rms_diff_rel": 6.972077527919858e-06,
+        "force_max_abs_diff": 0.8082488250802271
+      },
+      "CUDA_mixed": {
+        "energy_diff_kj_mol": 0.08274819852522342,
+        "energy_rel_diff": 5.1492427257388893e-05,
+        "force_rms_diff_rel": 6.97194079654095e-06,
+        "force_max_abs_diff": 0.8082793426583521
+      },
+      "CUDA_double": {
+        "energy_diff_kj_mol": 0.044565739583049435,
+        "energy_rel_diff": 2.7732302872459593e-05,
+        "force_rms_diff_rel": 5.078319438744103e-06,
+        "force_max_abs_diff": 0.19086194187349292
+      }
+    },
+    "cuda_mixed_repeat_energy_diff": 5.6720455177128315e-06,
+    "cuda_mixed_repeat_force_max_diff": 0.0001678466796875
+  },
+  "statement": "CPU and GPU results are compared within stated numerical differences; bitwise identical results are not claimed. Only the listed GPU and driver were tested."
+}
