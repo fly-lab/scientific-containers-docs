@@ -112,6 +112,19 @@ Expected: `GROMACS version: 2026.4`, SIMD `AVX2_256` on a modern CPU, and GPU su
 
 The release pipeline additionally runs a 20-step water-box simulation as the image user and as uid 4242 on a read-only root file system, and scans the image for fixable critical or high vulnerabilities and secrets.
 
+<!-- BEGIN gpu -->
+### CPU speed (ns/day)
+
+Short runs for orientation (2000 steps, 2 fs, `-ntomp 8`, median of 3 runs; `*` marks more than 5 percent spread): S 3 nm water box (2.7 k atoms), M 6 nm water box (21 k atoms), P trypsin 3PTB (37 k atoms).
+
+| Host | S | M | P |
+| --- | --- | --- | --- |
+| local (13th Gen Intel(R) Core(TM) i7-13700) | 409* | 68* | 38* |
+| modal (model hidden by the sandbox; 8 vCPUs and 16 GiB requested) | 328* | 65* | 40* |
+
+Speeds depend on the CPU, thread count and host. Raw results: [`catalog/gpu-benchmark/gromacs-cpu/`](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-benchmark/gromacs-cpu/).
+<!-- END gpu -->
+
 ## 10. Reproducibility checklist for a paper
 
 Record: tag, digest and version DOI of the release note; the `.mdp`, `.tpr` and topology files with their SHA-256; the command lines including `-ntmpi`, `-ntomp`, `-nb`/`-pme`/`-update` choices; the SIMD level printed in the log header. Results from different SIMD levels, thread counts or GPUs are not bit-identical; state which you used.

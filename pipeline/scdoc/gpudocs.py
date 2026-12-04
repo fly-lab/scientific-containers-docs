@@ -211,7 +211,29 @@ def update_manuals() -> int:
             s = s[:i] + new + "\n\n" + s[i:]
         p.write_text(s, encoding="utf-8")
         n += 1
-    return n
+    cpu = bench_block_cpu()
+    p = DOCS / "images" / "gromacs-cpu" / "manual.md"
+    t = p.read_text(encoding="utf-8")
+    new = f"{BEGIN}\n{cpu}\n{END}"
+    if BEGIN in t:
+        t = re.sub(re.escape(BEGIN) + ".*?" + re.escape(END), lambda m: new, t, flags=re.S)
+    else:
+        i = t.index("## 10. Reproducibility checklist")
+        t = t[:i] + new + "\n\n" + t[i:]
+    p.write_text(t, encoding="utf-8")
+    return n + 1
+
+
+def bench_block_cpu() -> str:
+    rs = bench_results("gromacs-cpu")
+    if not rs:
+        return "_No CPU benchmark recorded yet._"
+    out = ["### CPU speed (ns/day)", "", "Short runs for orientation (2000 steps, 2 fs, `-ntomp 8`, median of 3 runs; `*` marks more than 5 percent spread): S 3 nm water box (2.7 k atoms), M 6 nm water box (21 k atoms), P trypsin 3PTB (37 k atoms).", "", "| Host | S | M | P |", "| --- | --- | --- | --- |"]
+    for r in rs:
+        vs = {x["system"]: x for x in r["benchmark"]["results"]}
+        out.append(f"| {r['provider']['name']} ({cpu_text(r)}) | " + " | ".join((f"{vs[k]['ns_per_day_median']:.0f}{'*' if vs[k]['spread_percent'] > 5 else ''}" if k in vs else "n/a") for k in ("S", "M", "P")) + " |")
+    out += ["", f"Speeds depend on the CPU, thread count and host. Raw results: [`catalog/gpu-benchmark/gromacs-cpu/`]({RAW}/gpu-benchmark/gromacs-cpu/)."]
+    return "\n".join(out)
 
 
 def page() -> str:
