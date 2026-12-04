@@ -59,6 +59,8 @@ def render(repo: str, *, include_pending: bool) -> tuple[str, str, int]:
                 for r in rows:
                     if r["tag"] == e["tag"]:
                         r["gpu_info"] = f"CUDA runtime {m.group(1) if m else 'see manual'} in the image; CPU-vs-GPU comparison run on {gpus}; drivers {', '.join(drivers)}"
+                        if e["line"] == "gromacs-cuda":
+                            r["gpu_info"] += "; GROMACS speed (ns/day) on the same GPUs is on the GPU validation page"
     if include_pending:
         have = {(e["line"], e["tag"]) for e in entries}
         for l in ls:

@@ -13,14 +13,18 @@ def run() -> int:
     for f in sorted((CATALOG / "ledger").glob("*/*.yaml")):
         e = load_yaml(f)
         ent.setdefault(e["line"], {})[int(e.get("doc_revision", 1))] = e
-    rows2, rows3, rows4 = [], [], []
+    rows2, rows3, rows4, rows5 = [], [], [], []
     for l in lines():
         d = ent.get(l["id"], {})
         if 1 in d and 2 in d:
             rows2.append(f"| {l['id']} | `{l['tag']}` | {link(d[1]['zenodo']['version_doi'])} | {link(d[2]['zenodo']['version_doi'])} | {link(d[max(d)]['zenodo']['concept_doi'])} |")
         if 3 in d and 4 in d:
             rows4.append(f"| {l['id']} | `{l['tag']}` | {link(d[3]['zenodo']['version_doi'])} | {link(d[4]['zenodo']['version_doi'])} |")
-        if 2 in d and 3 in d:
+        if l["id"] == "gromacs-cpu" and 2 in d and 3 in d:
+            rows5.append(f"| {l['id']} | `{l['tag']}` | {link(d[2]['zenodo']['version_doi'])} | {link(d[3]['zenodo']['version_doi'])} |")
+        elif 4 in d and 5 in d:
+            rows5.append(f"| {l['id']} | `{l['tag']}` | {link(d[4]['zenodo']['version_doi'])} | {link(d[5]['zenodo']['version_doi'])} |")
+        if 2 in d and 3 in d and l["id"] != "gromacs-cpu":
             rows3.append(f"| {l['id']} | `{l['tag']}` | {link(d[2]['zenodo']['version_doi'])} | {link(d[3]['zenodo']['version_doi'])} |")
     text = """# Errata
 
@@ -56,6 +60,15 @@ The `gpu-environment.json` of the five GPU images was extended from one tested G
 | Image line | Tag | Previous version DOI (superseded) | Newest version DOI (six GPUs) |
 | --- | --- | --- | --- |
 """ + "\n".join(rows4) + "\n"
+    if rows5:
+        text += """
+## GROMACS speed benchmark and extended validation (documentation revision 5, 4 December 2026)
+
+`gromacs-cuda` received ns/day benchmarks on six GPUs, `gromacs-cpu` a CPU baseline, and `esm` the SHA-256 checksums of the ESM-2 weights used (see the [GPU validation page](gpu-validation.md)). Same images and digests; use the newest version DOI:
+
+| Image line | Tag | Previous version DOI (superseded) | Newest version DOI |
+| --- | --- | --- | --- |
+""" + "\n".join(rows5) + "\n"
     (DOCS / "errata.md").write_text(text, encoding="utf-8")
-    print(f"errata: {len(rows2)} revision-2 rows, {len(rows3)} revision-3 rows, {len(rows4)} revision-4 rows")
+    print(f"errata: {len(rows2)} revision-2 rows, {len(rows3)} revision-3 rows, {len(rows4)} revision-4 rows, {len(rows5)} revision-5 rows")
     return 0
