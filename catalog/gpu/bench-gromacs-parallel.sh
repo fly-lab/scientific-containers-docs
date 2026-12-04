@@ -1,15 +1,20 @@
 #!/usr/bin/env bash
 # Several independent GROMACS runs at the same time on ONE GPU (GPU image only). Prints one JSON document.
-#   BENCH_THREADS=2 (OpenMP threads per run)   BENCH_CONCURRENT="1 2 4 8"   BENCH_SYSTEMS="S M L P"   BENCH_REPEATS=2   QUICK=1
+#   BENCH_MPS=1 (try NVIDIA MPS)   BENCH_THREADS=2 (OpenMP threads per run)   BENCH_CONCURRENT="1 2 4 8"   BENCH_SYSTEMS="S M L P"   BENCH_REPEATS=2   QUICK=1
 # The systems and mdrun flags are those of bench-gromacs.sh variant A (everything on the GPU); each process has its own directory and no CPU pinning.
 set -u
 MODE=gpu; T=${BENCH_THREADS:-2}; QUICK=${QUICK:-0}
-SYSTEMS=${BENCH_SYSTEMS:-S M L P}; CONC=${BENCH_CONCURRENT:-1 2 4 8}; REPEATS=${BENCH_REPEATS:-2}
+SYSTEMS=${BENCH_SYSTEMS:-S M L XL P}; CONC=${BENCH_CONCURRENT:-1 2 4 8}; REPEATS=${BENCH_REPEATS:-3}
 export OMP_NUM_THREADS=$T
 W=/tmp/benchpar; rm -rf "$W"; mkdir -p "$W"; cd "$W"
+MPS=false
+if [ "${BENCH_MPS:-0}" = 1 ] && command -v nvidia-cuda-mps-control > /dev/null; then
+  export CUDA_MPS_PIPE_DIRECTORY=/tmp/mps CUDA_MPS_LOG_DIRECTORY=/tmp/mpslog; mkdir -p /tmp/mps /tmp/mpslog
+  nvidia-cuda-mps-control -d > /tmp/mpslog/start.txt 2>&1 && sleep 2 && pgrep -f nvidia-cuda-mps > /dev/null && MPS=true
+fi
 steps() {
   if [ "$QUICK" = 1 ]; then echo 2000; return; fi
-  case $1 in S) echo 20000;; M) echo 10000;; L) echo 5000;; P) echo 10000;; esac
+  case $1 in S) echo 20000;; M) echo 10000;; L) echo 5000;; XL) echo 2000;; P) echo 10000;; esac
 }
 mdp() { # name coupling
 cat > "$1.mdp" <<MDP
@@ -73,14 +78,14 @@ build_protein() {
 }
 natoms() { head -2 "$1/em.gro" | tail -1 | tr -d ' '; }
 FIRST=1
-printf '{"kind":"gromacs_parallel","threads_per_run":%s,"repeats":%s,"quick":%s,"gromacs":"%s","gpu_lines":"%s","results":[' "$T" "$REPEATS" "$QUICK" "$(gmx --version 2>&1 | grep -m1 'GROMACS version' | sed -E 's/.*: *//')" "$(gmx --version 2>&1 | grep -E 'CUDA (driver|runtime)|GPU support' | sed -E 's/ +/ /g' | paste -sd';')"
+printf '{"kind":"gromacs_parallel","mps":%s,"threads_per_run":%s,"repeats":%s,"quick":%s,"gromacs":"%s","gpu_lines":"%s","results":[' "$MPS" "$T" "$REPEATS" "$QUICK" "$(gmx --version 2>&1 | grep -m1 'GROMACS version' | sed -E 's/.*: *//')" "$(gmx --version 2>&1 | grep -E 'CUDA (driver|runtime)|GPU support' | sed -E 's/ +/ /g' | paste -sd';')"
 for S in $SYSTEMS; do
-  case $S in S) build_water S 3;; M) build_water M 6;; L) build_water L 10;; P) build_protein || continue;; esac
+  case $S in S) build_water S 3;; M) build_water M 6;; L) build_water L 10;; XL) build_water XL 15;; P) build_protein || continue;; esac
   N=$(steps $S); NA=$(natoms $S)
   BD="-bonded gpu"; [ "$S" != P ] && BD=""
   FLAGS="-nb gpu -pme gpu $BD -update gpu"
   for C in $CONC; do
-    AGG=""; MEAN=""; OK=1
+    AGG=""; MEAN=""; OK=1; MINS=""; MAXS=""
     for r in $(seq 1 "$REPEATS"); do
       pids=""
       for i in $(seq 1 "$C"); do
@@ -89,16 +94,16 @@ for S in $SYSTEMS; do
         pids="$pids $!"
       done
       wait $pids
-      SUM=0; CNT=0
+      SUM=0; CNT=0; PMIN=""; PMAX=""
       for i in $(seq 1 "$C"); do
         P=$(grep -m1 '^Performance:' "$S/c$i/run.log" 2>/dev/null | awk '{print $2}')
-        if [ -n "${P:-}" ]; then SUM=$(awk -v a="$SUM" -v b="$P" 'BEGIN{print a+b}'); CNT=$((CNT+1)); else OK=0; fi
+        if [ -n "${P:-}" ]; then SUM=$(awk -v a="$SUM" -v b="$P" 'BEGIN{print a+b}'); CNT=$((CNT+1)); PMIN=$(awk -v a="$PMIN" -v b="$P" 'BEGIN{print (a==""||b<a)?b:a}'); PMAX=$(awk -v a="$PMAX" -v b="$P" 'BEGIN{print (a==""||b>a)?b:a}'); else OK=0; fi
       done
-      AGG="$AGG $SUM"; MEAN="$MEAN $(awk -v s="$SUM" -v c="$C" 'BEGIN{print s/c}')"
+      MINS="${MINS:-} ${PMIN:-0}"; MAXS="${MAXS:-} ${PMAX:-0}"; AGG="$AGG $SUM"; MEAN="$MEAN $(awk -v s="$SUM" -v c="$C" 'BEGIN{print s/c}')"
     done
     [ $FIRST = 1 ] && FIRST=0 || printf ','
     printf '{"system":"%s","atoms":%s,"concurrent":%s,"steps":%s,"all_runs_finished":%s,' "$S" "$NA" "$C" "$N" "$([ $OK = 1 ] && echo true || echo false)"
-    echo "$AGG|$MEAN" | awk -F'|' '{n=split($1,a," "); split($2,b," "); ma=0; mb=0; for(i=1;i<=n;i++){ma+=a[i]; mb+=b[i]}; printf "\"aggregate_ns_per_day_repeats\":["; for(i=1;i<=n;i++)printf "%s%s",(i>1?",":""),a[i]; printf "],\"aggregate_ns_per_day\":%.2f,\"per_run_ns_per_day\":%.2f}", ma/n, mb/n}'
+    echo "$AGG|$MEAN|$MINS|$MAXS" | awk -F'|' '{n=split($1,a," "); split($2,b," "); split($3,lo," "); split($4,hi," "); ma=0; mb=0; mlo=1e12; mhi=0; for(i=1;i<=n;i++){ma+=a[i]; mb+=b[i]; if(lo[i]<mlo)mlo=lo[i]; if(hi[i]>mhi)mhi=hi[i]}; printf "\"aggregate_ns_per_day_repeats\":["; for(i=1;i<=n;i++)printf "%s%s",(i>1?",":""),a[i]; printf "],\"aggregate_ns_per_day\":%.2f,\"per_run_ns_per_day\":%.2f,\"slowest_run_ns_per_day\":%.2f,\"fastest_run_ns_per_day\":%.2f}", ma/n, mb/n, mlo, mhi}'
   done
 done
 printf ']}\n'

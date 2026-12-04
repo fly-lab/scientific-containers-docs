@@ -42,6 +42,11 @@ def main(argv: list[str] | None = None) -> int:
     bn.add_argument("--local", action="store_true", help="run on this machine: GPU image with the local GPU and the CPU image without GPU")
     bn.add_argument("--modal", action="append", help="Modal GPU type (T4, L4, A100-40GB, H100, B200) or 'cpu' for a CPU-only container; repeat for several")
     bn.add_argument("--budget-usd", type=float, default=10.0)
+    bn.add_argument("--concurrent", default="1 2 4 8", help="with --parallel: numbers of simultaneous runs, e.g. '1 2 4 8'")
+    bn.add_argument("--threads", type=int, default=2, help="with --parallel: OpenMP threads per run")
+    bn.add_argument("--systems", default="S M L XL P", help="with --parallel: systems to run")
+    bn.add_argument("--mps", action="store_true", help="with --parallel: try NVIDIA MPS (stored in its own result directory)")
+    bn.add_argument("--study", default="", help="with --parallel: result directory suffix for side studies (threads, mps); default: the main series")
     bn.add_argument("--parallel", action="store_true", help="several simultaneous runs on one GPU (1, 2, 4, 8) instead of the single-run benchmark; GPU image only")
     gp = sub.add_parser("gpu", help="collect the GPU environment and run the CPU-vs-GPU comparison for GPU image lines (needs a GPU host)")
     gp.add_argument("lines", nargs="*", help="gromacs-cuda free-energy ml-qsar esm gnina (default: all)")
@@ -75,13 +80,15 @@ def main(argv: list[str] | None = None) -> int:
         from .errata import run as erun
         return erun()
     if args.cmd == "gpu-bench":
+        penv = {"BENCH_CONCURRENT": args.concurrent, "BENCH_THREADS": args.threads, "BENCH_SYSTEMS": args.systems, **({"BENCH_MPS": 1} if args.mps else {})}
+        pdir = "parallel" + ("-" + args.study if args.study else "")
         if args.local:
             from .gpuenv import bench_local
             for l in (("gromacs-cuda",) if args.parallel else ("gromacs-cuda", "gromacs-cpu")):
-                bench_local(l, parallel=args.parallel)
+                bench_local(l, parallel=args.parallel, penv=penv, pdir=pdir)
         if args.modal:
             from .modalrun import run_bench_cmd
-            return run_bench_cmd(args.modal, args.budget_usd, args.parallel)
+            return run_bench_cmd(args.modal, args.budget_usd, args.parallel, penv, pdir)
         return 0
     if args.cmd == "gpu-bench-plots":
         from . import benchplots
