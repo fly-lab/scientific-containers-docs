@@ -1,0 +1,33 @@
+line: esm
+repository: firesimulations/esm
+tag: 2-cuda12.8-r1
+status: published
+digest_index: sha256:f212a2f6225c93cf929458c620b9302208d6c49fc5759ec1149f2a771c2d710b
+platforms:
+  linux/amd64: sha256:cc5a8ec771a3fd01d78d73fe1e2f660276d51b96cc958d8de11186d13d4fea5d
+image_id: sha256:cc5a8ec771a3fd01d78d73fe1e2f660276d51b96cc958d8de11186d13d4fea5d
+archive:
+  file: esm_2-cuda12.8-r1.tar.gz
+  sha256: b17f15dd18348fd05741f1832a1427e4924ffefb7342c2bdfeba9f1a75456fcf
+  bytes: 6001233850
+zenodo:
+  env: prod
+  record_id: 24808381
+  version_doi: 10.5281/zenodo.24808381
+  concept_doi: 10.5281/zenodo.24617761
+manual: images/esm/manual/
+release_note: images/esm/releases/2-cuda12.8-r1-doc4/
+verified:
+  date: '2026-12-04'
+  smoke: pass
+  smoke_uid4242_readonly: pass
+  scan: pass
+licence_policy: full
+superseded_by: null
+version_label: 2-cuda12.8-r1+doc4
+doc_revision: 4
+supersedes: 10.5281/zenodo.24801077
+doc_revision_reason: the GPU environment record now covers six GPUs (T4, L4, A100,
+  RTX 3060, H100, B200, compute capability 7.5 to 10.0) with CPU-vs-GPU comparisons;
+  the GPU section of the manual lists all tested hosts; the Blackwell note of the
+  free-energy manual was corrected

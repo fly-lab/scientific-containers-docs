@@ -1,7 +1,7 @@
 line: esm
 repository: firesimulations/esm
 tag: 2-cuda12.8-r1
-status: published
+status: superseded
 digest_index: sha256:f212a2f6225c93cf929458c620b9302208d6c49fc5759ec1149f2a771c2d710b
 platforms:
   linux/amd64: sha256:cc5a8ec771a3fd01d78d73fe1e2f660276d51b96cc958d8de11186d13d4fea5d
@@ -23,7 +23,7 @@ verified:
   smoke_uid4242_readonly: pass
   scan: pass
 licence_policy: full
-superseded_by: null
+superseded_by: 10.5281/zenodo.24808381
 version_label: 2-cuda12.8-r1+doc3
 doc_revision: 3
 supersedes: 10.5281/zenodo.24628467
