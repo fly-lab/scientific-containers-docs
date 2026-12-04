@@ -63,5 +63,20 @@
       "spread": 224.8282
     }
   },
-  "statement": "CPU and GPU results are compared within stated numerical differences; bitwise identical results are not claimed. Only the listed GPU and driver were tested."
+  "statement": "CPU and GPU results are compared within stated numerical differences; bitwise identical results are not claimed. Only the listed GPU and driver were tested.",
+  "validation_long": {
+    "kind": "gromacs_long_cpu_vs_gpu",
+    "system": "water box 3 nm (amber99sb TIP3P-type, PME, 2 fs, v-rescale 300 K)",
+    "length_ps": 100,
+    "seeds": 5,
+    "cpu_means": " -35021.291 -35061.585 -35042.009 -35052.707 -35013.728",
+    "gpu_means": " -35023.774 -35026.176 -35057.293 -35024.226 -35019.427",
+    "cpu_mean": -35038.26,
+    "cpu_sem": 9.1,
+    "gpu_mean": -35030.18,
+    "gpu_sem": 6.87,
+    "difference_of_means": 8.08,
+    "combined_sem": 11.4,
+    "difference_in_combined_sem": 0.71
+  }
 }
