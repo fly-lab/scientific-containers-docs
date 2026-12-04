@@ -1,0 +1,82 @@
+{
+  "schema": "gpu-validation/1",
+  "line": "gromacs-cuda",
+  "repository": "firesimulations/gromacs",
+  "tag": "2026.4-cuda12.9.1-auto-r1",
+  "registry_digest_linux_amd64": "sha256:f0753ed09ec9b8f9ec05698449e24b2192512e8e18de39020c296bfa4c310332",
+  "collected": "2026-12-04T21:56:51+06:00",
+  "provider": {
+    "name": "modal",
+    "runtime": "Modal container (GPU type A10G)"
+  },
+  "host": {
+    "gpu_name": "NVIDIA A10",
+    "compute_capability": "8.6",
+    "memory_mib": 23028,
+    "driver_version": "620.70.06",
+    "nvidia_smi_version": "620.70.06",
+    "driver_max_cuda_version": "13.5",
+    "kernel": "4.19.0-gvisor",
+    "wsl2": false,
+    "docker_version": "not applicable (Modal managed container runtime)",
+    "docker_engine": "n/a",
+    "docker_host_os": "Modal",
+    "container_toolkit": "Modal managed",
+    "cpu": "unknown"
+  },
+  "image_probe": [
+    {
+      "kind": "gromacs",
+      "gromacs_version": "2026.4",
+      "gpu_support": "CUDA",
+      "cuda_compiler": "/usr/local/cuda/bin/nvcc (NVIDIA 12.9.86)",
+      "cuda_targets": "50;60;70;75;80;86;89;90;100;120;120-virtual",
+      "cuda_driver": "13.50",
+      "cuda_runtime": "12.90",
+      "gpu_fft_library": "cuFFT",
+      "precision": "mixed"
+    }
+  ],
+  "validation": {
+    "kind": "gromacs_cpu_vs_gpu",
+    "system": "SPC/TIP3P-type water box, 3 nm cube (spc216 solvated), amber99sb, PME, 2 fs, v-rescale 300 K",
+    "single_frame": {
+      "potential_cpu_kj_mol": -35112.972656,
+      "potential_gpu_kj_mol": -35112.96875,
+      "potential_rel_diff": 1.112e-07,
+      "force_rms_diff": 0.002261528,
+      "force_rms": 1012.126,
+      "force_rms_diff_rel": 2.234e-06,
+      "force_max_abs_diff": 0.01
+    },
+    "average_potential_5000_steps_3_seeds": {
+      "cpu_values": " -35025.8989 -34984.1965 -34993.7602",
+      "gpu_values": " -35038.2116 -35005.7282 -35117.5695",
+      "cpu_mean": -35001.29,
+      "cpu_sem": 12.61,
+      "gpu_mean": -35053.84,
+      "gpu_sem": 33.22,
+      "difference_of_means": -52.55
+    },
+    "gpu_repeat_same_tpr_final_potential": {
+      "values": " -35042.7148 -34919.3398 -35138.1797",
+      "spread": 218.8399
+    }
+  },
+  "statement": "CPU and GPU results are compared within stated numerical differences; bitwise identical results are not claimed. Only the listed GPU and driver were tested.",
+  "validation_long": {
+    "kind": "gromacs_long_cpu_vs_gpu",
+    "system": "water box 3 nm (amber99sb TIP3P-type, PME, 2 fs, v-rescale 300 K)",
+    "length_ps": 100,
+    "seeds": 5,
+    "cpu_means": " -35004.528 -34995.782 -35003.321 -35002.470 -35039.812",
+    "gpu_means": " -35026.276 -35001.943 -35009.967 -35033.925 -35048.004",
+    "cpu_mean": -35009.18,
+    "cpu_sem": 7.81,
+    "gpu_mean": -35024.02,
+    "gpu_sem": 8.26,
+    "difference_of_means": -14.84,
+    "combined_sem": 11.36,
+    "difference_in_combined_sem": 1.31
+  }
+}
