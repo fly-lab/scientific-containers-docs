@@ -62,10 +62,10 @@ The `gpu-environment.json` of the five GPU images was extended from one tested G
 
 ## GROMACS speed benchmark and extended validation (documentation revision 5, 4 December 2026)
 
-`gromacs-cuda` received ns/day benchmarks on six GPUs, `gromacs-cpu` a CPU baseline, and `esm` the SHA-256 checksums of the ESM-2 weights used (see the [GPU validation page](gpu-validation.md)). Same images and digests. `gromacs-cuda` (revision 6) and `gromacs-cpu` (revision 4) were re-measured on an idle local GPU the same day; use the newest version DOI:
+`gromacs-cuda` received ns/day benchmarks on six GPUs, `gromacs-cpu` a CPU baseline, and `esm` the SHA-256 checksums of the ESM-2 weights used (see the [GPU validation page](gpu-validation.md)). Same images and digests. `gromacs-cuda` (revision 6) and `gromacs-cpu` (revision 4) were re-measured on an idle local GPU the same day, and `gromacs-cuda` (revision 7) also received the benchmark of several simultaneous runs on one GPU; use the newest version DOI:
 
 | Image line | Tag | Previous version DOI (superseded) | Newest version DOI |
 | --- | --- | --- | --- |
 | gromacs-cpu | `2026.4-auto-r1` | [10.5281/zenodo.24628429](https://doi.org/10.5281/zenodo.24628429) | [10.5281/zenodo.24820501](https://doi.org/10.5281/zenodo.24820501) |
-| gromacs-cuda | `2026.4-cuda12.9.1-auto-r1` | [10.5281/zenodo.24808205](https://doi.org/10.5281/zenodo.24808205) | [10.5281/zenodo.24820472](https://doi.org/10.5281/zenodo.24820472) |
+| gromacs-cuda | `2026.4-cuda12.9.1-auto-r1` | [10.5281/zenodo.24808205](https://doi.org/10.5281/zenodo.24808205) | [10.5281/zenodo.24823803](https://doi.org/10.5281/zenodo.24823803) |
 | esm | `2-cuda12.8-r1` | [10.5281/zenodo.24808381](https://doi.org/10.5281/zenodo.24808381) | [10.5281/zenodo.24810635](https://doi.org/10.5281/zenodo.24810635) |
