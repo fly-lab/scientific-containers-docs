@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 from .common import DOCS
-from .gpudocs import bench_results, short_gpu
+from .gpudocs import bench_results, parallel_results, short_gpu
 
 OUT = DOCS / "assets" / "benchmark"
 # Okabe-Ito colour-blind safe palette
@@ -158,5 +158,56 @@ def run() -> int:
     ax.set_title("Spread between the 3 repeats (percent of median)")
     fig.colorbar(im, ax=ax, pad=0.01)
     save(fig, "repeat-spread.svg")
+    _parallel(plt, save, colour, RATE)
     print(f"gpu-bench-plots: {len(list(OUT.glob('*.svg')))} plot(s) in {OUT}")
     return 0
+
+
+def _parallel(plt, save, colour, RATE):
+    pr = parallel_results()
+    if not pr:
+        return
+    systems = [s for s in ("S", "M", "L", "P") if any(x["system"] == s for x in pr[0]["benchmark"]["results"])]
+    label = {r["host"]["gpu_name"]: short_gpu(r) for r in pr}
+    from .gpudocs import ORDER
+    col = {short_gpu(r): COL[next((i for i, k in enumerate(ORDER) if k in short_gpu(r)), 0)] for r in pr}
+    fig, axs = plt.subplots(2, 2, figsize=(10, 7), sharex=True)
+    for ax, sname in zip(axs.flat, systems):
+        for r in pr:
+            xs = sorted(x["concurrent"] for x in r["benchmark"]["results"] if x["system"] == sname)
+            ys = [next(y["aggregate_ns_per_day"] for y in r["benchmark"]["results"] if y["system"] == sname and y["concurrent"] == c) for c in xs]
+            ax.plot(xs, ys, marker="o", label=short_gpu(r), color=col[short_gpu(r)])
+        at = next(x["atoms"] for x in pr[0]["benchmark"]["results"] if x["system"] == sname)
+        ax.set_title(f"system {sname} ({at / 1000:.0f} k atoms)")
+        ax.set_xscale("log", base=2)
+        ax.set_xticks([1, 2, 4, 8])
+        ax.set_xticklabels(["1", "2", "4", "8"])
+        ax.set_yscale("log")
+        ax.set_ylabel("sum of ns/day")
+    for ax in axs[1]:
+        ax.set_xlabel("simultaneous runs on one GPU")
+    h, l = axs[0][0].get_legend_handles_labels()
+    fig.legend(h, l, ncols=len(pr), fontsize=8, loc="lower center", bbox_to_anchor=(0.5, -0.02))
+    fig.suptitle("Aggregate speed with several runs at once")
+    save(fig, "parallel-aggregate.svg")
+
+    priced = [r for r in pr if next((k for k in RATE if k in short_gpu(r)), None)]
+    if priced:
+        sys2 = [s for s in ("S", "M", "P") if s in systems]
+        fig, axs = plt.subplots(1, len(sys2), figsize=(4 * len(sys2), 4), sharey=False)
+        for ax, sname in zip(axs if len(sys2) > 1 else [axs], sys2):
+            w = 0.38
+            for i, r in enumerate(priced):
+                price = RATE[next(k for k in RATE if k in short_gpu(r))]
+                rs = [x for x in r["benchmark"]["results"] if x["system"] == sname]
+                one = next(x["aggregate_ns_per_day"] for x in rs if x["concurrent"] == 1)
+                best = max(x["aggregate_ns_per_day"] for x in rs)
+                ax.bar(i - w / 2, one / 24 / price, w, color="#999999", label="1 run" if i == 0 else None)
+                ax.bar(i + w / 2, best / 24 / price, w, color=col[short_gpu(r)], label="best of 2, 4, 8 at once" if i == 0 else None)
+            ax.set_xticks(range(len(priced)))
+            ax.set_xticklabels([short_gpu(r).replace("-SXM4-40GB", "").replace(" 80GB HBM3", "") for r in priced], fontsize=8)
+            ax.set_title(f"system {sname}")
+            ax.set_ylabel("ns per US dollar")
+        axs[0].legend(fontsize=7)
+        fig.suptitle("Cost per ns, one run against several runs at once (Modal list prices)")
+        save(fig, "parallel-ns-per-dollar.svg")

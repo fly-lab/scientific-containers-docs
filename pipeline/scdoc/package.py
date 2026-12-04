@@ -91,7 +91,8 @@ def package_static(line: dict, resolved: dict, report: dict, project: dict, rdir
         bres = [json.loads(f.read_text()) for f in sorted(bdir.glob("*.json"))]
         (rdir / "gpu-benchmark.json").write_text(json.dumps({"schema": "gpu-benchmark/1", "image": f"{line['repository']}:{line['tag']}",
                                                               "note": "Short GROMACS runs for orientation (ns/day, median of 3). Not a ranking; see the GPU validation page for conditions.",
-                                                              "hosts": bres}, indent=2) + "\n")
+                                                              "hosts": bres,
+                                                              "simultaneous_runs": [json.loads(f.read_text()) for f in sorted((ROOT / "catalog" / "gpu-benchmark" / (line["id"] + "-parallel")).glob("*.json"))] if (ROOT / "catalog" / "gpu-benchmark" / (line["id"] + "-parallel")).is_dir() else []}, indent=2) + "\n")
     sm = report["smoke"]
     lines = [f"Smoke test report for {line['repository']}:{line['tag']}", f"date: {dt.date.today().isoformat()}", f"gpu used: {sm['gpu_used']}", ""]
     for k in ("image_user", "uid4242_readonly"):

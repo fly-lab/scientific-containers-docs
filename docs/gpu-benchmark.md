@@ -159,6 +159,71 @@ Modal list prices per GPU hour at the time of the runs (T4 0.59, L4 0.80, A100-4
 
 Spread of the three repeats (max minus min, percent of the median). Small systems on fast GPUs show the largest spread because a run lasts only a second or two.
 
+## Several runs at once on one GPU
+
+The single-run numbers above leave large GPUs idle on small systems. Here 1, 2, 4 and 8 independent simulations (same system, same settings as variant A, 2 OpenMP threads each, no CPU pinning) run at the same time on one GPU in separate processes; the table gives the **sum** of their ns/day (median of 2 repeats) and in brackets the gain over a single run. Modal containers had 16 vCPUs; the local CPU has 16 cores and 24 threads.
+
+### System S (3 k atoms)
+
+| GPU | 1 at once | 2 at once | 4 at once | 8 at once |
+| --- | --- | --- | --- | --- |
+| RTX 3060 | 111 (1.0x) | 171 (1.5x) | 265 (2.4x) | 358 (3.2x) |
+| L4 | 2055 (1.0x) | 2288 (1.1x) | 2405 (1.2x) | 2478 (1.2x) |
+| A100-SXM4-80GB | 2054 (1.0x) | 1586 (0.8x) | 1601 (0.8x) | 1632 (0.8x) |
+| H100 80GB HBM3 | 2510 (1.0x) | 1934 (0.8x) | 1959 (0.8x) | 1995 (0.8x) |
+| B200 | 2522 (1.0x) | 2443 (1.0x) | 2515 (1.0x) | 2549 (1.0x) |
+
+### System M (21 k atoms)
+
+| GPU | 1 at once | 2 at once | 4 at once | 8 at once |
+| --- | --- | --- | --- | --- |
+| RTX 3060 | 99 (1.0x) | 152 (1.5x) | 216 (2.2x) | 240 (2.4x) |
+| L4 | 666 (1.0x) | 802 (1.2x) | 795 (1.2x) | 794 (1.2x) |
+| A100-SXM4-80GB | 748 (1.0x) | 844 (1.1x) | 823 (1.1x) | 841 (1.1x) |
+| H100 80GB HBM3 | 947 (1.0x) | 1108 (1.2x) | 1093 (1.2x) | 1101 (1.2x) |
+| B200 | 1082 (1.0x) | 1358 (1.3x) | 1377 (1.3x) | 1403 (1.3x) |
+
+### System L (98 k atoms)
+
+| GPU | 1 at once | 2 at once | 4 at once | 8 at once |
+| --- | --- | --- | --- | --- |
+| RTX 3060 | 57 (1.0x) | 63 (1.1x) | 87 (1.5x) | 98 (1.7x) |
+| L4 | 192 (1.0x) | 223 (1.2x) | 226 (1.2x) | 228 (1.2x) |
+| A100-SXM4-80GB | 286 (1.0x) | 355 (1.2x) | 385 (1.3x) | 400 (1.4x) |
+| H100 80GB HBM3 | 349 (1.0x) | 515 (1.5x) | 536 (1.5x) | 553 (1.6x) |
+| B200 | 387 (1.0x) | 631 (1.6x) | 694 (1.8x) | 694 (1.8x) |
+
+### System P (37 k atoms)
+
+| GPU | 1 at once | 2 at once | 4 at once | 8 at once |
+| --- | --- | --- | --- | --- |
+| RTX 3060 | 107 (1.0x) | 129 (1.2x) | 186 (1.7x) | 208 (1.9x) |
+| L4 | 394 (1.0x) | 501 (1.3x) | 505 (1.3x) | 505 (1.3x) |
+| A100-SXM4-80GB | 521 (1.0x) | 605 (1.2x) | 587 (1.1x) | 602 (1.2x) |
+| H100 80GB HBM3 | 693 (1.0x) | 848 (1.2x) | 811 (1.2x) | 825 (1.2x) |
+| B200 | 744 (1.0x) | 1005 (1.4x) | 1001 (1.3x) | 1052 (1.4x) |
+
+### Plots
+
+![aggregate ns/day with simultaneous runs](assets/benchmark/parallel-aggregate.svg)
+
+Aggregate speed against the number of simultaneous runs. A line that keeps rising means the GPU had spare capacity; a flat line means it is full.
+
+![ns per dollar with simultaneous runs](assets/benchmark/parallel-ns-per-dollar.svg)
+
+Simulated ns per US dollar of GPU time (Modal list prices, GPU time only) with 1 and with the best number of simultaneous runs; same caveats as in the cost plot above.
+
+### What it shows
+
+Running several simulations at once helps less than expected on the Modal GPUs and a lot on the local one:
+
+- **Modal, large systems (L, 98 k atoms; M and P somewhat less):** the aggregate speed rises with two runs at once and then flattens. On the B200 and H100 two simultaneous runs give about 1.6x to 1.8x the single-run speed on L (B200 387 to 631 ns/day, H100 349 to 515); more than two runs add little. The A100 and L4 gain about 1.4x and 1.2x on L.
+- **Modal, small system (S, 2.6 k atoms):** no gain, and on the H100 and A100 the aggregate speed is about 20 percent **lower** with two or more runs than with one. The GPU is shared between processes by time-slicing, and the switching costs more than the idle time that it fills. Only the L4 gains a little (about 20 percent at eight runs).
+- **Local RTX 3060 (WSL2):** the gains are large (S 3.2x, M 2.4x, P 1.9x at eight runs; L 1.7x), because a single run on WSL2 is limited by kernel launch latency and other processes fill the gaps. Large systems saturate the 3060 earlier.
+- **Cost:** with the best number of runs the cost per ns on the Modal GPUs improves by roughly 10 to 80 percent for M, L and P and not at all for S, so the order of the GPUs in the cost plot does not change: the L4 stays cheapest per ns, only the faster GPUs get closer to it on large systems.
+
+So an idle large GPU is not automatically recovered by running more simulations at once. We did not test NVIDIA MPS (multi-process service), CUDA streams in one process (`-multidir` with one GPU), or more CPU cores per run, and the sandbox may prevent MPS; any of them could change the result. With 8 runs of 2 threads each the 16 vCPUs of the Modal containers were fully used, so CPU limits cannot be separated from GPU limits in these runs. The A100 in this test was an 80 GB card (Modal gave an A100-80GB for the `A100-40GB` request), unlike in the single-run benchmark, so its numbers are not directly comparable with the table above; the cost plot uses the A100-40GB list price for it.
+
 ## Limits
 
 - Short runs of 2000 to 20000 steps: start-up effects are removed with `-resethway`, but this is not a production measurement.

@@ -36,6 +36,12 @@ def bench_results(line_id: str) -> list[dict]:
     return sorted(rs, key=_rank)
 
 
+def parallel_results() -> list[dict]:
+    d = CATALOG / "gpu-benchmark" / "gromacs-cuda-parallel"
+    rs = [json.loads(f.read_text()) for f in sorted(d.glob("*.json"))] if d.is_dir() else []
+    return sorted(rs, key=_rank)
+
+
 def short_gpu(r: dict) -> str:
     return r["host"]["gpu_name"].replace("NVIDIA ", "").replace("GeForce ", "")
 
@@ -291,6 +297,40 @@ def rs_files(lid):
     return []
 
 
+PARALLEL_TEXT = 'Running several simulations at once helps less than expected on the Modal GPUs and a lot on the local one:\n\n- **Modal, large systems (L, 98 k atoms; M and P somewhat less):** the aggregate speed rises with two runs at once and then flattens. On the B200 and H100 two simultaneous runs give about 1.6x to 1.8x the single-run speed on L (B200 387 to 631 ns/day, H100 349 to 515); more than two runs add little. The A100 and L4 gain about 1.4x and 1.2x on L.\n- **Modal, small system (S, 2.6 k atoms):** no gain, and on the H100 and A100 the aggregate speed is about 20 percent **lower** with two or more runs than with one. The GPU is shared between processes by time-slicing, and the switching costs more than the idle time that it fills. Only the L4 gains a little (about 20 percent at eight runs).\n- **Local RTX 3060 (WSL2):** the gains are large (S 3.2x, M 2.4x, P 1.9x at eight runs; L 1.7x), because a single run on WSL2 is limited by kernel launch latency and other processes fill the gaps. Large systems saturate the 3060 earlier.\n- **Cost:** with the best number of runs the cost per ns on the Modal GPUs improves by roughly 10 to 80 percent for M, L and P and not at all for S, so the order of the GPUs in the cost plot does not change: the L4 stays cheapest per ns, only the faster GPUs get closer to it on large systems.\n\nSo an idle large GPU is not automatically recovered by running more simulations at once. We did not test NVIDIA MPS (multi-process service), CUDA streams in one process (`-multidir` with one GPU), or more CPU cores per run, and the sandbox may prevent MPS; any of them could change the result. With 8 runs of 2 threads each the 16 vCPUs of the Modal containers were fully used, so CPU limits cannot be separated from GPU limits in these runs. The A100 in this test was an 80 GB card (Modal gave an A100-80GB for the `A100-40GB` request), unlike in the single-run benchmark, so its numbers are not directly comparable with the table above; the cost plot uses the A100-40GB list price for it.'
+
+
+def parallel_section() -> list[str]:
+    pr = parallel_results()
+    if not pr:
+        return []
+    from .modalrun import RATE
+    rk = {"T4": "T4", "L4": "L4", "A100": "A100-40GB", "H100": "H100", "B200": "B200"}
+    systems = [s for s in ("S", "M", "L", "P") if any(x["system"] == s for x in pr[0]["benchmark"]["results"])]
+    atoms = {x["system"]: x["atoms"] for x in pr[0]["benchmark"]["results"]}
+    conc = sorted({x["concurrent"] for x in pr[0]["benchmark"]["results"]})
+    get = lambda r, s, c: next((x for x in r["benchmark"]["results"] if x["system"] == s and x["concurrent"] == c), None)
+    A = "assets/benchmark/"
+    out = ["## Several runs at once on one GPU", "",
+           "The single-run numbers above leave large GPUs idle on small systems. Here 1, 2, 4 and 8 independent simulations (same system, same settings as variant A, 2 OpenMP threads each, no CPU pinning) run at the same time on one GPU in separate processes; the table gives the **sum** of their ns/day (median of 2 repeats) and in brackets the gain over a single run. Modal containers had 16 vCPUs; the local CPU has 16 cores and 24 threads.", ""]
+    for s in systems:
+        out += [f"### System {s} ({atoms[s] / 1000:.0f} k atoms)", "", "| GPU | " + " | ".join(f"{c} at once" for c in conc) + " |", "| --- | " + " | ".join("---" for _ in conc) + " |"]
+        for r in pr:
+            base = get(r, s, 1)
+            row = []
+            for c in conc:
+                x = get(r, s, c)
+                row.append("n/a" if not x or not base else f"{x['aggregate_ns_per_day']:.0f} ({x['aggregate_ns_per_day'] / base['aggregate_ns_per_day']:.1f}x{'' if x['all_runs_finished'] else ', incomplete'})")
+            out.append(f"| {short_gpu(r)} | " + " | ".join(row) + " |")
+        out.append("")
+    out += ["### Plots", "", f"![aggregate ns/day with simultaneous runs]({A}parallel-aggregate.svg)", "",
+            "Aggregate speed against the number of simultaneous runs. A line that keeps rising means the GPU had spare capacity; a flat line means it is full.", "",
+            f"![ns per dollar with simultaneous runs]({A}parallel-ns-per-dollar.svg)", "",
+            "Simulated ns per US dollar of GPU time (Modal list prices, GPU time only) with 1 and with the best number of simultaneous runs; same caveats as in the cost plot above.", "",
+            "### What it shows", "", PARALLEL_TEXT, ""]
+    return out
+
+
 def bench_page() -> str:
     gpu, cpu = bench_results("gromacs-cuda"), bench_results("gromacs-cpu")
     if not gpu:
@@ -367,6 +407,7 @@ def bench_page() -> str:
             "Modal list prices per GPU hour at the time of the runs (T4 0.59, L4 0.80, A100-40GB 2.10, H100 3.95, B200 6.25 USD); GPU time only, ignoring container start, CPU and memory charges and any idle time. Prices change; use this as a method, not as a quote.", "",
             "### Repeat spread", "", f"![spread of the repeats]({A}repeat-spread.svg)", "",
             "Spread of the three repeats (max minus min, percent of the median). Small systems on fast GPUs show the largest spread because a run lasts only a second or two.", "",
+            "## PARALLEL_MARK", "",
             "## Limits", "",
             "- Short runs of 2000 to 20000 steps: start-up effects are removed with `-resethway`, but this is not a production measurement.",
             "- One protein system and water boxes only; membranes, free-energy perturbation or other force-field settings differ in speed.",
@@ -377,7 +418,10 @@ def bench_page() -> str:
             f"Script: [`catalog/gpu/bench-gromacs.sh`]({REPO}/blob/main/catalog/gpu/bench-gromacs.sh). Raw results (JSON, one per host, with every run): [`catalog/gpu-benchmark/`]({RAW}/gpu-benchmark/). They are also in the Zenodo record of `gromacs-cuda` and `gromacs-cpu` as `gpu-benchmark.json`.", "",
             "```bash", f"git clone {REPO}", "cd scientific-containers-docs", "uv run --project pipeline scdoc gpu-bench --local        # needs Docker with GPU support", "```", "",
             "See [GPU validation](gpu-validation.md) for the numerical agreement between CPU and GPU results.", ""]
-    return "\n".join(out)
+    txt = "\n".join(out)
+    ps = parallel_section()
+    txt = txt.replace("## PARALLEL_MARK\n\n", "\n".join(ps) + "\n" if ps else "")
+    return txt
 
 
 def run() -> int:
