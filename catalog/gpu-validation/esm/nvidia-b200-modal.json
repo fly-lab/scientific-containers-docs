@@ -1,0 +1,75 @@
+{
+  "schema": "gpu-validation/1",
+  "line": "esm",
+  "repository": "firesimulations/esm",
+  "tag": "2-cuda12.8-r1",
+  "registry_digest_linux_amd64": "sha256:cc5a8ec771a3fd01d78d73fe1e2f660276d51b96cc958d8de11186d13d4fea5d",
+  "collected": "2026-12-04T07:53:09+06:00",
+  "provider": {
+    "name": "modal",
+    "runtime": "Modal container (GPU type B200)"
+  },
+  "host": {
+    "gpu_name": "NVIDIA B200",
+    "compute_capability": "10.0",
+    "memory_mib": 183359,
+    "driver_version": "620.70.06",
+    "nvidia_smi_version": "620.70.06",
+    "driver_max_cuda_version": "13.5",
+    "kernel": "4.19.0-gvisor",
+    "wsl2": false,
+    "docker_version": "not applicable (Modal managed container runtime)",
+    "docker_engine": "n/a",
+    "docker_host_os": "Modal",
+    "container_toolkit": "Modal managed",
+    "cpu": "unknown"
+  },
+  "image_probe": [
+    {
+      "kind": "torch",
+      "torch": "2.8.0+cu128",
+      "cuda_build": "12.8",
+      "cudnn": 91002,
+      "cuda_available": true,
+      "arch_list": [
+        "sm_70",
+        "sm_75",
+        "sm_80",
+        "sm_86",
+        "sm_90",
+        "sm_100",
+        "sm_120"
+      ],
+      "gpu": "NVIDIA B200",
+      "compute_capability": [
+        10,
+        0
+      ],
+      "memory_mib": 182640
+    }
+  ],
+  "validation": {
+    "kind": "esm2_cpu_vs_gpu",
+    "dtype": "float32",
+    "tf32_matmul": false,
+    "torch": "2.8.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA B200",
+    "n_sequences": 5,
+    "models": {
+      "esm2_t12_35M_UR50D": {
+        "max_abs_diff": 3.814697265625e-06,
+        "min_cosine_token": 0.9999995231628418,
+        "min_cosine_mean_embedding": 0.9999999403953552,
+        "max_abs_value": 6.696593761444092
+      },
+      "esm2_t33_650M_UR50D": {
+        "max_abs_diff": 3.2901763916015625e-05,
+        "min_cosine_token": 0.9999996423721313,
+        "min_cosine_mean_embedding": 0.9999998807907104,
+        "max_abs_value": 9.334317207336426
+      }
+    }
+  },
+  "statement": "CPU and GPU results are compared within stated numerical differences; bitwise identical results are not claimed. Only the listed GPU and driver were tested."
+}
