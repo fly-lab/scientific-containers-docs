@@ -118,5 +118,6 @@ nav:
   # END images-nav
   - Troubleshooting: troubleshooting.md
   - GPU validation: gpu-validation.md
+  - GROMACS benchmark: gpu-benchmark.md
   - Errata: errata.md
   - Logos and attribution: logos.md

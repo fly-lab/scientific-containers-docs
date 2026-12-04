@@ -263,9 +263,8 @@ def page() -> str:
         out += ["| GPU | Compute capability | Driver | CPU vs GPU |", "| --- | --- | --- | --- |"]
         out += [f"| {short_gpu(r)} | {r['host']['compute_capability']} | {r['host']['driver_version']} | {compare_cell(r)} |" for r in rs]
         out += [""] + interpretation(lid, rs) + ["", "Raw results: " + ", ".join(f"[{short_gpu(r)}]({RAW}/gpu-validation/{lid}/{f.name})" for r, f in zip(rs, sorted(rs_files(lid), key=lambda f: 0))) if False else "Raw results (JSON): " + ", ".join(f"[{f.stem}]({RAW}/gpu-validation/{lid}/{f.name})" for f in sorted((CATALOG / 'gpu-validation' / lid).glob('*.json'))), ""]
-    bb = bench_block()
-    if bb:
-        out += bb + [""]
+    if bench_results("gromacs-cuda"):
+        out += ["## GROMACS speed", "", "Short ns/day benchmarks of the GPU image on the same GPUs and of the CPU image are on the [GROMACS benchmark](gpu-benchmark.md) page.", ""]
     out += ["## Scripts and inputs", "",
             f"The probes and comparison scripts are public: [`catalog/gpu/`]({REPO}/tree/main/catalog/gpu) (GROMACS, OpenMM, ESM-2, ADMET-AI and GNINA comparisons, the benchmark; test input PDB 3PTB is a public structure). The same JSON results are inside the Zenodo record of every GPU image as `gpu-environment.json` (and `gpu-benchmark.json` for GROMACS).", "",
             "## What is not covered", "",
@@ -273,9 +272,8 @@ def page() -> str:
             "- A plain Linux Docker host: the Modal runs are sandboxed (gVisor) and the local run is Docker Desktop with WSL2.",
             "- Multi-GPU runs and long production simulations (the longest statistical check is 100 ps).", "",
             "## Add your GPU", "",
-            "Results from other GPUs are welcome. On a machine with an NVIDIA GPU, Docker with GPU support, `git` and [`uv`](https://docs.astral.sh/uv/):", "",
-            "```bash", f"git clone {REPO}", "cd scientific-containers-docs",
-            "uv run --project pipeline scdoc gpu esm --provider community      # or gromacs-cuda, free-energy, ml-qsar, gnina", "```", "",
+            "Results from other GPUs are welcome. You need an NVIDIA GPU with a current driver, Docker with GPU support (NVIDIA Container Toolkit, or Docker Desktop with WSL2), `git` and [`uv`](https://docs.astral.sh/uv/). No virtual environment and no `pip install` are needed: `uv run` creates the environment from `pipeline/pyproject.toml` on the first call and downloads a suitable Python if one is missing. The first run also pulls the image from Docker Hub (several GB).", "",
+            "```bash", f"git clone {REPO}", "cd scientific-containers-docs", "# pick one line: esm, gromacs-cuda, free-energy, ml-qsar or gnina", "uv run --project pipeline scdoc gpu esm --provider community", "```", "",
             "The command writes a JSON file under `catalog/gpu-validation/`. Open an issue in the repository and attach it; results are added with their provenance.", ""]
     return "\n".join(out)
 
@@ -284,7 +282,70 @@ def rs_files(lid):
     return []
 
 
+def bench_page() -> str:
+    gpu, cpu = bench_results("gromacs-cuda"), bench_results("gromacs-cpu")
+    if not gpu:
+        return "# GROMACS benchmark\n\nNo results yet.\n"
+    atoms = {x["system"]: x["atoms"] for x in gpu[0]["benchmark"]["results"]}
+    steps = {x["system"]: x["steps"] for x in gpu[0]["benchmark"]["results"] if x["variant"] == "A"}
+    A = "assets/benchmark/"
+    out = ["# GROMACS benchmark: ns/day on GPUs and CPU\n",
+           "How fast does the GROMACS image run on different NVIDIA GPUs, and how much does a GPU gain over the CPU image? This page answers with short, reproducible measurements. They are for orientation: they are **not a ranking, not a purchase recommendation and not a statement about production runs**.\n",
+           "!!! warning \"Read before comparing\"\n    The RTX 3060 was measured locally in Docker Desktop with WSL2 while another GPU job was running on it (and it drives the display), so its numbers are lower bounds. The other five GPUs ran in Modal containers (gVisor sandbox, shared hosts, one driver version for all five). A different host, CPU, driver or system can change the numbers by tens of percent.\n",
+           "## What was measured\n",
+           f"Image `{gpu[0]['repository']}:{gpu[0]['tag']}` (GROMACS {gpu[0]['benchmark']['gromacs']}, CUDA runtime in the image) for the GPUs and `gromacs-cpu` for the CPU baseline. Single GPU, one thread-MPI rank, 8 OpenMP threads (`-ntmpi 1 -ntomp 8`), 2 fs time step, `-resethway -noconfout -notunepme` (timings start half-way, no trajectory output, no PME tuning), median of 3 runs. Systems:\n",
+           "| System | Content | Atoms | Steps (GPU / CPU) |", "| --- | --- | --- | --- |"]
+    desc = {"S": "3 nm cubic water box (TIP3P, rigid)", "M": "6 nm water box", "L": "10 nm water box", "XL": "15 nm water box", "P": "trypsin with benzamidine (PDB 3PTB), AMBER99SB-ILDN, water, NPT (C-rescale)"}
+    for s in ("S", "M", "L", "XL", "P"):
+        if s in atoms:
+            out.append(f"| {s} | {desc[s]} | {atoms[s]:,} | {steps.get(s, '')} / {'2000' if s in ('S', 'M', 'P') else 'not run'} |")
+    out += ["", "Variants (water boxes use A, B and C; the protein system also uses bonded interactions on the GPU in A and C):", "",
+            "- **A**: nonbonded, PME and coordinate update on the GPU (GPU-resident step).",
+            "- **B**: nonbonded and PME on the GPU, update on the CPU.",
+            "- **C**: as A with `-nstlist 100` (fewer pair-list rebuilds).", "",
+            "## Results", "", "### All GPUs and systems", "", "Median ns/day of 3 runs; `*` marks more than 5 percent spread between the runs (see the [spread plot](#repeat-spread)).", "",
+            "| GPU | System | A | B | C | GPU memory peak (MiB) |", "| --- | --- | --- | --- | --- | --- |"]
+    for r in gpu:
+        for s in ("S", "M", "L", "XL", "P"):
+            vs = {x["variant"]: x for x in r["benchmark"]["results"] if x["system"] == s}
+            if not vs:
+                continue
+            c = lambda v: (f"{vs[v]['ns_per_day_median']:.0f}{'*' if vs[v]['spread_percent'] > 5 else ''}" if v in vs else "n/a")
+            out.append(f"| {short_gpu(r)} ({r['host']['compute_capability']}) | {s} | {c('A')} | {c('B')} | {c('C')} | {max(x['gpu_memory_peak_mib'] for x in vs.values())} |")
+    out += ["", "### CPU baseline", "", "`gromacs-cpu`, 8 threads, 2000 steps.", "", "| Host | CPU | S | M | P |", "| --- | --- | --- | --- | --- |"]
+    for r in cpu:
+        vs = {x["system"]: x for x in r["benchmark"]["results"]}
+        out.append(f"| {r['provider']['name']} ({r['provider']['runtime']}) | {cpu_text(r)} | " + " | ".join((f"{vs[k]['ns_per_day_median']:.0f}{'*' if vs[k]['spread_percent'] > 5 else ''}" if k in vs else "n/a") for k in ("S", "M", "P")) + " |")
+    out += ["",
+            "## Plots", "", "### Speed by system", "", f"![ns/day by system and GPU]({A}ns-per-day-by-system.svg)", "",
+            "All five Modal GPUs are within a factor of about 1.7 on the 3 nm box (about 2000 to 3400 ns/day): the step is so short that launch and synchronisation overhead, not arithmetic, set the speed. The differences open up with size.", "",
+            "### Scaling with system size", "", f"![speed against system size]({A}scaling-with-size.svg)", "",
+            "Speed falls roughly in proportion to the number of atoms once a GPU is full. The dashed lines are the CPU image on 8 threads (S and M only).", "",
+            "### Throughput", "", f"![throughput]({A}throughput-saturation.svg)", "",
+            "Atom-steps per second rise with system size until the GPU is full. Large GPUs need large systems: the B200 and H100 are far from full at 2.6 k atoms. A curve that is still rising at 326 k atoms means that the GPU could take a larger system.", "",
+            "### GPU against CPU image", "", f"![speed-up over the CPU image]({A}speedup-over-cpu.svg)", "",
+            "Speed-up over the CPU image on the local CPU (8 threads). The local RTX 3060 numbers are lower bounds (shared GPU, WSL2).", "",
+            "### Effect of the mdrun settings", "", f"![variants]({A}variants.svg)", "",
+            "Moving the update to the CPU (B) or rebuilding the pair list less often (C) does not give a consistent gain on any GPU. Differences of a few percent are within the run-to-run noise (see below); larger single deviations (for example the RTX 3060, which was shared) were not reproduced across GPUs and should not be read as an effect of the setting.", "",
+            "### Cost per nanosecond", "", f"![ns per dollar]({A}ns-per-dollar.svg)", "",
+            "Modal list prices per GPU hour at the time of the runs (T4 0.59, L4 0.80, A100-40GB 2.10, H100 3.95, B200 6.25 USD); GPU time only, ignoring container start, CPU and memory charges and any idle time. Prices change; use this as a method, not as a quote.", "",
+            "### Repeat spread", "", f"![spread of the repeats]({A}repeat-spread.svg)", "",
+            "Spread of the three repeats (max minus min, percent of the median). Small systems on fast GPUs show the largest spread because a run lasts only a second or two.", "",
+            "## Limits", "",
+            "- Short runs of 2000 to 20000 steps: start-up effects are removed with `-resethway`, but this is not a production measurement.",
+            "- One protein system and water boxes only; membranes, free-energy perturbation or other force-field settings differ in speed.",
+            "- Single GPU, one container; no multi-GPU or multi-node runs.",
+            "- Modal hides the CPU model; 8 vCPUs and 16 GiB were requested for every run, so CPU-bound parts (and the CPU image) depend on the host.",
+            "",
+            "## Reproduce", "",
+            f"Script: [`catalog/gpu/bench-gromacs.sh`]({REPO}/blob/main/catalog/gpu/bench-gromacs.sh). Raw results (JSON, one per host, with every run): [`catalog/gpu-benchmark/`]({RAW}/gpu-benchmark/). They are also in the Zenodo record of `gromacs-cuda` and `gromacs-cpu` as `gpu-benchmark.json`.", "",
+            "```bash", f"git clone {REPO}", "cd scientific-containers-docs", "uv run --project pipeline scdoc gpu-bench --local        # needs Docker with GPU support", "```", "",
+            "See [GPU validation](gpu-validation.md) for the numerical agreement between CPU and GPU results.", ""]
+    return "\n".join(out)
+
+
 def run() -> int:
+    (DOCS / "gpu-benchmark.md").write_text(bench_page(), encoding="utf-8")
     (DOCS / "gpu-validation.md").write_text(page(), encoding="utf-8")
     n = update_manuals()
     print(f"gpu-docs: docs/gpu-validation.md written, {n} manual(s) updated")
