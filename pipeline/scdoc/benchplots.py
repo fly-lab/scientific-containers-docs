@@ -5,13 +5,12 @@ import os
 from pathlib import Path
 
 from .common import DOCS
-from .gpudocs import bench_results, parallel_results, short_gpu
+from .gpudocs import bench_results, gpu_index, parallel_results, rate_key, short_gpu
 
 OUT = DOCS / "assets" / "benchmark"
 # Okabe-Ito colour-blind safe palette
-COL = ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#F0E442"]
+COL = ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#F0E442", "#444444"]
 SYS_ORDER = ["S", "M", "L", "XL"]
-RATE_KEY = {"Tesla T4": "T4", "NVIDIA L4": "L4", "L4": "L4", "A100-SXM4-40GB": "A100-40GB", "H100 80GB HBM3": "H100", "B200": "B200"}
 
 
 def data():
@@ -37,7 +36,7 @@ def run() -> int:
     gpu, cpu, atoms = data()
     OUT.mkdir(parents=True, exist_ok=True)
     gpus = list(gpu)
-    colour = {g: COL[i % len(COL)] for i, g in enumerate(gpus)}
+    colour = {g: COL[gpu_index(g) % len(COL)] for g in gpus}
     med = lambda g, s, v="A": gpu[g][(s, v)]["ns_per_day_median"]
 
     def save(fig, name):
@@ -125,14 +124,14 @@ def run() -> int:
     save(fig, "variants.svg")
 
     # 6 ns per US dollar (Modal list prices), large systems
-    priced = [g for g in gpus if RATE_KEY.get(g) in RATE]
+    priced = [g for g in gpus if rate_key(g) in RATE]
     if priced:
         fig, ax = plt.subplots(figsize=(8.5, 4.4))
         sys6 = ["M", "L", "XL", "P"]
         w = 0.8 / len(priced)
         for i, g in enumerate(priced):
             xs = [k + (i - (len(priced) - 1) / 2) * w for k in range(len(sys6))]
-            ax.bar(xs, [med(g, s) / 24 / RATE[RATE_KEY[g]] for s in sys6], w, label=f"{g} (${RATE[RATE_KEY[g]]:.2f}/h)", color=colour[g])
+            ax.bar(xs, [med(g, s) / 24 / RATE[rate_key(g)] for s in sys6], w, label=f"{g} (${RATE[rate_key(g)]:.2f}/h)", color=colour[g])
         ax.set_xticks(range(len(sys6)))
         ax.set_xticklabels([f"{s}\n{atoms[s] / 1000:.0f} k atoms" for s in sys6])
         ax.set_ylabel("simulated ns per US dollar of GPU time")
@@ -167,12 +166,12 @@ def run() -> int:
 
 def _parallel(plt, save, colour, RATE):
     import numpy as np
-    from .gpudocs import ORDER, par_data, thread_results
+    from .gpudocs import par_data, thread_results
     pd = par_data()
     if not pd:
         return
     labs = list(pd)
-    col = {l: COL[next((i for i, k in enumerate(ORDER) if k in l), 0)] for l in labs}
+    col = {l: COL[gpu_index(l) % len(COL)] for l in labs}
     mk = {l: ("s" if "80GB" in l and "A100" in l else "o") for l in labs}
     systems = [s for s in ("S", "M", "L", "XL", "P") if any(s == k[0] for v in pd.values() for k in v["by"])]
     atoms = {x["system"]: x["atoms"] for x in next(iter(pd.values()))["r"]["benchmark"]["results"]}
@@ -275,12 +274,12 @@ def _parallel(plt, save, colour, RATE):
     save(fig, "parallel-fairness.svg")
 
     # 5 ns per dollar against concurrency (Modal GPUs)
-    priced = [l for l in labs if next((k for k in RATE if k in l or (k == 'A100-40GB' and 'A100' in l)), None) and pd[l]["r"]["provider"]["name"] == "modal"]
+    priced = [l for l in labs if rate_key(l) and pd[l]["r"]["provider"]["name"] == "modal"]
     if priced:
         fig, axs = plt.subplots(1, 3, figsize=(12, 3.8), sharey=False)
         for ax, sname in zip(axs, [s for s in ("M", "L", "P") if s in systems]):
             for l in priced:
-                price = RATE[next(k for k in RATE if k in l or (k == 'A100-40GB' and 'A100' in l))]
+                price = RATE[rate_key(l)]
                 xs = cs(l, sname)
                 ax.plot(xs, [pd[l]["by"][(sname, c)]["aggregate_ns_per_day"] / 24 / price for c in xs], marker=mk[l], ms=4, label=l, color=col[l])
                 if pd[l]["single8"].get(sname):
@@ -301,7 +300,7 @@ def _parallel(plt, save, colour, RATE):
         w = 0.38
         pl = [l for l in priced if pd[l]["single8"].get("P") and any(sn == "P" for (sn, c) in pd[l]["by"])]
         for i, l in enumerate(pl):
-            price = RATE[next(k for k in RATE if k in l or (k == 'A100-40GB' and 'A100' in l))]
+            price = RATE[rate_key(l)]
             h1 = 160 / pd[l]["single8"]["P"] * 24
             h2 = 160 / best(l, "P") * 24
             axs[0].bar(i - w / 2, h1, w, color="#999999", label="one after another (8 threads)" if i == 0 else None)
@@ -339,13 +338,13 @@ def _parallel(plt, save, colour, RATE):
 
 def _mps(plt, save, RATE):
     import numpy as np
-    from .gpudocs import ORDER, par_data, variant_data
+    from .gpudocs import par_data, variant_data
     md = variant_data("parallel-mps")
     if not md:
         return
     pd = par_data()
     labs = list(md)
-    col = {l: COL[next((i for i, k in enumerate(ORDER) if k in l), 0)] for l in labs}
+    col = {l: COL[gpu_index(l) % len(COL)] for l in labs}
     systems = [s for s in ("S", "M", "L", "XL", "P") if any(s == k[0] for v in md.values() for k in v["by"])]
     atoms = {x["system"]: x["atoms"] for x in next(iter(md.values()))["r"]["benchmark"]["results"]}
     fig, axs = plt.subplots(2, 3, figsize=(12, 7))
@@ -402,10 +401,10 @@ def _mps(plt, save, RATE):
     save(fig, "mps-gain-heatmap.svg")
 
     fig, axs = plt.subplots(1, 2, figsize=(10, 3.8))
-    pl = [l for l in labs if md[l]["single8"].get("P") and next((k for k in RATE if k in l), None)]
+    pl = [l for l in labs if md[l]["single8"].get("P") and rate_key(l)]
     w = 0.27
     for i, l in enumerate(pl):
-        price = RATE[next(k for k in RATE if k in l)]
+        price = RATE[rate_key(l)]
         h1 = 160 / md[l]["single8"]["P"] * 24
         h2 = 160 / best(pd[l], "P") * 24 if l in pd else np.nan
         h3 = 160 / best(md[l], "P") * 24
@@ -414,7 +413,7 @@ def _mps(plt, save, RATE):
             axs[1].bar(i + (k - 1) * w, h * price, w, color=c)
     for ax, yl in zip(axs, ("hours to finish 160 ns", "USD of GPU time (Modal list price)")):
         ax.set_xticks(range(len(pl)))
-        ax.set_xticklabels([l.replace(" 80GB HBM3", "") for l in pl])
+        ax.set_xticklabels([l.replace(" 80GB HBM3", "").replace("A100-SXM4-80GB", "A100").replace("Tesla ", "") for l in pl], fontsize=8)
         ax.set_ylabel(yl)
     axs[0].legend(fontsize=7)
     fig.suptitle("16 replicas of 10 ns of the protein system (P), with and without MPS")
@@ -422,7 +421,7 @@ def _mps(plt, save, RATE):
 
 
 def _ntomp(plt, save):
-    from .gpudocs import ORDER, ntomp_results
+    from .gpudocs import ntomp_results
     nt = ntomp_results()
     if not nt:
         return
@@ -430,7 +429,7 @@ def _ntomp(plt, save):
     for ax, sname in zip(axs, ("P", "XL")):
         for r in nt:
             lab = short_gpu(r)
-            c = COL[next((i for i, k in enumerate(ORDER) if k in lab), 0)]
+            c = COL[gpu_index(lab) % len(COL)]
             for pin, ls in (("on", "-"), ("off", "--")):
                 xs = sorted(x["threads"] for x in r["benchmark"]["results"] if x["system"] == sname and x["pin"] == pin)
                 ys = [next(x["ns_per_day_median"] for x in r["benchmark"]["results"] if x["system"] == sname and x["pin"] == pin and x["threads"] == t) for t in xs]
