@@ -164,17 +164,17 @@ Record: the tag, the digest and the version DOI of the release note; the exact c
 <!-- BEGIN cite -->
 **Primary reference: this container image.** If you use this image, cite its Zenodo record (the version DOI of the tag you used):
 
-> Noor, D. H. (2026). *OpenFE 1.13.0 free-energy container image (CUDA 11.8)* (Version 1.13.0-cuda11.8-r1+doc3) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24801047
+> Noor, D. H. (2026). *OpenFE 1.13.0 free-energy container image (CUDA 11.8)* (Version 1.13.0-cuda11.8-r1+doc4) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24808261
 
 ```bibtex
-@software{scdoc_free_energy_1_13_0_cuda11_8_r1_doc3,
+@software{scdoc_free_energy_1_13_0_cuda11_8_r1_doc4,
   author    = {Noor, Dilwar Hossain},
   title     = {OpenFE 1.13.0 free-energy container image (CUDA 11.8)},
-  version   = {1.13.0-cuda11.8-r1+doc3},
+  version   = {1.13.0-cuda11.8-r1+doc4},
   year      = {2026},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.24801047},
-  url       = {https://doi.org/10.5281/zenodo.24801047}
+  doi       = {10.5281/zenodo.24808261},
+  url       = {https://doi.org/10.5281/zenodo.24808261}
 }
 ```
 
