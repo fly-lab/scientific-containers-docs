@@ -4,7 +4,7 @@
   "repository": "firesimulations/gromacs",
   "tag": "2026.4-cuda12.9.1-auto-r1",
   "registry_digest_linux_amd64": "sha256:f0753ed09ec9b8f9ec05698449e24b2192512e8e18de39020c296bfa4c310332",
-  "collected": "2026-12-04T15:27:18+06:00",
+  "collected": "2026-12-04T18:42:32+06:00",
   "provider": {
     "name": "local",
     "runtime": "Docker Desktop with WSL2"
@@ -26,8 +26,9 @@
   },
   "benchmark": {
     "kind": "gromacs_parallel",
+    "mps": false,
     "threads_per_run": 2,
-    "repeats": 2,
+    "repeats": 3,
     "quick": 0,
     "gromacs": "2026.4",
     "gpu_lines": "GPU support: CUDA;CUDA driver: 13.50;CUDA runtime: 12.90",
@@ -39,11 +40,14 @@
         "steps": 20000,
         "all_runs_finished": true,
         "aggregate_ns_per_day_repeats": [
-          113.587,
-          108.177
+          1015.74,
+          1038.18,
+          1081.59
         ],
-        "aggregate_ns_per_day": 110.88,
-        "per_run_ns_per_day": 110.88
+        "aggregate_ns_per_day": 1045.17,
+        "per_run_ns_per_day": 1045.17,
+        "slowest_run_ns_per_day": 1015.74,
+        "fastest_run_ns_per_day": 1081.59
       },
       {
         "system": "S",
@@ -52,11 +56,30 @@
         "steps": 20000,
         "all_runs_finished": true,
         "aggregate_ns_per_day_repeats": [
-          170.26,
-          172.386
+          530.023,
+          542.311,
+          561.916
         ],
-        "aggregate_ns_per_day": 171.32,
-        "per_run_ns_per_day": 85.66
+        "aggregate_ns_per_day": 544.75,
+        "per_run_ns_per_day": 272.38,
+        "slowest_run_ns_per_day": 264.85,
+        "fastest_run_ns_per_day": 281.87
+      },
+      {
+        "system": "S",
+        "atoms": 2652,
+        "concurrent": 3,
+        "steps": 20000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          554.616,
+          514.515,
+          557.553
+        ],
+        "aggregate_ns_per_day": 542.23,
+        "per_run_ns_per_day": 180.74,
+        "slowest_run_ns_per_day": 171.04,
+        "fastest_run_ns_per_day": 185.98
       },
       {
         "system": "S",
@@ -65,11 +88,30 @@
         "steps": 20000,
         "all_runs_finished": true,
         "aggregate_ns_per_day_repeats": [
-          266.613,
-          262.787
+          546.392,
+          541.341,
+          541.48
         ],
-        "aggregate_ns_per_day": 264.7,
-        "per_run_ns_per_day": 66.17
+        "aggregate_ns_per_day": 543.07,
+        "per_run_ns_per_day": 135.77,
+        "slowest_run_ns_per_day": 134.99,
+        "fastest_run_ns_per_day": 136.87
+      },
+      {
+        "system": "S",
+        "atoms": 2652,
+        "concurrent": 6,
+        "steps": 20000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          544.896,
+          510.801,
+          548.521
+        ],
+        "aggregate_ns_per_day": 534.74,
+        "per_run_ns_per_day": 89.12,
+        "slowest_run_ns_per_day": 84.91,
+        "fastest_run_ns_per_day": 91.74
       },
       {
         "system": "S",
@@ -78,11 +120,30 @@
         "steps": 20000,
         "all_runs_finished": true,
         "aggregate_ns_per_day_repeats": [
-          355.44,
-          360.674
+          562.774,
+          548.79,
+          563.549
         ],
-        "aggregate_ns_per_day": 358.06,
-        "per_run_ns_per_day": 44.76
+        "aggregate_ns_per_day": 558.37,
+        "per_run_ns_per_day": 69.8,
+        "slowest_run_ns_per_day": 67.93,
+        "fastest_run_ns_per_day": 71.18
+      },
+      {
+        "system": "S",
+        "atoms": 2652,
+        "concurrent": 12,
+        "steps": 20000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          592.687,
+          579.762,
+          584.323
+        ],
+        "aggregate_ns_per_day": 585.59,
+        "per_run_ns_per_day": 48.8,
+        "slowest_run_ns_per_day": 45.44,
+        "fastest_run_ns_per_day": 54.46
       },
       {
         "system": "M",
@@ -91,11 +152,14 @@
         "steps": 10000,
         "all_runs_finished": true,
         "aggregate_ns_per_day_repeats": [
-          99.543,
-          99.03
+          409.41,
+          402.217,
+          422.405
         ],
-        "aggregate_ns_per_day": 99.29,
-        "per_run_ns_per_day": 99.29
+        "aggregate_ns_per_day": 411.34,
+        "per_run_ns_per_day": 411.34,
+        "slowest_run_ns_per_day": 402.22,
+        "fastest_run_ns_per_day": 422.4
       },
       {
         "system": "M",
@@ -104,11 +168,30 @@
         "steps": 10000,
         "all_runs_finished": true,
         "aggregate_ns_per_day_repeats": [
-          155.486,
-          148.366
+          349.015,
+          291.253,
+          341.333
         ],
-        "aggregate_ns_per_day": 151.93,
-        "per_run_ns_per_day": 75.96
+        "aggregate_ns_per_day": 327.2,
+        "per_run_ns_per_day": 163.6,
+        "slowest_run_ns_per_day": 144.17,
+        "fastest_run_ns_per_day": 174.87
+      },
+      {
+        "system": "M",
+        "atoms": 21087,
+        "concurrent": 3,
+        "steps": 10000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          332.227,
+          342.483,
+          342.747
+        ],
+        "aggregate_ns_per_day": 339.15,
+        "per_run_ns_per_day": 113.05,
+        "slowest_run_ns_per_day": 110.53,
+        "fastest_run_ns_per_day": 114.51
       },
       {
         "system": "M",
@@ -117,11 +200,30 @@
         "steps": 10000,
         "all_runs_finished": true,
         "aggregate_ns_per_day_repeats": [
-          219.825,
-          212.665
+          343.098,
+          343.294,
+          319.003
         ],
-        "aggregate_ns_per_day": 216.25,
-        "per_run_ns_per_day": 54.06
+        "aggregate_ns_per_day": 335.13,
+        "per_run_ns_per_day": 83.78,
+        "slowest_run_ns_per_day": 79.42,
+        "fastest_run_ns_per_day": 85.95
+      },
+      {
+        "system": "M",
+        "atoms": 21087,
+        "concurrent": 6,
+        "steps": 10000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          327.285,
+          323.455,
+          327.344
+        ],
+        "aggregate_ns_per_day": 326.03,
+        "per_run_ns_per_day": 54.34,
+        "slowest_run_ns_per_day": 53.8,
+        "fastest_run_ns_per_day": 55.2
       },
       {
         "system": "M",
@@ -130,11 +232,30 @@
         "steps": 10000,
         "all_runs_finished": true,
         "aggregate_ns_per_day_repeats": [
-          237.454,
-          241.536
+          333.407,
+          344.889,
+          334.163
         ],
-        "aggregate_ns_per_day": 239.5,
-        "per_run_ns_per_day": 29.94
+        "aggregate_ns_per_day": 337.49,
+        "per_run_ns_per_day": 42.19,
+        "slowest_run_ns_per_day": 41.23,
+        "fastest_run_ns_per_day": 43.29
+      },
+      {
+        "system": "M",
+        "atoms": 21087,
+        "concurrent": 12,
+        "steps": 10000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          337.024,
+          347.169,
+          331.034
+        ],
+        "aggregate_ns_per_day": 338.41,
+        "per_run_ns_per_day": 28.2,
+        "slowest_run_ns_per_day": 26.26,
+        "fastest_run_ns_per_day": 30.59
       },
       {
         "system": "L",
@@ -143,11 +264,14 @@
         "steps": 5000,
         "all_runs_finished": true,
         "aggregate_ns_per_day_repeats": [
-          56.226,
-          56.9
+          139.806,
+          107.103,
+          139.831
         ],
-        "aggregate_ns_per_day": 56.56,
-        "per_run_ns_per_day": 56.56
+        "aggregate_ns_per_day": 128.91,
+        "per_run_ns_per_day": 128.91,
+        "slowest_run_ns_per_day": 107.1,
+        "fastest_run_ns_per_day": 139.83
       },
       {
         "system": "L",
@@ -156,11 +280,30 @@
         "steps": 5000,
         "all_runs_finished": true,
         "aggregate_ns_per_day_repeats": [
-          63.431,
-          63.307
+          115.827,
+          111.157,
+          117.531
         ],
-        "aggregate_ns_per_day": 63.37,
-        "per_run_ns_per_day": 31.68
+        "aggregate_ns_per_day": 114.84,
+        "per_run_ns_per_day": 57.42,
+        "slowest_run_ns_per_day": 55.53,
+        "fastest_run_ns_per_day": 58.82
+      },
+      {
+        "system": "L",
+        "atoms": 98319,
+        "concurrent": 3,
+        "steps": 5000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          117.832,
+          119.892,
+          111.17
+        ],
+        "aggregate_ns_per_day": 116.3,
+        "per_run_ns_per_day": 38.77,
+        "slowest_run_ns_per_day": 36.57,
+        "fastest_run_ns_per_day": 40.4
       },
       {
         "system": "L",
@@ -169,11 +312,30 @@
         "steps": 5000,
         "all_runs_finished": true,
         "aggregate_ns_per_day_repeats": [
-          82.511,
-          92.294
+          112.514,
+          111.127,
+          112.473
         ],
-        "aggregate_ns_per_day": 87.4,
-        "per_run_ns_per_day": 21.85
+        "aggregate_ns_per_day": 112.04,
+        "per_run_ns_per_day": 28.01,
+        "slowest_run_ns_per_day": 27.73,
+        "fastest_run_ns_per_day": 28.22
+      },
+      {
+        "system": "L",
+        "atoms": 98319,
+        "concurrent": 6,
+        "steps": 5000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          118.877,
+          114.409,
+          119.004
+        ],
+        "aggregate_ns_per_day": 117.43,
+        "per_run_ns_per_day": 19.57,
+        "slowest_run_ns_per_day": 19.02,
+        "fastest_run_ns_per_day": 19.89
       },
       {
         "system": "L",
@@ -182,11 +344,142 @@
         "steps": 5000,
         "all_runs_finished": true,
         "aggregate_ns_per_day_repeats": [
-          97.992,
-          97.737
+          115.951,
+          115.917,
+          115.887
         ],
-        "aggregate_ns_per_day": 97.86,
-        "per_run_ns_per_day": 12.23
+        "aggregate_ns_per_day": 115.92,
+        "per_run_ns_per_day": 14.49,
+        "slowest_run_ns_per_day": 14.34,
+        "fastest_run_ns_per_day": 14.56
+      },
+      {
+        "system": "L",
+        "atoms": 98319,
+        "concurrent": 12,
+        "steps": 5000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          116.864,
+          117.231,
+          115.118
+        ],
+        "aggregate_ns_per_day": 116.4,
+        "per_run_ns_per_day": 9.7,
+        "slowest_run_ns_per_day": 9.46,
+        "fastest_run_ns_per_day": 9.88
+      },
+      {
+        "system": "XL",
+        "atoms": 325995,
+        "concurrent": 1,
+        "steps": 2000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          41.546,
+          41.6,
+          41.133
+        ],
+        "aggregate_ns_per_day": 41.43,
+        "per_run_ns_per_day": 41.43,
+        "slowest_run_ns_per_day": 41.13,
+        "fastest_run_ns_per_day": 41.6
+      },
+      {
+        "system": "XL",
+        "atoms": 325995,
+        "concurrent": 2,
+        "steps": 2000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          35.36,
+          34.268,
+          31.067
+        ],
+        "aggregate_ns_per_day": 33.56,
+        "per_run_ns_per_day": 16.78,
+        "slowest_run_ns_per_day": 15.5,
+        "fastest_run_ns_per_day": 17.72
+      },
+      {
+        "system": "XL",
+        "atoms": 325995,
+        "concurrent": 3,
+        "steps": 2000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          33.103,
+          33.424,
+          33.151
+        ],
+        "aggregate_ns_per_day": 33.23,
+        "per_run_ns_per_day": 11.08,
+        "slowest_run_ns_per_day": 10.91,
+        "fastest_run_ns_per_day": 11.29
+      },
+      {
+        "system": "XL",
+        "atoms": 325995,
+        "concurrent": 4,
+        "steps": 2000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          35.09,
+          33.306,
+          33.899
+        ],
+        "aggregate_ns_per_day": 34.1,
+        "per_run_ns_per_day": 8.52,
+        "slowest_run_ns_per_day": 8.28,
+        "fastest_run_ns_per_day": 8.82
+      },
+      {
+        "system": "XL",
+        "atoms": 325995,
+        "concurrent": 6,
+        "steps": 2000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          33.685,
+          33.669,
+          33.847
+        ],
+        "aggregate_ns_per_day": 33.73,
+        "per_run_ns_per_day": 5.62,
+        "slowest_run_ns_per_day": 5.58,
+        "fastest_run_ns_per_day": 5.67
+      },
+      {
+        "system": "XL",
+        "atoms": 325995,
+        "concurrent": 8,
+        "steps": 2000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          34.039,
+          33.176,
+          33.01
+        ],
+        "aggregate_ns_per_day": 33.41,
+        "per_run_ns_per_day": 4.18,
+        "slowest_run_ns_per_day": 4.09,
+        "fastest_run_ns_per_day": 4.29
+      },
+      {
+        "system": "XL",
+        "atoms": 325995,
+        "concurrent": 12,
+        "steps": 2000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          32.512,
+          34.321,
+          34.028
+        ],
+        "aggregate_ns_per_day": 33.62,
+        "per_run_ns_per_day": 2.8,
+        "slowest_run_ns_per_day": 2.68,
+        "fastest_run_ns_per_day": 2.89
       },
       {
         "system": "P",
@@ -195,11 +488,14 @@
         "steps": 10000,
         "all_runs_finished": true,
         "aggregate_ns_per_day_repeats": [
-          105.075,
-          109.599
+          293.023,
+          292.04,
+          294.216
         ],
-        "aggregate_ns_per_day": 107.34,
-        "per_run_ns_per_day": 107.34
+        "aggregate_ns_per_day": 293.09,
+        "per_run_ns_per_day": 293.09,
+        "slowest_run_ns_per_day": 292.04,
+        "fastest_run_ns_per_day": 294.22
       },
       {
         "system": "P",
@@ -208,11 +504,30 @@
         "steps": 10000,
         "all_runs_finished": true,
         "aggregate_ns_per_day_repeats": [
-          127.225,
-          129.922
+          282.526,
+          278.616,
+          282.283
         ],
-        "aggregate_ns_per_day": 128.57,
-        "per_run_ns_per_day": 64.29
+        "aggregate_ns_per_day": 281.14,
+        "per_run_ns_per_day": 140.57,
+        "slowest_run_ns_per_day": 138.88,
+        "fastest_run_ns_per_day": 141.74
+      },
+      {
+        "system": "P",
+        "atoms": 36931,
+        "concurrent": 3,
+        "steps": 10000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          280.986,
+          250.073,
+          278.888
+        ],
+        "aggregate_ns_per_day": 269.98,
+        "per_run_ns_per_day": 89.99,
+        "slowest_run_ns_per_day": 83.28,
+        "fastest_run_ns_per_day": 94.08
       },
       {
         "system": "P",
@@ -221,11 +536,30 @@
         "steps": 10000,
         "all_runs_finished": true,
         "aggregate_ns_per_day_repeats": [
-          173.656,
-          199.035
+          281.333,
+          281.135,
+          279.676
         ],
-        "aggregate_ns_per_day": 186.35,
-        "per_run_ns_per_day": 46.59
+        "aggregate_ns_per_day": 280.71,
+        "per_run_ns_per_day": 70.18,
+        "slowest_run_ns_per_day": 69.71,
+        "fastest_run_ns_per_day": 70.58
+      },
+      {
+        "system": "P",
+        "atoms": 36931,
+        "concurrent": 6,
+        "steps": 10000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          279.671,
+          265.513,
+          265.293
+        ],
+        "aggregate_ns_per_day": 270.16,
+        "per_run_ns_per_day": 45.03,
+        "slowest_run_ns_per_day": 44.02,
+        "fastest_run_ns_per_day": 46.88
       },
       {
         "system": "P",
@@ -234,11 +568,30 @@
         "steps": 10000,
         "all_runs_finished": true,
         "aggregate_ns_per_day_repeats": [
-          208.607,
-          207.174
+          271.303,
+          271.051,
+          270.017
         ],
-        "aggregate_ns_per_day": 207.89,
-        "per_run_ns_per_day": 25.99
+        "aggregate_ns_per_day": 270.79,
+        "per_run_ns_per_day": 33.85,
+        "slowest_run_ns_per_day": 32.66,
+        "fastest_run_ns_per_day": 35.8
+      },
+      {
+        "system": "P",
+        "atoms": 36931,
+        "concurrent": 12,
+        "steps": 10000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          259.905,
+          263.576,
+          269.731
+        ],
+        "aggregate_ns_per_day": 264.4,
+        "per_run_ns_per_day": 22.03,
+        "slowest_run_ns_per_day": 20.35,
+        "fastest_run_ns_per_day": 24.1
       }
     ]
   },
