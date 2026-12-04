@@ -16,7 +16,25 @@ GPUS = {"T4": 7.5, "L4": 8.9, "A10G": 8.6, "A100-40GB": 8.0, "L40S": 8.9, "H100"
 NEEDS_PYTHON = {"gromacs-cuda"}   # the GROMACS image has no Python; Modal needs one to start its agent
 
 
-def run_line(line_id: str, gpu: str, provider: str = "modal", extra_only: bool = False) -> str:
+class WrongCard(Exception):
+    """Modal gave another GPU model than the one required (--require-gpu)."""
+
+
+def with_card(call, require: str | None, attempts: int):
+    """Call call(require) until Modal gives a GPU whose nvidia-smi name contains `require` (at most `attempts` tries; a wrong card ends the job within seconds)."""
+    if not require:
+        return call(None)
+    last = ""
+    for i in range(1, attempts + 1):
+        try:
+            return call(require)
+        except WrongCard as exc:
+            last = str(exc)
+            print(f"modal: attempt {i}/{attempts}: got {last}, need '{require}'; trying again", flush=True)
+    raise RuntimeError(f"no '{require}' card in {attempts} attempts (last: {last})")
+
+
+def run_line(line_id: str, gpu: str, provider: str = "modal", extra_only: bool = False, require: str | None = None) -> str:
     import modal
     from . import modal_remote
     spec = SPEC[line_id]
@@ -37,7 +55,9 @@ def run_line(line_id: str, gpu: str, provider: str = "modal", extra_only: bool =
             return ""
         with modal.enable_output():
             with app.run():
-                res = fn.remote({"env": spec["env"], "extra": [list(x) for x in steps], "probes": spec["probes"], "validate": spec["validate"]})
+                res = fn.remote({"env": spec["env"], "extra": [list(x) for x in steps], "probes": spec["probes"], "validate": spec["validate"], "require": require})
+        if res.get("skipped"):
+            raise WrongCard(res["host"]["gpu_name"])
         slug = re.sub(r"[^a-z0-9]+", "-", f"{res['host']['gpu_name']}-{provider}".lower()).strip("-")
         out = RESULTS / line_id / f"{slug}.json"
         if not out.exists():   # no base result for the GPU that Modal actually gave: write it from this run
@@ -54,7 +74,9 @@ def run_line(line_id: str, gpu: str, provider: str = "modal", extra_only: bool =
         return str(out)
     with modal.enable_output():
         with app.run():
-            res = fn.remote({"env": spec["env"], "probes": spec["probes"], "validate": spec["validate"]})
+            res = fn.remote({"env": spec["env"], "probes": spec["probes"], "validate": spec["validate"], "require": require})
+    if res.get("skipped"):
+        raise WrongCard(res["host"]["gpu_name"])
     doc = {
         "schema": "gpu-validation/1", "line": line_id, "repository": line["repository"], "tag": line["tag"], "registry_digest_linux_amd64": amd64,
         "collected": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -77,7 +99,7 @@ SAFETY = 1.4          # billed time also includes container start and image load
 DEFAULT_MINUTES = 6   # assumed duration of one run until it was measured (measured so far: 0.3 to 2.2 minutes)
 
 
-def run_bench(line_id: str, gpu: str | None, threads: int = 8, parallel: bool = False, penv: dict | None = None, pdir: str = "parallel", study: str | None = None) -> str:
+def run_bench(line_id: str, gpu: str | None, threads: int = 8, parallel: bool = False, penv: dict | None = None, pdir: str = "parallel", study: str | None = None, require: str | None = None) -> str:
     """GROMACS ns/day benchmark of an image on a Modal GPU (gpu given) or on a CPU-only Modal container (gpu None)."""
     import modal
     from . import modal_remote
@@ -100,10 +122,12 @@ def run_bench(line_id: str, gpu: str | None, threads: int = 8, parallel: bool = 
     else:
         vcpu = threads
     fn = app.function(image=image, gpu=gpu, cpu=float(vcpu), memory=2048 * vcpu if parallel else 16384, timeout=3600)(modal_remote.remote_job)
-    spec = {"env": {"BENCH_MODE": b["mode"], **{k: str(v) for k, v in (penv or {}).items()}, "BENCH_THREADS": str(threads)}, "bench": STUDIES[study]["script"] if study else "bench-gromacs-parallel.sh" if parallel else "bench-gromacs.sh"}
+    spec = {"env": {"BENCH_MODE": b["mode"], **{k: str(v) for k, v in (penv or {}).items()}, "BENCH_THREADS": str(threads)}, "bench": STUDIES[study]["script"] if study else "bench-gromacs-parallel.sh" if parallel else "bench-gromacs.sh", "require": require}
     with modal.enable_output():
         with app.run():
             res = fn.remote(spec)
+    if res.get("skipped"):
+        raise WrongCard(res["host"]["gpu_name"])
     host = res["host"]
     doc = {"schema": "gpu-benchmark/1", "line": line_id, "repository": line["repository"], "tag": line["tag"], "registry_digest_linux_amd64": amd64,
            "collected": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -118,7 +142,7 @@ def run_bench(line_id: str, gpu: str | None, threads: int = 8, parallel: bool = 
     return str(out)
 
 
-def run_bench_cmd(gpus: list[str], budget: float, parallel: bool = False, penv: dict | None = None, pdir: str = "parallel", study: str | None = None) -> int:
+def run_bench_cmd(gpus: list[str], budget: float, parallel: bool = False, penv: dict | None = None, pdir: str = "parallel", study: str | None = None, require: str | None = None, attempts: int = 1) -> int:
     """gpus: Modal GPU names, or the word 'cpu' for a CPU-only container running the CPU image."""
     import json as j
     import time
@@ -136,7 +160,7 @@ def run_bench_cmd(gpus: list[str], budget: float, parallel: bool = False, penv: 
         t0 = time.time()
         ok = True
         try:
-            run_bench("gromacs-cpu" if g == "cpu" else "gromacs-cuda", None if g == "cpu" else g, parallel=parallel, penv=penv, pdir=pdir, study=study)
+            with_card(lambda rq: run_bench("gromacs-cpu" if g == "cpu" else "gromacs-cuda", None if g == "cpu" else g, parallel=parallel, penv=penv, pdir=pdir, study=study, require=rq), require, attempts)
         except Exception as exc:
             ok = False
             print(f"modal-bench: {g} FAILED: {type(exc).__name__}: {str(exc)[:600]}")
@@ -149,16 +173,16 @@ def run_bench_cmd(gpus: list[str], budget: float, parallel: bool = False, penv: 
     return 0
 
 
-def run_cmd(line_ids: list[str], gpus: list[str], budget: float = 12.0, extra: bool = False) -> int:
+def run_cmd(line_ids: list[str], gpus: list[str], budget: float = 12.0, extra: bool = False, require: str | None = None, attempts: int = 1) -> int:
     import json as j
     import time
     spendf = ROOT / "state" / ("modal-spend-" + ("extra-" if extra else "") + "-".join(gpus) + ".json")   # one file per GPU group, so parallel runs do not overwrite each other
     spendf.parent.mkdir(parents=True, exist_ok=True)
     spent = j.loads(spendf.read_text()) if spendf.exists() else {"total_usd": 0.0, "runs": []}
-    return _run(line_ids, gpus, budget, spent, spendf, j, time, extra)
+    return _run(line_ids, gpus, budget, spent, spendf, j, time, extra, require, attempts)
 
 
-def _run(line_ids, gpus, budget, spent, spendf, j, time, extra=False) -> int:
+def _run(line_ids, gpus, budget, spent, spendf, j, time, extra=False, require=None, attempts=1) -> int:
     env = load_env()
     for k in ("MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET"):
         if not env.get(k):
@@ -181,7 +205,7 @@ def _run(line_ids, gpus, budget, spent, spendf, j, time, extra=False) -> int:
                 return 3
             t0 = time.time()
             try:
-                run_line(l, g, extra_only=extra)
+                with_card(lambda rq: run_line(l, g, extra_only=extra, require=rq), require, attempts)
                 ok = True
             except Exception as exc:   # keep going: one failed combination must not stop the others
                 failed += 1

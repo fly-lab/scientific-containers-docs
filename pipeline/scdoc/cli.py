@@ -44,6 +44,8 @@ def main(argv: list[str] | None = None) -> int:
     bn.add_argument("--local", action="store_true", help="run on this machine: GPU image with the local GPU and the CPU image without GPU")
     bn.add_argument("--modal", action="append", help="Modal GPU type (T4, L4, A100-40GB, H100, B200) or 'cpu' for a CPU-only container; repeat for several")
     bn.add_argument("--budget-usd", type=float, default=10.0)
+    bn.add_argument("--require-gpu", default=None, help="only accept a Modal card whose name contains this text (for example SXM4-40GB); a wrong card is released at once and the job is retried")
+    bn.add_argument("--max-attempts", type=int, default=8, help="with --require-gpu: number of tries")
     bn.add_argument("--concurrent", default="1 2 4 8", help="with --parallel: numbers of simultaneous runs, e.g. '1 2 4 8'")
     bn.add_argument("--threads", type=int, default=2, help="with --parallel: OpenMP threads per run")
     bn.add_argument("--systems", default=None, help="systems to run (default: S M L XL P; for --ntomp-sweep: P XL)")
@@ -58,6 +60,8 @@ def main(argv: list[str] | None = None) -> int:
     gp.add_argument("--provider", default="local", help="where the GPU is: local, modal, community, ...")
     gp.add_argument("--extra", action="store_true", help="only the additional steps (100 ps GROMACS statistics, ESM weight checksums), merged into the existing result files")
     gp.add_argument("--budget-usd", type=float, default=12.0, help="with --provider modal: stop before the estimated spending would exceed this (default 12)")
+    gp.add_argument("--require-gpu", default=None, help="with --provider modal: only accept a card whose name contains this text (for example SXM4-40GB); a wrong card is released at once and the job is retried")
+    gp.add_argument("--max-attempts", type=int, default=8, help="with --require-gpu: number of tries")
     gp.add_argument("--modal-gpu", action="append", help="with --provider modal: Modal GPU type (T4, L4, A10G, A100-40GB, L40S, H100, B200); repeat for several")
     args = ap.parse_args(argv)
     if args.cmd == "release":
@@ -94,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
                 bench_local(l, parallel=args.parallel, penv=penv, pdir=pdir, study=side)
         if args.modal:
             from .modalrun import run_bench_cmd
-            return run_bench_cmd(args.modal, args.budget_usd, args.parallel, penv, pdir, side)
+            return run_bench_cmd(args.modal, args.budget_usd, args.parallel, penv, pdir, side, args.require_gpu, args.max_attempts)
         return 0
     if args.cmd == "gpu-verify":
         from .gpuverify import run as gvrun
@@ -109,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
         from .gpuenv import run_cmd as grun
         if args.provider == "modal":
             from .modalrun import run_cmd as mrun
-            return mrun(args.lines, args.modal_gpu or ["T4"], args.budget_usd, args.extra)
+            return mrun(args.lines, args.modal_gpu or ["T4"], args.budget_usd, args.extra, args.require_gpu, args.max_attempts)
         return grun(args.lines, args.provider, args.extra)
     if args.cmd == "doctor":
         from .doctor import run

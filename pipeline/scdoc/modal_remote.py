@@ -33,6 +33,9 @@ def remote_job(spec: dict) -> dict:
             "kernel": platform.release(), "wsl2": False, "docker_version": "not applicable (Modal managed container runtime)", "docker_engine": "n/a", "docker_host_os": "Modal",
             "container_toolkit": "Modal managed", "cpu": cpu}
 
+    if spec.get("require") and spec["require"] not in name:   # wrong card (Modal may give another model than requested): stop at once, costs only the container start
+        return {"host": host, "skipped": True}
+
     def script(entry):
         interp, f = entry
         env = dict(os.environ, **spec["env"])
