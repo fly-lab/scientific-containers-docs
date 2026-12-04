@@ -124,6 +124,10 @@
       "frozen_sha256": "4573e499322f1fdb0be3e944be145cd0b5db0b79f470a7d85632e6920841ddbe",
       "release_note_sha256": "64dbe75d943b176f93be4b0dc438a7d1fc59ef485a14f4d1d285c7e1637a77de"
     },
+    "catalog/ledger/gromacs-cuda/2026.4-cuda12.9.1-auto-r1+doc5.yaml": {
+      "frozen_sha256": "cca4e03fc94c2c302d5647e2663e5dd41ec3f2a15d5149d0ad606434158d1c75",
+      "release_note_sha256": "dedbe4023af3a951d7826cb11bb9a0605a1c7e2d081b79e83546589fb2483295"
+    },
     "catalog/ledger/gromacs-cuda/2026.4-cuda12.9.1-auto-r1.yaml": {
       "frozen_sha256": "953e7a0f72992b0f8aaa0984af417823f71fb526d28004bebc5c131ae6c1248d",
       "release_note_sha256": "360ac919aaeb0d22fe3cb11f2229dd67bd296fc4dec518d0ef230877d1453f30"
