@@ -13,11 +13,13 @@ def run() -> int:
     for f in sorted((CATALOG / "ledger").glob("*/*.yaml")):
         e = load_yaml(f)
         ent.setdefault(e["line"], {})[int(e.get("doc_revision", 1))] = e
-    rows2, rows3 = [], []
+    rows2, rows3, rows4 = [], [], []
     for l in lines():
         d = ent.get(l["id"], {})
         if 1 in d and 2 in d:
             rows2.append(f"| {l['id']} | `{l['tag']}` | {link(d[1]['zenodo']['version_doi'])} | {link(d[2]['zenodo']['version_doi'])} | {link(d[max(d)]['zenodo']['concept_doi'])} |")
+        if 3 in d and 4 in d:
+            rows4.append(f"| {l['id']} | `{l['tag']}` | {link(d[3]['zenodo']['version_doi'])} | {link(d[4]['zenodo']['version_doi'])} |")
         if 2 in d and 3 in d:
             rows3.append(f"| {l['id']} | `{l['tag']}` | {link(d[2]['zenodo']['version_doi'])} | {link(d[3]['zenodo']['version_doi'])} |")
     text = """# Errata
@@ -45,6 +47,15 @@ The five GPU images received a further documentation revision (`<tag>+doc3`; sam
 | Image line | Tag | Previous version DOI (superseded) | Version DOI with GPU environment record |
 | --- | --- | --- | --- |
 """ + "\n".join(rows3) + "\n"
+    if rows4:
+        text += """
+## GPU environment records for six GPUs (documentation revision 4, 4 December 2026)
+
+The `gpu-environment.json` of the five GPU images was extended from one tested GPU to **six** (Tesla T4, NVIDIA L4, A100 40 GB, RTX 3060, H100 and B200, compute capability 7.5 to 10.0; the Modal runs used driver 620.70.06, the local RTX 3060 driver 621.24), and the GPU section of each manual lists all hosts. The note on Blackwell GPUs in the free-energy manual was corrected: the data-centre B200 passed, consumer Blackwell (RTX 50 series) was not tested. Use the newest version DOI:
+
+| Image line | Tag | Previous version DOI (superseded) | Newest version DOI (six GPUs) |
+| --- | --- | --- | --- |
+""" + "\n".join(rows4) + "\n"
     (DOCS / "errata.md").write_text(text, encoding="utf-8")
-    print(f"errata: {len(rows2)} revision-2 rows, {len(rows3)} revision-3 rows")
+    print(f"errata: {len(rows2)} revision-2 rows, {len(rows3)} revision-3 rows, {len(rows4)} revision-4 rows")
     return 0
