@@ -64,7 +64,7 @@ The `gpu-environment.json` of the five GPU images was extended from one tested G
         text += """
 ## GROMACS speed benchmark and extended validation (documentation revision 5, 4 December 2026)
 
-`gromacs-cuda` received ns/day benchmarks on six GPUs, `gromacs-cpu` a CPU baseline, and `esm` the SHA-256 checksums of the ESM-2 weights used (see the [GPU validation page](gpu-validation.md)). Same images and digests. `gromacs-cuda` (revision 6) and `gromacs-cpu` (revision 4) were re-measured on an idle local GPU the same day, and `gromacs-cuda` (revision 7) also received the benchmark of several simultaneous runs on one GPU; use the newest version DOI:
+`gromacs-cuda` received ns/day benchmarks on six GPUs, `gromacs-cpu` a CPU baseline, and `esm` the SHA-256 checksums of the ESM-2 weights used (see the [GPU validation page](gpu-validation.md)). Same images and digests. `gromacs-cuda` (revision 6) and `gromacs-cpu` (revision 4) were re-measured on an idle local GPU the same day, and `gromacs-cuda` (revision 7) also received the benchmark of several simultaneous runs on one GPU. **Revision 7 contained wrong multi-run claims** (gains of up to 1.8x on Modal and 3.2x locally: the baseline was a 2-thread run and the local GPU was shared with another job). `gromacs-cuda` revision 8 (4 December 2026) corrects them (the baseline is one run with 8 threads), adds NVIDIA MPS, the thread sweep, and eight GPU models; do not use the revision 7 multi-run numbers; use the newest version DOI:
 
 | Image line | Tag | Previous version DOI (superseded) | Newest version DOI |
 | --- | --- | --- | --- |
