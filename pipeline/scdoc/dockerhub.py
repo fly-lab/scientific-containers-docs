@@ -53,11 +53,12 @@ def render(repo: str, *, include_pending: bool) -> tuple[str, str, int]:
         if e["line"] in GPU_LINES:
             gr = gpu_results(e["line"])
             if gr:
-                h = gr[0]["host"]
                 m = re.search(r"cuda(\d+(?:\.\d+)*)", e["tag"])
+                gpus = ", ".join(f"{x['host']['gpu_name'].replace('NVIDIA ', '').replace('GeForce ', '')} ({x['host']['compute_capability']})" for x in gr)
+                drivers = sorted({x["host"]["driver_version"] for x in gr})
                 for r in rows:
                     if r["tag"] == e["tag"]:
-                        r["gpu_info"] = f"CUDA runtime {m.group(1) if m else 'see manual'} in the image; tested on {h['gpu_name']} (compute capability {h['compute_capability']}), driver {h['driver_version']}, {gr[0]['provider']['runtime']}"
+                        r["gpu_info"] = f"CUDA runtime {m.group(1) if m else 'see manual'} in the image; CPU-vs-GPU comparison run on {gpus}; drivers {', '.join(drivers)}"
     if include_pending:
         have = {(e["line"], e["tag"]) for e in entries}
         for l in ls:

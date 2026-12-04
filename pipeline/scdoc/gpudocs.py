@@ -15,7 +15,8 @@ def g(x, n=3):
 
 
 def results(line_id: str) -> list[dict]:
-    return [json.loads(f.read_text()) for f in sorted((CATALOG / "gpu-validation" / line_id).glob("*.json"))]
+    rs = [json.loads(f.read_text()) for f in sorted((CATALOG / "gpu-validation" / line_id).glob("*.json"))]
+    return sorted(rs, key=lambda r: (float(r["host"]["compute_capability"]), r["host"]["gpu_name"]))
 
 
 def host_row(r: dict) -> str:
