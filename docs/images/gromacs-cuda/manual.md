@@ -127,62 +127,35 @@ The release pipeline additionally runs a 20-step water-box simulation as the ima
 <!-- BEGIN gpu -->
 ### GPU environment and CPU-vs-GPU comparison
 
-The CUDA runtime is inside the image; the **NVIDIA driver and the GPU are outside it** and are listed here for the tests that were actually run. Full matrix: [GPU validation and reproducibility](../../gpu-validation.md).
+The CUDA runtime is inside the image; the **NVIDIA driver and the GPU are outside it**. Common facts of the image:
 
-**Tested host** (2026-12-04): Tesla T4 (compute capability 7.5, 15 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type T4), Docker engine n/a.
+- CUDA runtime 12.90, compiler NVIDIA 12.9.86, GPU FFT library cuFFT, precision mixed
+- Compiled GPU architectures: 50;60;70;75;80;86;89;90;100;120;120-virtual
 
-- Image: CUDA runtime 12.90, compiler NVIDIA 12.9.86, CUDA driver reported by GROMACS 13.50 (the host's), GPU FFT cuFFT, precision mixed, compiled architectures 50;60;70;75;80;86;89;90;100;120;120-virtual
-- Comparison: SPC/TIP3P-type water box, 3 nm cube (spc216 solvated), amber99sb, PME, 2 fs, v-rescale 300 K.
-- Comparison: One frame (same coordinates, `-rerun`): potential energy CPU -35112.41 and GPU -35112.44 kJ/mol (relative difference 8.9e-07); force RMS difference 2.2e-06 of the force RMS (1.02e+03 kJ/mol/nm).
-- Comparison: Average potential over 5000 steps, 3 seeds each: CPU -35003 ± 31 kJ/mol, GPU -35065 ± 10 kJ/mol (standard errors); difference of means -62 kJ/mol.
-- Comparison: GPU run-to-run: the same input run three times on the GPU ended with potential energies spread over 32 kJ/mol: GPU trajectories are not bitwise reproducible, only their statistics are comparable.
+Tested on 6 GPUs (compute capability 7.5 to 10.0); drivers 620.70.06, 621.24. Results on a CPU and a GPU agree within the differences below; they are not bitwise identical. Full matrix, tolerances and minimum drivers: [GPU validation and reproducibility](../../gpu-validation.md).
 
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
-**Tested host** (2026-12-04): NVIDIA A100-SXM4-40GB (compute capability 8.0, 40 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type A100-40GB), Docker engine n/a.
+| GPU | Compute capability | Driver | Result (CPU vs GPU) |
+| --- | --- | --- | --- |
+| Tesla T4 | 7.5 | 620.70.06 | force RMS diff 2.2e-06; energy diff 8.9e-07; mean potential CPU -35003 ± 31, GPU -35065 ± 10 kJ/mol |
+| A100-SXM4-40GB | 8.0 | 620.70.06 | force RMS diff 2.4e-06; energy diff 2.2e-06; mean potential CPU -35018 ± 37, GPU -35044 ± 58 kJ/mol |
+| RTX 3060 | 8.6 | 621.24 | force RMS diff 1.9e-06; energy diff 5.1e-06; mean potential CPU -35000 ± 19, GPU -35012 ± 20 kJ/mol |
+| L4 | 8.9 | 620.70.06 | force RMS diff 2.2e-06; energy diff 3.0e-06; mean potential CPU -35059 ± 44, GPU -35045 ± 63 kJ/mol |
+| H100 80GB HBM3 | 9.0 | 620.70.06 | force RMS diff 2e-06; energy diff 1.7e-06; mean potential CPU -34993 ± 14, GPU -35027 ± 9 kJ/mol |
+| B200 | 10.0 | 620.70.06 | force RMS diff 2.1e-06; energy diff 2.2e-06; mean potential CPU -35076 ± 12, GPU -35027 ± 24 kJ/mol |
 
-- Image: CUDA runtime 12.90, compiler NVIDIA 12.9.86, CUDA driver reported by GROMACS 13.50 (the host's), GPU FFT cuFFT, precision mixed, compiled architectures 50;60;70;75;80;86;89;90;100;120;120-virtual
-- Comparison: SPC/TIP3P-type water box, 3 nm cube (spc216 solvated), amber99sb, PME, 2 fs, v-rescale 300 K.
-- Comparison: One frame (same coordinates, `-rerun`): potential energy CPU -35060.22 and GPU -35060.14 kJ/mol (relative difference 2.2e-06); force RMS difference 2.44e-06 of the force RMS (1.01e+03 kJ/mol/nm).
-- Comparison: Average potential over 5000 steps, 3 seeds each: CPU -35018 ± 37 kJ/mol, GPU -35044 ± 58 kJ/mol (standard errors); difference of means -27 kJ/mol.
-- Comparison: GPU run-to-run: the same input run three times on the GPU ended with potential energies spread over 84 kJ/mol: GPU trajectories are not bitwise reproducible, only their statistics are comparable.
-
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
-**Tested host** (2026-12-04): NVIDIA GeForce RTX 3060 (compute capability 8.6, 12 GB), driver 621.24 (maximum CUDA supported by the driver: 13.5), Docker Desktop with WSL2, Docker engine 29.3.1.
-
-- Image: CUDA runtime 12.90, compiler NVIDIA 12.9.86, CUDA driver reported by GROMACS 13.50 (the host's), GPU FFT cuFFT, precision mixed, compiled architectures 50;60;70;75;80;86;89;90;100;120;120-virtual
-- Comparison: SPC/TIP3P-type water box, 3 nm cube (spc216 solvated), amber99sb, PME, 2 fs, v-rescale 300 K.
-- Comparison: One frame (same coordinates, `-rerun`): potential energy CPU -35286.56 and GPU -35286.38 kJ/mol (relative difference 5.1e-06); force RMS difference 1.92e-06 of the force RMS (1.02e+03 kJ/mol/nm).
-- Comparison: Average potential over 5000 steps, 3 seeds each: CPU -35000 ± 19 kJ/mol, GPU -35012 ± 20 kJ/mol (standard errors); difference of means -12 kJ/mol.
-- Comparison: GPU run-to-run: the same input run three times on the GPU ended with potential energies spread over 377 kJ/mol: GPU trajectories are not bitwise reproducible, only their statistics are comparable.
-
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
-**Tested host** (2026-12-04): NVIDIA L4 (compute capability 8.9, 22 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type L4), Docker engine n/a.
-
-- Image: CUDA runtime 12.90, compiler NVIDIA 12.9.86, CUDA driver reported by GROMACS 13.50 (the host's), GPU FFT cuFFT, precision mixed, compiled architectures 50;60;70;75;80;86;89;90;100;120;120-virtual
-- Comparison: SPC/TIP3P-type water box, 3 nm cube (spc216 solvated), amber99sb, PME, 2 fs, v-rescale 300 K.
-- Comparison: One frame (same coordinates, `-rerun`): potential energy CPU -34904.69 and GPU -34904.58 kJ/mol (relative difference 3.0e-06); force RMS difference 2.16e-06 of the force RMS (1.01e+03 kJ/mol/nm).
-- Comparison: Average potential over 5000 steps, 3 seeds each: CPU -35059 ± 44 kJ/mol, GPU -35045 ± 63 kJ/mol (standard errors); difference of means 14 kJ/mol.
-- Comparison: GPU run-to-run: the same input run three times on the GPU ended with potential energies spread over 466 kJ/mol: GPU trajectories are not bitwise reproducible, only their statistics are comparable.
-
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
-**Tested host** (2026-12-04): NVIDIA H100 80GB HBM3 (compute capability 9.0, 79 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type H100), Docker engine n/a.
-
-- Image: CUDA runtime 12.90, compiler NVIDIA 12.9.86, CUDA driver reported by GROMACS 13.50 (the host's), GPU FFT cuFFT, precision mixed, compiled architectures 50;60;70;75;80;86;89;90;100;120;120-virtual
-- Comparison: SPC/TIP3P-type water box, 3 nm cube (spc216 solvated), amber99sb, PME, 2 fs, v-rescale 300 K.
-- Comparison: One frame (same coordinates, `-rerun`): potential energy CPU -35292.12 and GPU -35292.07 kJ/mol (relative difference 1.7e-06); force RMS difference 2.04e-06 of the force RMS (1.01e+03 kJ/mol/nm).
-- Comparison: Average potential over 5000 steps, 3 seeds each: CPU -34993 ± 14 kJ/mol, GPU -35027 ± 9 kJ/mol (standard errors); difference of means -33 kJ/mol.
-- Comparison: GPU run-to-run: the same input run three times on the GPU ended with potential energies spread over 225 kJ/mol: GPU trajectories are not bitwise reproducible, only their statistics are comparable.
-
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
-**Tested host** (2026-12-04): NVIDIA B200 (compute capability 10.0, 179 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type B200), Docker engine n/a.
-
-- Image: CUDA runtime 12.90, compiler NVIDIA 12.9.86, CUDA driver reported by GROMACS 13.50 (the host's), GPU FFT cuFFT, precision mixed, compiled architectures 50;60;70;75;80;86;89;90;100;120;120-virtual
-- Comparison: SPC/TIP3P-type water box, 3 nm cube (spc216 solvated), amber99sb, PME, 2 fs, v-rescale 300 K.
-- Comparison: One frame (same coordinates, `-rerun`): potential energy CPU -35286.66 and GPU -35286.59 kJ/mol (relative difference 2.2e-06); force RMS difference 2.13e-06 of the force RMS (1.03e+03 kJ/mol/nm).
-- Comparison: Average potential over 5000 steps, 3 seeds each: CPU -35076 ± 12 kJ/mol, GPU -35027 ± 24 kJ/mol (standard errors); difference of means 49 kJ/mol.
-- Comparison: GPU run-to-run: the same input run three times on the GPU ended with potential energies spread over 162 kJ/mol: GPU trajectories are not bitwise reproducible, only their statistics are comparable.
-
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
+Speed (ns/day, median, higher is faster) on the tested hosts; see the GPU validation page for the conditions.
+| GPU (compute capability) | S 3 nm water (2 k atoms) | M 6 nm water (21 k atoms) | L 10 nm water (98 k atoms) | XL 15 nm water (325 k atoms) | P trypsin 3PTB (36 k atoms) |
+| --- | --- | --- | --- | --- | --- |
+| Tesla T4 (7.5; modal) | A 2146 / B 2134 / C 2125 | A 417 / B 414 / C 412 | A 104 / B 103 / C 103 | A 30 / B 30 / C 30 | A 260 / B 268 / C 261 |
+| A100-SXM4-40GB (8.0; modal) | A 2022* / B 2017 / C 1994* | A 842 / B 835 / C 829 | A 348 / B 350 / C 353 | A 107 / B 107 / C 108 | A 627 / B 613 / C 607* |
+| RTX 3060 (8.6; local) | A 113* / B 127* / C 129* | A 81* / B 102 / C 103* | A 57* / B 57* / C 58* | A 18* / B 19* / C 19* | A 108* / B 111 / C 84* |
+| L4 (8.9; modal) | A 2239 / B 2166* / C 2030* | A 744 / B 738 / C 740 | A 225 / B 225 / C 224 | A 66 / B 66 / C 66 | A 464 / B 478 / C 462 |
+| H100 80GB HBM3 (9.0; modal) | A 2680* / B 2687 / C 2695* | A 1100 / B 1116 / C 1112* | A 458* / B 478 / C 473 | A 161 / B 161 / C 158* | A 920* / B 786* / C 945* |
+| B200 (10.0; modal) | A 3435 / B 3408 / C 3355 | A 1430 / B 1412* / C 1437 | A 610 / B 615 / C 598 | A 209 / B 209 / C 211 | A 1182* / B 1065* / C 1195* |
+| Host | S | M | P |
+| --- | --- | --- | --- |
+| local (Docker Desktop with WSL2; 13th Gen Intel(R) Core(TM) i7-13700) | 409* | 68* | 38* |
+| modal (Modal container (CPU only; 8 vCPUs requested); model hidden by the sandbox; 8 vCPUs and 16 GiB requested) | 328* | 65* | 40* |
 <!-- END gpu -->
 
 ## 10. Reproducibility checklist for a paper

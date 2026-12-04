@@ -100,44 +100,23 @@ The release pipeline additionally ran the image's smoke test as the image user a
 <!-- BEGIN gpu -->
 ### GPU environment and CPU-vs-GPU comparison
 
-The CUDA runtime is inside the image; the **NVIDIA driver and the GPU are outside it** and are listed here for the tests that were actually run. Full matrix: [GPU validation and reproducibility](../../gpu-validation.md).
+The CUDA runtime is inside the image; the **NVIDIA driver and the GPU are outside it**. Common facts of the image:
 
-**Tested host** (2026-12-04): Tesla T4 (compute capability 7.5, 15 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type T4), Docker engine n/a.
+- PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2)
+- Compiled GPU architectures of PyTorch: sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
+- facebook/esm2_t12_35M_UR50D revision `6fbf070e65b0b7291e7bbcd451118c216cff79d8`, `model.safetensors` SHA-256 `e35647818e0e064351d4531ed480d225a002567b4b2b93ad3a9246d753150fc0`
+- facebook/esm2_t33_650M_UR50D revision `08e4846e537177426273712802403f7ba8261b6c`, `model.safetensors` SHA-256 `a08adabb949fa67ad3c14b509d04fd60368b35007b0095e3358f81200c4f4db0`
 
-- Image: PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2), compiled architectures sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
-- Comparison: ESM-2 last-layer embeddings in float32 (TF32 off), 5 sequences, CPU vs GPU: esm2_t12_35M_UR50D: max absolute difference 3.34e-06 (embedding values up to 6.7), minimum cosine similarity per token 0.9999995; esm2_t33_650M_UR50D: max absolute difference 1.72e-05 (embedding values up to 9.3), minimum cosine similarity per token 0.9999996.
+Tested on 6 GPUs (compute capability 7.5 to 10.0); drivers 620.70.06, 621.24. Results on a CPU and a GPU agree within the differences below; they are not bitwise identical. Full matrix, tolerances and minimum drivers: [GPU validation and reproducibility](../../gpu-validation.md).
 
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
-**Tested host** (2026-12-04): NVIDIA A100-SXM4-40GB (compute capability 8.0, 40 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type A100-40GB), Docker engine n/a.
-
-- Image: PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2), compiled architectures sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
-- Comparison: ESM-2 last-layer embeddings in float32 (TF32 off), 5 sequences, CPU vs GPU: esm2_t12_35M_UR50D: max absolute difference 3.34e-06 (embedding values up to 6.7), minimum cosine similarity per token 0.9999996; esm2_t33_650M_UR50D: max absolute difference 1.43e-05 (embedding values up to 9.3), minimum cosine similarity per token 0.9999996.
-
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
-**Tested host** (2026-12-04): NVIDIA GeForce RTX 3060 (compute capability 8.6, 12 GB), driver 621.24 (maximum CUDA supported by the driver: 13.5), Docker Desktop with WSL2, Docker engine 29.3.1.
-
-- Image: PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2), compiled architectures sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
-- Comparison: ESM-2 last-layer embeddings in float32 (TF32 off), 5 sequences, CPU vs GPU: esm2_t12_35M_UR50D: max absolute difference 3.34e-06 (embedding values up to 6.7), minimum cosine similarity per token 0.9999995; esm2_t33_650M_UR50D: max absolute difference 1.03e-05 (embedding values up to 9.3), minimum cosine similarity per token 0.9999997.
-
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
-**Tested host** (2026-12-04): NVIDIA L4 (compute capability 8.9, 22 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type L4), Docker engine n/a.
-
-- Image: PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2), compiled architectures sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
-- Comparison: ESM-2 last-layer embeddings in float32 (TF32 off), 5 sequences, CPU vs GPU: esm2_t12_35M_UR50D: max absolute difference 3.81e-06 (embedding values up to 6.7), minimum cosine similarity per token 0.9999995; esm2_t33_650M_UR50D: max absolute difference 2.43e-05 (embedding values up to 9.3), minimum cosine similarity per token 0.9999996.
-
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
-**Tested host** (2026-12-04): NVIDIA H100 80GB HBM3 (compute capability 9.0, 79 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type H100), Docker engine n/a.
-
-- Image: PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2), compiled architectures sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
-- Comparison: ESM-2 last-layer embeddings in float32 (TF32 off), 5 sequences, CPU vs GPU: esm2_t12_35M_UR50D: max absolute difference 4.77e-06 (embedding values up to 6.7), minimum cosine similarity per token 0.9999995; esm2_t33_650M_UR50D: max absolute difference 2.93e-05 (embedding values up to 9.3), minimum cosine similarity per token 0.9999996.
-
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
-**Tested host** (2026-12-04): NVIDIA B200 (compute capability 10.0, 179 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type B200), Docker engine n/a.
-
-- Image: PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2), compiled architectures sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
-- Comparison: ESM-2 last-layer embeddings in float32 (TF32 off), 5 sequences, CPU vs GPU: esm2_t12_35M_UR50D: max absolute difference 3.81e-06 (embedding values up to 6.7), minimum cosine similarity per token 0.9999995; esm2_t33_650M_UR50D: max absolute difference 3.29e-05 (embedding values up to 9.3), minimum cosine similarity per token 0.9999996.
-
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
+| GPU | Compute capability | Driver | Result (CPU vs GPU) |
+| --- | --- | --- | --- |
+| Tesla T4 | 7.5 | 620.70.06 | t12: max diff 3.3e-06, min cosine 0.9999995; t33: max diff 1.7e-05, min cosine 0.9999996 |
+| A100-SXM4-40GB | 8.0 | 620.70.06 | t12: max diff 3.3e-06, min cosine 0.9999996; t33: max diff 1.4e-05, min cosine 0.9999996 |
+| RTX 3060 | 8.6 | 621.24 | t12: max diff 3.3e-06, min cosine 0.9999995; t33: max diff 1e-05, min cosine 0.9999997 |
+| L4 | 8.9 | 620.70.06 | t12: max diff 3.8e-06, min cosine 0.9999995; t33: max diff 2.4e-05, min cosine 0.9999996 |
+| H100 80GB HBM3 | 9.0 | 620.70.06 | t12: max diff 4.8e-06, min cosine 0.9999995; t33: max diff 2.9e-05, min cosine 0.9999996 |
+| B200 | 10.0 | 620.70.06 | t12: max diff 3.8e-06, min cosine 0.9999995; t33: max diff 3.3e-05, min cosine 0.9999996 |
 <!-- END gpu -->
 
 ## 10. Reproducibility checklist for a paper

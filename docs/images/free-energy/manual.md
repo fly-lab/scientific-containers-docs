@@ -97,62 +97,20 @@ The release pipeline additionally ran the image's smoke test as the image user a
 <!-- BEGIN gpu -->
 ### GPU environment and CPU-vs-GPU comparison
 
-The CUDA runtime is inside the image; the **NVIDIA driver and the GPU are outside it** and are listed here for the tests that were actually run. Full matrix: [GPU validation and reproducibility](../../gpu-validation.md).
+The CUDA runtime is inside the image; the **NVIDIA driver and the GPU are outside it**. Common facts of the image:
 
-**Tested host** (2026-12-04): Tesla T4 (compute capability 7.5, 15 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type T4), Docker engine n/a.
+- OpenMM 8.2.0.dev-5377094, platforms Reference, CPU, CUDA, CUDA default precision single (modes tested: single, mixed, double)
 
-- Image: OpenMM 8.2.0.dev-5377094, platforms Reference, CPU, CUDA, CUDA default precision single
-- Comparison: TIP3P water box, 1503 particles, PME, cutoff 0.9 nm; energy -1606.997 kJ/mol on the Reference platform.
-- Comparison: Force RMS difference relative to Reference (RMS force 1.11e+04 kJ/mol/nm): CPU 6.44e-06, CUDA_single 6.97e-06, CUDA_mixed 6.97e-06, CUDA_double 5.08e-06.
-- Comparison: Energy relative difference to Reference: CPU 3.0e-05, CUDA_single 5.2e-05, CUDA_mixed 5.1e-05, CUDA_double 2.8e-05.
-- Comparison: CUDA mixed precision repeated on the same input: energy differs by 4.85e-05 kJ/mol, largest force component by 0.000175 kJ/mol/nm.
+Tested on 6 GPUs (compute capability 7.5 to 10.0); drivers 620.70.06, 621.24. Results on a CPU and a GPU agree within the differences below; they are not bitwise identical. Full matrix, tolerances and minimum drivers: [GPU validation and reproducibility](../../gpu-validation.md).
 
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
-**Tested host** (2026-12-04): NVIDIA A100-SXM4-40GB (compute capability 8.0, 40 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type A100-40GB), Docker engine n/a.
-
-- Image: OpenMM 8.2.0.dev-5377094, platforms Reference, CPU, CUDA, CUDA default precision single
-- Comparison: TIP3P water box, 1503 particles, PME, cutoff 0.9 nm; energy -1606.997 kJ/mol on the Reference platform.
-- Comparison: Force RMS difference relative to Reference (RMS force 1.11e+04 kJ/mol/nm): CPU 6.44e-06, CUDA_single 6.97e-06, CUDA_mixed 6.97e-06, CUDA_double 5.08e-06.
-- Comparison: Energy relative difference to Reference: CPU 3.0e-05, CUDA_single 5.4e-05, CUDA_mixed 5.1e-05, CUDA_double 2.8e-05.
-- Comparison: CUDA mixed precision repeated on the same input: energy differs by 5.37e-05 kJ/mol, largest force component by 0.000183 kJ/mol/nm.
-
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
-**Tested host** (2026-12-04): NVIDIA GeForce RTX 3060 (compute capability 8.6, 12 GB), driver 621.24 (maximum CUDA supported by the driver: 13.5), Docker Desktop with WSL2, Docker engine 29.3.1.
-
-- Image: OpenMM 8.2.0.dev-5377094, platforms Reference, CPU, CUDA, CUDA default precision single
-- Comparison: TIP3P water box, 1503 particles, PME, cutoff 0.9 nm; energy -1606.997 kJ/mol on the Reference platform.
-- Comparison: Force RMS difference relative to Reference (RMS force 1.11e+04 kJ/mol/nm): CPU 6.43e-06, CUDA_single 6.97e-06, CUDA_mixed 6.97e-06, CUDA_double 5.08e-06.
-- Comparison: Energy relative difference to Reference: CPU 3.0e-05, CUDA_single 5.2e-05, CUDA_mixed 5.1e-05, CUDA_double 2.8e-05.
-- Comparison: CUDA mixed precision repeated on the same input: energy differs by 1.46e-06 kJ/mol, largest force component by 0.000259 kJ/mol/nm.
-
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
-**Tested host** (2026-12-04): NVIDIA L4 (compute capability 8.9, 22 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type L4), Docker engine n/a.
-
-- Image: OpenMM 8.2.0.dev-5377094, platforms Reference, CPU, CUDA, CUDA default precision single
-- Comparison: TIP3P water box, 1503 particles, PME, cutoff 0.9 nm; energy -1606.997 kJ/mol on the Reference platform.
-- Comparison: Force RMS difference relative to Reference (RMS force 1.11e+04 kJ/mol/nm): CPU 6.46e-06, CUDA_single 6.97e-06, CUDA_mixed 6.97e-06, CUDA_double 5.08e-06.
-- Comparison: Energy relative difference to Reference: CPU 3.0e-05, CUDA_single 5.2e-05, CUDA_mixed 5.1e-05, CUDA_double 2.8e-05.
-- Comparison: CUDA mixed precision repeated on the same input: energy differs by -3.1e-05 kJ/mol, largest force component by 0.000183 kJ/mol/nm.
-
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
-**Tested host** (2026-12-04): NVIDIA H100 80GB HBM3 (compute capability 9.0, 79 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type H100), Docker engine n/a.
-
-- Image: OpenMM 8.2.0.dev-5377094, platforms Reference, CPU, CUDA, CUDA default precision single
-- Comparison: TIP3P water box, 1503 particles, PME, cutoff 0.9 nm; energy -1606.997 kJ/mol on the Reference platform.
-- Comparison: Force RMS difference relative to Reference (RMS force 1.11e+04 kJ/mol/nm): CPU 6.45e-06, CUDA_single 6.97e-06, CUDA_mixed 6.97e-06, CUDA_double 5.08e-06.
-- Comparison: Energy relative difference to Reference: CPU 3.0e-05, CUDA_single 5.0e-05, CUDA_mixed 5.1e-05, CUDA_double 2.8e-05.
-- Comparison: CUDA mixed precision repeated on the same input: energy differs by 5.67e-06 kJ/mol, largest force component by 0.000168 kJ/mol/nm.
-
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
-**Tested host** (2026-12-04): NVIDIA B200 (compute capability 10.0, 179 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type B200), Docker engine n/a.
-
-- Image: OpenMM 8.2.0.dev-5377094, platforms Reference, CPU, CUDA, CUDA default precision single
-- Comparison: TIP3P water box, 1503 particles, PME, cutoff 0.9 nm; energy -1606.997 kJ/mol on the Reference platform.
-- Comparison: Force RMS difference relative to Reference (RMS force 1.11e+04 kJ/mol/nm): CPU 6.44e-06, CUDA_single 6.97e-06, CUDA_mixed 6.97e-06, CUDA_double 5.08e-06.
-- Comparison: Energy relative difference to Reference: CPU 3.0e-05, CUDA_single 5.3e-05, CUDA_mixed 5.1e-05, CUDA_double 2.8e-05.
-- Comparison: CUDA mixed precision repeated on the same input: energy differs by -3.78e-05 kJ/mol, largest force component by 0.000153 kJ/mol/nm.
-
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
+| GPU | Compute capability | Driver | Result (CPU vs GPU) |
+| --- | --- | --- | --- |
+| Tesla T4 | 7.5 | 620.70.06 | force RMS diff vs Reference: CPU 6.4e-06, CUDA single 7e-06, CUDA mixed 7e-06, CUDA double 5.1e-06 |
+| A100-SXM4-40GB | 8.0 | 620.70.06 | force RMS diff vs Reference: CPU 6.4e-06, CUDA single 7e-06, CUDA mixed 7e-06, CUDA double 5.1e-06 |
+| RTX 3060 | 8.6 | 621.24 | force RMS diff vs Reference: CPU 6.4e-06, CUDA single 7e-06, CUDA mixed 7e-06, CUDA double 5.1e-06 |
+| L4 | 8.9 | 620.70.06 | force RMS diff vs Reference: CPU 6.5e-06, CUDA single 7e-06, CUDA mixed 7e-06, CUDA double 5.1e-06 |
+| H100 80GB HBM3 | 9.0 | 620.70.06 | force RMS diff vs Reference: CPU 6.4e-06, CUDA single 7e-06, CUDA mixed 7e-06, CUDA double 5.1e-06 |
+| B200 | 10.0 | 620.70.06 | force RMS diff vs Reference: CPU 6.4e-06, CUDA single 7e-06, CUDA mixed 7e-06, CUDA double 5.1e-06 |
 <!-- END gpu -->
 
 ## 10. Reproducibility checklist for a paper

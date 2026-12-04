@@ -95,44 +95,21 @@ The release pipeline additionally ran the image's smoke test as the image user a
 <!-- BEGIN gpu -->
 ### GPU environment and CPU-vs-GPU comparison
 
-The CUDA runtime is inside the image; the **NVIDIA driver and the GPU are outside it** and are listed here for the tests that were actually run. Full matrix: [GPU validation and reproducibility](../../gpu-validation.md).
+The CUDA runtime is inside the image; the **NVIDIA driver and the GPU are outside it**. Common facts of the image:
 
-**Tested host** (2026-12-04): Tesla T4 (compute capability 7.5, 15 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type T4), Docker engine n/a.
+- PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2)
+- Compiled GPU architectures of PyTorch: sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
 
-- Image: PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2), compiled architectures sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
-- Comparison: ADMET-AI predictions for 10 molecules and 41 endpoints, CPU (cpu) vs GPU (cuda): maximum absolute difference 1.53e-05, mean 2.66e-07.
+Tested on 6 GPUs (compute capability 7.5 to 10.0); drivers 620.70.06, 621.24. Results on a CPU and a GPU agree within the differences below; they are not bitwise identical. Full matrix, tolerances and minimum drivers: [GPU validation and reproducibility](../../gpu-validation.md).
 
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
-**Tested host** (2026-12-04): NVIDIA A100-SXM4-40GB (compute capability 8.0, 40 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type A100-40GB), Docker engine n/a.
-
-- Image: PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2), compiled architectures sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
-- Comparison: ADMET-AI predictions for 10 molecules and 41 endpoints, CPU (cpu) vs GPU (cuda): maximum absolute difference 3.05e-05, mean 4.29e-07.
-
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
-**Tested host** (2026-12-04): NVIDIA GeForce RTX 3060 (compute capability 8.6, 12 GB), driver 621.24 (maximum CUDA supported by the driver: 13.5), Docker Desktop with WSL2, Docker engine 29.3.1.
-
-- Image: PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2), compiled architectures sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
-- Comparison: ADMET-AI predictions for 10 molecules and 41 endpoints, CPU (cpu) vs GPU (cuda): maximum absolute difference 1.53e-05, mean 3.22e-07.
-
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
-**Tested host** (2026-12-04): NVIDIA L4 (compute capability 8.9, 22 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type L4), Docker engine n/a.
-
-- Image: PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2), compiled architectures sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
-- Comparison: ADMET-AI predictions for 10 molecules and 41 endpoints, CPU (cpu) vs GPU (cuda): maximum absolute difference 1.53e-05, mean 2.31e-07.
-
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
-**Tested host** (2026-12-04): NVIDIA H100 80GB HBM3 (compute capability 9.0, 79 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type H100), Docker engine n/a.
-
-- Image: PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2), compiled architectures sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
-- Comparison: ADMET-AI predictions for 10 molecules and 41 endpoints, CPU (cpu) vs GPU (cuda): maximum absolute difference 1.53e-05, mean 2.75e-07.
-
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
-**Tested host** (2026-12-04): NVIDIA B200 (compute capability 10.0, 179 GB), driver 620.70.06 (maximum CUDA supported by the driver: 13.5), Modal container (GPU type B200), Docker engine n/a.
-
-- Image: PyTorch 2.8.0+cu128 (CUDA build 12.8, cuDNN 9.10.2), compiled architectures sm_70, sm_75, sm_80, sm_86, sm_90, sm_100, sm_120
-- Comparison: ADMET-AI predictions for 10 molecules and 41 endpoints, CPU (cpu) vs GPU (cuda): maximum absolute difference 1.53e-05, mean 2.37e-07.
-
-Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical.
+| GPU | Compute capability | Driver | Result (CPU vs GPU) |
+| --- | --- | --- | --- |
+| Tesla T4 | 7.5 | 620.70.06 | max abs diff 1.5e-05, mean 2.7e-07 (10 molecules, 41 endpoints) |
+| A100-SXM4-40GB | 8.0 | 620.70.06 | max abs diff 3.1e-05, mean 4.3e-07 (10 molecules, 41 endpoints) |
+| RTX 3060 | 8.6 | 621.24 | max abs diff 1.5e-05, mean 3.2e-07 (10 molecules, 41 endpoints) |
+| L4 | 8.9 | 620.70.06 | max abs diff 1.5e-05, mean 2.3e-07 (10 molecules, 41 endpoints) |
+| H100 80GB HBM3 | 9.0 | 620.70.06 | max abs diff 1.5e-05, mean 2.8e-07 (10 molecules, 41 endpoints) |
+| B200 | 10.0 | 620.70.06 | max abs diff 1.5e-05, mean 2.4e-07 (10 molecules, 41 endpoints) |
 <!-- END gpu -->
 
 ## 10. Reproducibility checklist for a paper
