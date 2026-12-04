@@ -55,6 +55,70 @@ SAFETY = 1.4          # billed time also includes container start and image load
 DEFAULT_MINUTES = 6   # assumed duration of one run until it was measured (measured so far: 0.3 to 2.2 minutes)
 
 
+def run_bench(line_id: str, gpu: str | None, threads: int = 8) -> str:
+    """GROMACS ns/day benchmark of an image on a Modal GPU (gpu given) or on a CPU-only Modal container (gpu None)."""
+    import modal
+    from . import modal_remote
+    from .gpuenv import BENCH, BENCHDIR
+    ls = {l["id"]: l for l in lines()}
+    line = ls[line_id]
+    b = BENCH[line_id]
+    entries = latest_entries([load_yaml(f) for f in sorted((CATALOG / "ledger").glob("*/*.yaml"))])
+    e = entries[(line_id, line["tag"])]
+    ref = f"{line['repository']}@{e['digest_index']}"
+    amd64 = e["platforms"].get("linux/amd64", e["digest_index"])
+    image = modal.Image.from_registry(ref, add_python="3.12" if line_id in NEEDS_PYTHON or line_id == "gromacs-cpu" else None).entrypoint([]).add_local_dir(str(GPU), "/v").add_local_python_source("scdoc")
+    app = modal.App(f"scdoc-bench-{line_id}")
+    fn = app.function(image=image, gpu=gpu, cpu=float(threads), memory=16384, timeout=3600)(modal_remote.remote_job)
+    spec = {"env": {"BENCH_MODE": b["mode"], "BENCH_THREADS": str(threads)}, "bench": "bench-gromacs.sh"}
+    with modal.enable_output():
+        with app.run():
+            res = fn.remote(spec)
+    host = res["host"]
+    doc = {"schema": "gpu-benchmark/1", "line": line_id, "repository": line["repository"], "tag": line["tag"], "registry_digest_linux_amd64": amd64,
+           "collected": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+           "provider": {"name": "modal", "runtime": f"Modal container ({gpu or 'CPU only'}; {threads} vCPUs requested)"},
+           "host": host, "benchmark": res["benchmark"],
+           "statement": "Short runs on public systems for orientation; ns/day depends on system, settings, CPU, driver and host (shared or virtualised hosts are noisier)."}
+    slug = re.sub(r"[^a-z0-9]+", "-", f"{host['gpu_name']}-modal".lower()).strip("-")
+    out = BENCHDIR / line_id / f"{slug}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    print(f"modal-bench: {line_id} on {host['gpu_name']} -> {out.relative_to(ROOT)}")
+    return str(out)
+
+
+def run_bench_cmd(gpus: list[str], budget: float) -> int:
+    """gpus: Modal GPU names, or the word 'cpu' for a CPU-only container running the CPU image."""
+    import json as j
+    import time
+    env = load_env()
+    for k in ("MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET"):
+        os.environ[k] = env[k]
+    os.environ.setdefault("MODAL_IMAGE_BUILDER_VERSION", "2025.06")
+    spendf = ROOT / "state" / ("modal-bench-spend-" + "-".join(gpus) + ".json")
+    spent = j.loads(spendf.read_text()) if spendf.exists() else {"total_usd": 0.0, "runs": []}
+    for g in gpus:
+        est = (25 / 60) * ((RATE.get(g, 0.0)) + OVERHEAD_PER_H) * SAFETY
+        if spent["total_usd"] + est > budget:
+            print(f"modal-bench: stop before {g}: estimated spend {spent['total_usd']:.2f} + {est:.2f} USD would exceed the budget of {budget:.2f} USD")
+            return 3
+        t0 = time.time()
+        ok = True
+        try:
+            run_bench("gromacs-cpu" if g == "cpu" else "gromacs-cuda", None if g == "cpu" else g)
+        except Exception as exc:
+            ok = False
+            print(f"modal-bench: {g} FAILED: {type(exc).__name__}: {str(exc)[:600]}")
+        minutes = (time.time() - t0) / 60
+        cost = (minutes / 60) * (RATE.get(g, 0.0) + OVERHEAD_PER_H) * SAFETY
+        spent["total_usd"] = round(spent["total_usd"] + cost, 4)
+        spent["runs"].append({"gpu": g, "minutes": round(minutes, 2), "estimated_usd": round(cost, 3), "ok": ok})
+        spendf.write_text(j.dumps(spent, indent=2))
+        print(f"modal-bench: {g}: {minutes:.1f} min, estimated {cost:.2f} USD, running total {spent['total_usd']:.2f} USD (budget {budget:.2f})", flush=True)
+    return 0
+
+
 def run_cmd(line_ids: list[str], gpus: list[str], budget: float = 12.0) -> int:
     import json as j
     import time

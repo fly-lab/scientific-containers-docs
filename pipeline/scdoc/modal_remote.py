@@ -12,9 +12,12 @@ def remote_job(spec: dict) -> dict:
         p = subprocess.run(cmd, capture_output=True, text=True, **kw)
         return (p.stdout or "").strip(), p
 
-    q, _ = sh(["nvidia-smi", "--query-gpu=name,driver_version,compute_cap,memory.total", "--format=csv,noheader,nounits"])
-    name, drv, cc, mem = [x.strip() for x in q.splitlines()[0].split(",")]
-    header, _ = sh(["nvidia-smi"])
+    try:
+        q, _ = sh(["nvidia-smi", "--query-gpu=name,driver_version,compute_cap,memory.total", "--format=csv,noheader,nounits"])
+        name, drv, cc, mem = [x.strip() for x in q.splitlines()[0].split(",")]
+        header, _ = sh(["nvidia-smi"])
+    except (FileNotFoundError, IndexError):
+        name, drv, cc, mem, header = "none (CPU only)", "", "", "0", ""
     cuda_max = smi = ""
     for l in header.splitlines()[:6]:
         m = re.search(r"CUDA (?:UMD )?Version:\s*([0-9.]+)", l)
@@ -39,4 +42,11 @@ def remote_job(spec: dict) -> dict:
                 return j.loads(l)
         raise RuntimeError(f"{f} gave no JSON (exit {p.returncode}): {(p.stdout + p.stderr)[-1200:]}")
 
+    if spec.get("bench"):
+        env = dict(os.environ, **spec["env"])
+        p = subprocess.run(["bash", f"/v/{spec['bench']}"], capture_output=True, text=True, env=env)
+        for l in reversed((p.stdout or "").splitlines()):
+            if l.startswith("{"):
+                return {"host": host, "benchmark": j.loads(l)}
+        raise RuntimeError(f"benchmark gave no JSON (exit {p.returncode}): {(p.stdout + p.stderr)[-1200:]}")
     return {"host": host, "probes": [script(e) for e in spec["probes"]], "validation": script(spec["validate"])}

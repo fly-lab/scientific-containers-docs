@@ -30,10 +30,10 @@ def sh(cmd: list[str]) -> str:
     return (p.stdout or p.stderr).strip() if p.returncode == 0 else ""
 
 
-def host_facts() -> dict:
-    q = sh(["nvidia-smi", "--query-gpu=name,driver_version,compute_cap,memory.total", "--format=csv,noheader,nounits"])
-    name, drv, cc, mem = [x.strip() for x in q.splitlines()[0].split(",")]
-    header = sh(["nvidia-smi"]).splitlines()
+def host_facts(gpu: bool = True) -> dict:
+    q = sh(["nvidia-smi", "--query-gpu=name,driver_version,compute_cap,memory.total", "--format=csv,noheader,nounits"]) if gpu else ""
+    name, drv, cc, mem = [x.strip() for x in q.splitlines()[0].split(",")] if q else ("none (CPU only)", "", "", "0")
+    header = sh(["nvidia-smi"]).splitlines() if gpu else []
     cuda_max = ""
     for l in header[:6]:
         m = re.search(r"CUDA (?:UMD )?Version:\s*([0-9.]+)", l)
@@ -56,7 +56,7 @@ def host_facts() -> dict:
     di = sh(["docker", "info", "--format", "{{.ServerVersion}}|{{.OperatingSystem}}"]).split("|")
     ctk = sh(["nvidia-ctk", "--version"]).splitlines()[0] if shutil.which("nvidia-ctk") else ""
     wsl = "microsoft" in kernel.lower()
-    return {"gpu_name": name, "compute_capability": cc, "memory_mib": int(mem), "driver_version": drv, "nvidia_smi_version": smi_ver, "driver_max_cuda_version": cuda_max,
+    return {"gpu_name": name, "compute_capability": cc, "memory_mib": int(mem or 0), "driver_version": drv, "nvidia_smi_version": smi_ver, "driver_max_cuda_version": cuda_max,
             "kernel": kernel, "wsl2": wsl, "docker_version": sh(["docker", "--version"]), "docker_engine": di[0] if di else "", "docker_host_os": di[1] if len(di) > 1 else "",
             "container_toolkit": ctk or ("Docker Desktop built-in GPU support (no nvidia-ctk in the WSL distribution)" if "Docker Desktop" in (di[1] if len(di) > 1 else "") else "not detected"),
             "cpu": cpu}
@@ -100,6 +100,43 @@ def collect(line_id: str, provider: str = "local") -> Path:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
     print(f"gpu: {line_id} -> {out.relative_to(ROOT)}")
+    return out
+
+
+BENCH = {"gromacs-cuda": {"mode": "gpu", "gpus": True}, "gromacs-cpu": {"mode": "cpu", "gpus": False}}
+BENCHDIR = CATALOG / "gpu-benchmark"
+
+
+def bench_local(line_id: str, threads: int = 8) -> Path:
+    """GROMACS ns/day benchmark of one image on this machine (GPU image with the GPU, CPU image without)."""
+    ls = {l["id"]: l for l in lines()}
+    line = ls[line_id]
+    b = BENCH[line_id]
+    entries = latest_entries([load_yaml(f) for f in sorted((CATALOG / "ledger").glob("*/*.yaml"))])
+    e = entries[(line_id, line["tag"])]
+    digest = e["platforms"].get("linux/amd64", e["digest_index"])
+    ref = f"{line['repository']}@{digest}"
+    run(["docker", "pull", "--platform", "linux/amd64", ref], quiet=True)
+    host = host_facts(gpu=b["gpus"])
+    cmd = ["docker", "run", "--rm"] + (["--gpus", "all"] if b["gpus"] else []) + ["-v", f"{GPU}:/v:ro", "-e", f"BENCH_MODE={b['mode']}", "-e", f"BENCH_THREADS={threads}", "--entrypoint", "bash", ref, "/v/bench-gromacs.sh"]
+    p = run(cmd, check=False, quiet=True, timeout=7200)
+    bench = None
+    for l in reversed((p.stdout or "").splitlines()):
+        if l.startswith("{"):
+            bench = json.loads(l)
+            break
+    if bench is None:
+        raise RuntimeError(f"benchmark gave no JSON (exit {p.returncode}):\n{(p.stdout + p.stderr)[-1500:]}")
+    doc = {"schema": "gpu-benchmark/1", "line": line_id, "repository": line["repository"], "tag": line["tag"], "registry_digest_linux_amd64": digest,
+           "collected": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+           "provider": {"name": "local", "runtime": "Docker Desktop with WSL2" if host["wsl2"] else "Docker Engine"},
+           "host": host, "benchmark": bench,
+           "statement": "Short runs on public systems for orientation; ns/day depends on system, settings, CPU, driver and host (shared or virtualised hosts are noisier)."}
+    slug = re.sub(r"[^a-z0-9]+", "-", f"{host['gpu_name']}-local".lower()).strip("-")
+    out = BENCHDIR / line_id / f"{slug}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    print(f"bench: {line_id} on {host['gpu_name']} -> {out.relative_to(ROOT)}")
     return out
 
 
