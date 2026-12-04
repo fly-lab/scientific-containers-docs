@@ -159,6 +159,7 @@ def run() -> int:
     fig.colorbar(im, ax=ax, pad=0.01)
     save(fig, "repeat-spread.svg")
     _parallel(plt, save, colour, RATE)
+    _mps(plt, save, RATE)
     print(f"gpu-bench-plots: {len(list(OUT.glob('*.svg')))} plot(s) in {OUT}")
     return 0
 
@@ -333,3 +334,87 @@ def _parallel(plt, save, colour, RATE):
         ax.set_title("RTX 3060: 4 simultaneous runs against 1, by threads per run")
         ax.legend(fontsize=8)
         save(fig, "parallel-threads.svg")
+
+
+def _mps(plt, save, RATE):
+    import numpy as np
+    from .gpudocs import ORDER, par_data, variant_data
+    md = variant_data("parallel-mps")
+    if not md:
+        return
+    pd = par_data()
+    labs = list(md)
+    col = {l: COL[next((i for i, k in enumerate(ORDER) if k in l), 0)] for l in labs}
+    systems = [s for s in ("S", "M", "L", "XL", "P") if any(s == k[0] for v in md.values() for k in v["by"])]
+    atoms = {x["system"]: x["atoms"] for x in next(iter(md.values()))["r"]["benchmark"]["results"]}
+    fig, axs = plt.subplots(2, 3, figsize=(12, 7))
+    for ax, sname in zip(axs.flat, systems):
+        for l in labs:
+            xs = sorted(c for (sn, c) in md[l]["by"] if sn == sname)
+            ax.plot(xs, [md[l]["by"][(sname, c)]["aggregate_ns_per_day"] for c in xs], marker="o", ms=4, color=col[l], label=f"{l} with MPS")
+            if l in pd:
+                xn = sorted(c for (sn, c) in pd[l]["by"] if sn == sname and c in (1, 2, 4, 8))
+                ax.plot(xn, [pd[l]["by"][(sname, c)]["aggregate_ns_per_day"] for c in xn], ls="--", marker="o", ms=3, color=col[l], alpha=0.55, label=f"{l} without MPS")
+            if md[l]["single8"].get(sname):
+                ax.plot([1], [md[l]["single8"][sname]], marker="*", ms=11, color=col[l], mec="black", mew=0.5, ls="none")
+        ax.set_title(f"system {sname} ({atoms[sname] / 1000:.0f} k atoms)")
+        ax.set_xscale("log", base=2)
+        ax.set_xticks([1, 2, 4, 8])
+        ax.set_xticklabels(["1", "2", "4", "8"])
+        ax.set_yscale("log")
+        ax.set_xlabel("simultaneous runs")
+        ax.set_ylabel("sum of ns/day")
+    h, l = axs.flat[0].get_legend_handles_labels()
+    for ax in axs.flat[len(systems):]:
+        ax.axis("off")
+    axs.flat[-1].legend(h, l, fontsize=7, loc="center")
+    axs.flat[-1].text(0.5, 0.02, "star = single run, 8 threads", ha="center", fontsize=8, transform=axs.flat[-1].transAxes)
+    fig.suptitle("Several runs at once on one GPU: with MPS (solid) and without (dashed)")
+    fig.tight_layout()
+    save(fig, "mps-aggregate.svg")
+
+    best = lambda v, s: max((x["aggregate_ns_per_day"] for (sn, c), x in v["by"].items() if sn == s), default=None)
+    m8 = np.full((len(labs), len(systems)), np.nan)
+    mn = np.full((len(labs), len(systems)), np.nan)
+    for i, l in enumerate(labs):
+        for j, s in enumerate(systems):
+            b = best(md[l], s)
+            if b and md[l]["single8"].get(s):
+                m8[i, j] = b / md[l]["single8"][s]
+            if b and l in pd and best(pd[l], s):
+                mn[i, j] = b / best(pd[l], s)
+    from matplotlib.colors import TwoSlopeNorm
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3), sharey=True)
+    for ax, m, t in zip(axs, (m8, mn), ("against 1 run with 8 threads", "against the best total without MPS")):
+        im = ax.imshow(m, cmap="RdBu", norm=TwoSlopeNorm(vcenter=1.0, vmin=0.6, vmax=max(1.6, float(np.nanmax(m)))), aspect="auto")
+        ax.set_xticks(range(len(systems)))
+        ax.set_xticklabels(systems)
+        ax.set_yticks(range(len(labs)))
+        ax.set_yticklabels(labs, fontsize=8)
+        ax.grid(False)
+        ax.set_title("Best total speed with MPS " + t, fontsize=9)
+        for i in range(m.shape[0]):
+            for j in range(m.shape[1]):
+                if not np.isnan(m[i, j]):
+                    ax.text(j, i, f"{m[i, j]:.2f}", ha="center", va="center", fontsize=8)
+    fig.colorbar(im, ax=axs, pad=0.02, label="gain (1.0 = no gain)")
+    save(fig, "mps-gain-heatmap.svg")
+
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.8))
+    pl = [l for l in labs if md[l]["single8"].get("P") and next((k for k in RATE if k in l), None)]
+    w = 0.27
+    for i, l in enumerate(pl):
+        price = RATE[next(k for k in RATE if k in l)]
+        h1 = 160 / md[l]["single8"]["P"] * 24
+        h2 = 160 / best(pd[l], "P") * 24 if l in pd else np.nan
+        h3 = 160 / best(md[l], "P") * 24
+        for k, (h, c, lab) in enumerate(((h1, "#999999", "one after another (8 threads)"), (h2, "#56B4E9", "best without MPS"), (h3, "#0072B2", "best with MPS"))):
+            axs[0].bar(i + (k - 1) * w, h, w, color=c, label=lab if i == 0 else None)
+            axs[1].bar(i + (k - 1) * w, h * price, w, color=c)
+    for ax, yl in zip(axs, ("hours to finish 160 ns", "USD of GPU time (Modal list price)")):
+        ax.set_xticks(range(len(pl)))
+        ax.set_xticklabels([l.replace(" 80GB HBM3", "") for l in pl])
+        ax.set_ylabel(yl)
+    axs[0].legend(fontsize=7)
+    fig.suptitle("16 replicas of 10 ns of the protein system (P), with and without MPS")
+    save(fig, "mps-campaign.svg")

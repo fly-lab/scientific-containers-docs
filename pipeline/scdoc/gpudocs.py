@@ -297,7 +297,7 @@ def rs_files(lid):
     return []
 
 
-PARALLEL_TEXT = '- **No general gain.** Against one well-configured run (8 threads), the total of several simultaneous runs is within about 10 percent of it for most GPU and system combinations. The totals are roughly flat from 2 to 8 runs, so each individual run gets about 1/n of the speed (10 to 19 percent of a single run with 8 runs at once, ideal sharing is 12.5 percent), and the GPU is shared evenly (slowest and fastest run differ by 2 to 10 percent).\n- **Where it helps.** Only on the fastest GPUs with the largest systems: H100 and B200 gain 1.18x to 1.29x on L and XL (98 k and 326 k atoms), the A100 up to 1.17x. A single run on these GPUs cannot use all of the GPU, but the gain is small and arrives with two runs at once; more runs add little.\n- **Where it does not.** On small systems (S, M) and the protein system (P) the total is at best equal to a single run and often lower (for example S on the B200 0.77x, P on the H100 0.92x). The idle RTX 3060 loses in every system: with two runs at once the total falls to about half on S (1045 to 545 ns/day) and by 4 to 20 percent on the others. The L4 gains 7 to 10 percent on S, M and P, and the T4 nothing.\n- **Why (hypothesis, not tested here).** Without NVIDIA MPS, kernels of different processes are time-sliced on one GPU rather than running side by side, so a second process fills idle gaps only to a limited extent and the switching costs time. MPS or running several simulations inside one process could behave differently; we did not test it, and the Modal sandbox may not allow MPS.\n- **Threads matter more.** On the RTX 3060, four simultaneous runs with 1, 2 or 4 threads each give 0.5 to 1.0 times the total of a single run, and with 6 threads each (24 threads on a CPU with 24 logical processors) the total collapses to 0.2 to 0.45 times: never oversubscribe the CPU.\n- **Campaign view (16 replicas of 10 ns of the protein system).** Simultaneous runs change the time and cost of the whole campaign by 12 percent or less on every GPU, in either direction. What decides cost and time is the GPU: the L4 is cheapest (about 6 to 7 USD of GPU time at Modal list prices), the B200 finishes first (about 3 hours) and costs about three times as much.\n- **Practical rule.** One simulation per GPU with enough CPU threads (8 here) is a good default. Two or three simultaneous runs are worth trying only for systems of 100 k atoms or more on an H100 or B200 (the gain is about 15 to 30 percent); never run more simulations than the CPU can feed.\n- **Correction.** The first version of this section (4 December) reported gains of up to 1.8x on Modal and up to 3.2x on the local GPU. It compared against a single run with 2 threads only, which is CPU-limited on large systems, and the local run overlapped with another job on the GPU. Both are corrected here; the old data is replaced by the series above.'
+PARALLEL_TEXT = '- **Without MPS there is no general gain.** Against one well-configured run (8 threads), the total of several simultaneous runs is within about 10 percent of it for most GPU and system combinations. The totals are roughly flat from 2 to 8 runs, so each individual run gets about 1/n of the speed (10 to 19 percent of a single run with 8 runs at once, ideal sharing is 12.5 percent), and the GPU is shared evenly (slowest and fastest run differ by 2 to 10 percent). Only the H100 and B200 gain 1.18x to 1.29x on the largest systems (L and XL), the A100 up to 1.17x.\n- **Where it does not help without MPS.** On small systems (S, M) and the protein system (P) the total is at best equal to a single run and often lower (S on the B200 0.77x, P on the H100 0.92x). The idle RTX 3060 loses in every system: with two runs at once the total falls to about half on S (1045 to 545 ns/day) and by 4 to 20 percent on the others.\n- **With NVIDIA MPS it does help (H100, B200, L4).** The total of 8 simultaneous runs is 1.5x to 2.7x that of a single 8-thread run on the H100 and B200 (S 2.6x and 2.7x, M 2.1x and 2.2x, P 2.2x, L and XL 1.5x to 1.7x). Most of the gain is there with 4 runs; 8 runs add another 10 to 25 percent on the small systems. The L4 gains 3.0x on S but only 1.1x on L and XL and 1.3x to 1.4x on M and P, and saturates at 2 to 4 runs. Each simulation then takes about 2 to 3 times longer than alone, but the GPU finishes several of them in that time.\n- **Why.** Without MPS the kernels of different processes are time-sliced on one GPU instead of running side by side. This is consistent with the flat totals, with the loss on small systems, and with the MPS result; we did not look inside the GPU scheduler. Putting several simulations into one MPI job with `gmx_mpi -multidir` gave the same totals as separate processes on the RTX 3060, so it does not replace MPS.\n- **Threads matter.** On the RTX 3060, four simultaneous runs with 1, 2 or 4 threads each give 0.5 to 1.0 times the total of a single run, and with 6 threads each (24 threads on a CPU with 24 logical processors) the total collapses to 0.2 to 0.45 times: never oversubscribe the CPU.\n- **Campaign view (16 replicas of 10 ns of the protein system).** Without MPS, simultaneous runs change the time and cost of the whole campaign by 12 percent or less on every GPU. With MPS the H100 finishes in 1.9 hours instead of 4.2 and the B200 in 1.5 hours instead of 3.2, and the cost of GPU time at Modal list prices falls by about 55 percent (H100 16.5 to 7.6 USD, B200 20.3 to 9.4 USD). The L4 stays the cheapest (6.6 to 4.8 USD) but needs 6.0 hours; the H100 with MPS costs about 1.6 times as much and finishes about three times sooner.\n- **Practical rule.** One simulation per GPU with enough CPU threads (8 here) is the right default when MPS is not available. When you control the GPU server and can start MPS, run 4 to 8 independent simulations at once on an H100 or B200 (more than 2 for the large GPUs and small or medium systems); on a T4 or an A100 without MPS there is nothing to gain. Never run more simulations than the CPU can feed.\n- **Limits.** MPS was tested on three GPUs in Modal containers, with one protein and four water systems, one GROMACS build, 2 threads per run and up to 8 runs; MPS was not tested on the T4, the A100 or the local WSL2 setup. A100 and T4 results without MPS are in the tables above.\n- **Correction.** The first version of this section (4 December) reported gains of up to 1.8x on Modal and up to 3.2x on the local GPU without MPS. It compared against a single run with 2 threads only, which is CPU-limited on large systems, and the local run overlapped with another job on the GPU. Both are corrected here; the old data is replaced by the series above.'
 
 SYSTEMS5 = ("S", "M", "L", "XL", "P")
 
@@ -310,6 +310,18 @@ def par_data() -> dict:
         lab = short_gpu(r)
         out[lab] = {"r": r, "by": {(x["system"], x["concurrent"]): x for x in r["benchmark"]["results"]},
                     "single8": single8.get(lab) or single8.get(lab.replace("80GB", "40GB")) or {}}
+    return out
+
+
+def variant_data(dirname: str) -> dict:
+    """Like par_data for another result directory (parallel-mps, parallel-multidir); entries with 0 ns/day (failed) are dropped."""
+    single8 = {short_gpu(r): {x["system"]: x["ns_per_day_median"] for x in r["benchmark"]["results"] if x["variant"] == "A"} for r in bench_results("gromacs-cuda")}
+    d = CATALOG / "gpu-benchmark" / ("gromacs-cuda-" + dirname)
+    rs = sorted((json.loads(f.read_text()) for f in d.glob("*.json")), key=_rank) if d.is_dir() else []
+    out = {}
+    for r in rs:
+        lab = short_gpu(r)
+        out[lab] = {"r": r, "by": {(x["system"], x["concurrent"]): x for x in r["benchmark"]["results"] if x["aggregate_ns_per_day"] > 0}, "single8": single8.get(lab, {})}
     return out
 
 
@@ -345,7 +357,7 @@ def parallel_section() -> list[str]:
     n_low = sum(1 for g in vals if g < 1.05)
     out = ["## Several runs at once on one GPU", "",
            "Does an idle large GPU become more efficient when several independent simulations run on it at the same time (separate processes, same system, same settings as variant A, 2 OpenMP threads each, no CPU pinning, no MPS)? The tables give the **sum** of the ns/day of all simultaneous runs (median of 3 repeats; 2 for the first A100-80GB series), with the gain in brackets **against the single run with 8 threads of the benchmark above**. That is the fair baseline: a single run with only 2 threads is often limited by the CPU, so comparing against it would credit the simultaneous runs with the extra CPU threads. Modal containers had 16 vCPUs, the local CPU has 16 cores and 24 threads.", "",
-           f"**Short answer:** no, not in general. Compared with one well-configured run, running several at once gave at most {top[1][0]:.2f}x ({top[0][0]}, system {top[0][1]}); in {n_low} of {len(vals)} GPU and system combinations the gain is below 5 percent, and for several small systems the total is lower than a single run. The gain exists on the fastest GPUs and the largest systems, where a single run cannot use all of the GPU.", ""]
+           f"**Short answer:** without NVIDIA MPS, no. Compared with one well-configured run, running several at once gave at most {top[1][0]:.2f}x ({top[0][0]}, system {top[0][1]}); in {n_low} of {len(vals)} GPU and system combinations the gain is below 5 percent, and for several small systems the total is lower than a single run. The gain exists on the fastest GPUs and the largest systems, where a single run cannot use all of the GPU. **With NVIDIA MPS the picture is different**: see [With NVIDIA MPS](#with-nvidia-mps) below, where the H100 and B200 reach 1.5x to 2.7x of a single run, and the L4 3x on the smallest system but little on large ones.", ""]
     cols = sorted({c for v in pd.values() for (_, c) in v["by"]})
     for s in systems:
         out += [f"### System {s} ({atoms[s] / 1000:.0f} k atoms)", "", "Sum of ns/day (gain over one run with 8 threads).", "",
@@ -383,6 +395,7 @@ def parallel_section() -> list[str]:
         h1, h2 = 160 / sg * 24, 160 / best["aggregate_ns_per_day"] * 24
         price = RATE.get(rk(lab) or "")
         out.append(f"| {lab} | {h1:.1f} | {h2:.1f} | {best['concurrent']} | " + (f"{h1 * price:.2f} | {h2 * price:.2f} |" if price else "- | - |"))
+    out += mps_section(pd, atoms, systems, rk, RATE)
     th = thread_results()
     if th:
         out += ["", "### How many threads per run? (local RTX 3060)", "",
@@ -393,6 +406,60 @@ def parallel_section() -> list[str]:
             g = lambda sn, c: next((x["aggregate_ns_per_day"] for x in r["benchmark"]["results"] if x["system"] == sn and x["concurrent"] == c), None)
             out.append(f"| {t} | " + " | ".join(f"{g(sn, 1):.0f} / {g(sn, 4):.0f} ({g(sn, 4) / g(sn, 1):.2f}x)" if g(sn, 1) and g(sn, 4) else "n/a" for sn in ("S", "M", "P")) + " |")
     out += ["", "### What it shows", "", PARALLEL_TEXT, ""]
+    return out
+
+
+def mps_section(pd, atoms, systems, rk, RATE) -> list[str]:
+    md = variant_data("parallel-mps")
+    mu = variant_data("parallel-multidir")
+    A = "assets/benchmark/"
+    out = []
+    if md:
+        cols = sorted({c for v in md.values() for (_, c) in v["by"]})
+        out += ["", "### With NVIDIA MPS", "",
+                "NVIDIA MPS (multi-process service) lets kernels of several processes run on the GPU at the same time instead of being time-sliced. The benchmark script starts the MPS daemon inside the container (`nvidia-cuda-mps-control -d`) and records whether it started (`\"mps\": true` in the result files); it started on all three GPUs tested. Everything else is as above: separate processes, 2 threads each, 3 repeats. Tested on the L4, H100 and B200 only (Modal). Numbers in brackets are the gain over one run with 8 threads without MPS.", ""]
+        for s in systems:
+            if not any(k[0] == s for v in md.values() for k in v["by"]):
+                continue
+            out += [f"#### System {s} ({atoms[s] / 1000:.0f} k atoms), MPS", "", "| GPU | 1 run, 8 threads | " + " | ".join(f"{c} at once" for c in cols) + " |", "| --- | --- | " + " | ".join("---" for _ in cols) + " |"]
+            for lab, v in md.items():
+                sg = v["single8"].get(s)
+                row = []
+                for c in cols:
+                    x = v["by"].get((s, c))
+                    row.append("n/a" if not x or not sg else f"{x['aggregate_ns_per_day']:.0f} ({x['aggregate_ns_per_day'] / sg:.2f}x)")
+                out.append(f"| {lab} | {sg:.0f} | " + " | ".join(row) + " |")
+            out.append("")
+        out += [f"![MPS against no MPS]({A}mps-aggregate.svg)", "",
+                "Total speed with MPS (solid) and without MPS (dashed, separate processes as in the previous section); the star is the single run with 8 threads.", "",
+                f"![MPS gain]({A}mps-gain-heatmap.svg)", "",
+                "Best total speed with MPS over 1 to 8 simultaneous runs divided by a single run with 8 threads (left) and by the best total without MPS (right).", "",
+                f"![MPS cost and campaign]({A}mps-campaign.svg)", "",
+                "The 16 replicas of 10 ns of the protein system (P) again: time to finish and GPU cost on Modal with the single 8-thread run one after another, with the best number of simultaneous runs without MPS, and with MPS (best of 1 to 8 at once).", "",
+                "| GPU | One after another (h) | Best without MPS (h) | Best with MPS (h) | Cost: one after another (USD) | Cost: with MPS (USD) |", "| --- | --- | --- | --- | --- | --- |"]
+        for lab, v in md.items():
+            sg = v["single8"].get("P")
+            recs = [x["aggregate_ns_per_day"] for (sn, c), x in v["by"].items() if sn == "P"]
+            nm = [x["aggregate_ns_per_day"] for (sn, c), x in pd.get(lab, {"by": {}})["by"].items() if sn == "P"]
+            if not sg or not recs:
+                continue
+            h1, h3 = 160 / sg * 24, 160 / max(recs) * 24
+            h2 = 160 / max(nm) * 24 if nm else float("nan")
+            price = RATE.get(rk(lab) or "")
+            out.append(f"| {lab} | {h1:.1f} | {h2:.1f} | {h3:.1f} | " + (f"{h1 * price:.2f} | {h3 * price:.2f} |" if price else "- | - |"))
+        out += ["", "MPS needs the daemon to be started by whoever controls the GPU; inside the Modal container it was possible. We did not test it on the local WSL2 setup. The simulations are the same; MPS changes only how the GPU is shared, and the results were not checked for numerical equivalence beyond the ns/day measurement.", ""]
+    if mu:
+        cols = sorted({c for v in mu.values() for (_, c) in v["by"]})
+        out += ["### With `gmx_mpi -multidir` (one MPI job, no MPS)", "",
+                "GROMACS can also run several simulations in one MPI job (`mpirun -np N gmx_mpi mdrun -multidir ...`), all sharing one GPU. Local RTX 3060 (WSL2, no MPS), 2 threads per simulation; the result for one simulation is not available because the MPI job does not start with a single directory. Sum of ns/day (gain over one run with 8 threads):", "",
+                "| System | 1 run, 8 threads | " + " | ".join(f"{c} at once" for c in cols) + " |", "| --- | --- | " + " | ".join("---" for _ in cols) + " |"]
+        for lab, v in mu.items():
+            for s in systems:
+                sg = v["single8"].get(s)
+                if not sg or not any(k[0] == s for k in v["by"]):
+                    continue
+                out.append(f"| {s} | {sg:.0f} | " + " | ".join((f"{v['by'][(s, c)]['aggregate_ns_per_day']:.0f} ({v['by'][(s, c)]['aggregate_ns_per_day'] / sg:.2f}x)" if (s, c) in v["by"] else "n/a") for c in cols) + " |")
+        out += ["", "It gives the same totals as separate processes, so the time-slicing limit is in how the GPU is shared, not in the number of processes; one MPI job does not replace MPS.", ""]
     return out
 
 
