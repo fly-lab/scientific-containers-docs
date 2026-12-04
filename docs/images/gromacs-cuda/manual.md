@@ -132,15 +132,17 @@ The CUDA runtime is inside the image; the **NVIDIA driver and the GPU are outsid
 - CUDA runtime 12.90, compiler NVIDIA 12.9.86, GPU FFT library cuFFT, precision mixed
 - Compiled GPU architectures: 50;60;70;75;80;86;89;90;100;120;120-virtual
 
-Tested on 7 GPUs (compute capability 7.5 to 10.0); drivers 620.70.06, 621.24. Results on a CPU and a GPU agree within the differences below; they are not bitwise identical. Full matrix, tolerances and minimum drivers: [GPU validation and reproducibility](../../gpu-validation.md).
+Tested on 9 GPUs (compute capability 7.5 to 10.0); drivers 620.70.06, 621.24. Results on a CPU and a GPU agree within the differences below; they are not bitwise identical. Full matrix, tolerances and minimum drivers: [GPU validation and reproducibility](../../gpu-validation.md).
 
 | GPU | Compute capability | Driver | Result (CPU vs GPU) |
 | --- | --- | --- | --- |
 | Tesla T4 | 7.5 | 620.70.06 | force RMS diff 2.2e-06; energy diff 8.9e-07; mean potential CPU -35003 ± 31, GPU -35065 ± 10 kJ/mol |
 | A100 80GB PCIe | 8.0 | 620.70.06 | force RMS diff 2.4e-06; energy diff 1.1e-06; mean potential CPU -34988 ± 13, GPU -35062 ± 26 kJ/mol |
 | A100-SXM4-40GB | 8.0 | 620.70.06 | force RMS diff 2.4e-06; energy diff 2.2e-06; mean potential CPU -35018 ± 37, GPU -35044 ± 58 kJ/mol |
+| A10 | 8.6 | 620.70.06 | force RMS diff 2.2e-06; energy diff 1.1e-07; mean potential CPU -35001 ± 13, GPU -35054 ± 33 kJ/mol |
 | RTX 3060 | 8.6 | 621.24 | force RMS diff 1.9e-06; energy diff 5.1e-06; mean potential CPU -35000 ± 19, GPU -35012 ± 20 kJ/mol |
 | L4 | 8.9 | 620.70.06 | force RMS diff 2.2e-06; energy diff 3.0e-06; mean potential CPU -35059 ± 44, GPU -35045 ± 63 kJ/mol |
+| L40S | 8.9 | 620.70.06 | force RMS diff 2e-06; energy diff 6.7e-07; mean potential CPU -35044 ± 33, GPU -35006 ± 32 kJ/mol |
 | H100 80GB HBM3 | 9.0 | 620.70.06 | force RMS diff 2e-06; energy diff 1.7e-06; mean potential CPU -34993 ± 14, GPU -35027 ± 9 kJ/mol |
 | B200 | 10.0 | 620.70.06 | force RMS diff 2.1e-06; energy diff 2.2e-06; mean potential CPU -35076 ± 12, GPU -35027 ± 24 kJ/mol |
 
@@ -150,8 +152,10 @@ Speed (ns/day, median, higher is faster) on the tested hosts; see the GPU valida
 | Tesla T4 (7.5; modal) | A 2146 / B 2134 / C 2125 | A 417 / B 414 / C 412 | A 104 / B 103 / C 103 | A 30 / B 30 / C 30 | A 260 / B 268 / C 261 |
 | RTX 3060 (8.6; local) | A 1085* / B 1035* / C 1017 | A 448* / B 442* / C 475* | A 155 / B 150* / C 154 | A 48* / B 46* / C 48 | A 314* / B 313* / C 315 |
 | L4 (8.9; modal) | A 2239 / B 2166* / C 2030* | A 744 / B 738 / C 740 | A 225 / B 225 / C 224 | A 66 / B 66 / C 66 | A 464 / B 478 / C 462 |
+| A10 (8.6; modal) | A 2782 / B 2809 / C 2792 | A 818 / B 817 / C 819 | A 242 / B 241 / C 240 | A 73 / B 73 / C 72 | A 526 / B 573 / C 530 |
 | A100-SXM4-40GB (8.0; modal) | A 2022* / B 2017 / C 1994* | A 842 / B 835 / C 829 | A 348 / B 350 / C 353 | A 107 / B 107 / C 108 | A 627 / B 613 / C 607* |
 | H100 80GB HBM3 (9.0; modal) | A 2680* / B 2687 / C 2695* | A 1100 / B 1116 / C 1112* | A 458* / B 478 / C 473 | A 161 / B 161 / C 158* | A 920* / B 786* / C 945* |
+| L40S (8.9; modal) | A 3219* / B 3527* / C 3244* | A 1409 / B 1415 / C 1400 | A 584 / B 580* / C 582 | A 185 / B 185 / C 184 | A 982 / B 917* / C 987 |
 | B200 (10.0; modal) | A 3435 / B 3408 / C 3355 | A 1430 / B 1412* / C 1437 | A 610 / B 615 / C 598 | A 209 / B 209 / C 211 | A 1182* / B 1065* / C 1195* |
 | Host | S | M | P |
 | --- | --- | --- | --- |
