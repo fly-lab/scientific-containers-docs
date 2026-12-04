@@ -1,0 +1,59 @@
+{
+  "schema": "gpu-benchmark/1",
+  "line": "gromacs-cuda",
+  "repository": "firesimulations/gromacs",
+  "tag": "2026.4-cuda12.9.1-auto-r1",
+  "registry_digest_linux_amd64": "sha256:f0753ed09ec9b8f9ec05698449e24b2192512e8e18de39020c296bfa4c310332",
+  "collected": "2026-12-04T20:43:41+06:00",
+  "provider": {
+    "name": "modal",
+    "runtime": "Modal container (L4; 8 vCPUs requested)"
+  },
+  "host": {
+    "gpu_name": "NVIDIA L4",
+    "compute_capability": "8.9",
+    "memory_mib": 23034,
+    "driver_version": "620.70.06",
+    "nvidia_smi_version": "620.70.06",
+    "driver_max_cuda_version": "13.5",
+    "kernel": "4.19.0-gvisor",
+    "wsl2": false,
+    "docker_version": "not applicable (Modal managed container runtime)",
+    "docker_engine": "n/a",
+    "docker_host_os": "Modal",
+    "container_toolkit": "Modal managed",
+    "cpu": "unknown"
+  },
+  "validation": {
+    "kind": "gromacs_mps_validation",
+    "mps": true,
+    "background_runs": 3,
+    "validation": {
+      "kind": "gromacs_cpu_vs_gpu",
+      "system": "SPC/TIP3P-type water box, 3 nm cube (spc216 solvated), amber99sb, PME, 2 fs, v-rescale 300 K",
+      "single_frame": {
+        "potential_cpu_kj_mol": -35009.386719,
+        "potential_gpu_kj_mol": -35009.363281,
+        "potential_rel_diff": 6.695e-07,
+        "force_rms_diff": 0.002064913,
+        "force_rms": 1007.523,
+        "force_rms_diff_rel": 2.049e-06,
+        "force_max_abs_diff": 0.01
+      },
+      "average_potential_5000_steps_3_seeds": {
+        "cpu_values": " -35060.6516 -35115.3747 -35031.0746",
+        "gpu_values": " -34970.6189 -35025.4664 -35066.8875",
+        "cpu_mean": -35069.03,
+        "cpu_sem": 24.69,
+        "gpu_mean": -35020.99,
+        "gpu_sem": 27.88,
+        "difference_of_means": 48.04
+      },
+      "gpu_repeat_same_tpr_final_potential": {
+        "values": " -35064.6953 -35126.8086 -34865.5117",
+        "spread": 261.2969
+      }
+    }
+  },
+  "statement": "Short runs on public systems for orientation; ns/day depends on system, settings, CPU, driver and host (shared or virtualised hosts are noisier)."
+}
