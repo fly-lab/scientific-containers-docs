@@ -1,0 +1,293 @@
+{
+  "schema": "gpu-benchmark/1",
+  "line": "gromacs-cuda",
+  "repository": "firesimulations/gromacs",
+  "tag": "2026.4-cuda12.9.1-auto-r1",
+  "registry_digest_linux_amd64": "sha256:f0753ed09ec9b8f9ec05698449e24b2192512e8e18de39020c296bfa4c310332",
+  "collected": "2026-12-04T08:34:30+06:00",
+  "provider": {
+    "name": "modal",
+    "runtime": "Modal container (B200; 8 vCPUs requested)"
+  },
+  "host": {
+    "gpu_name": "NVIDIA B200",
+    "compute_capability": "10.0",
+    "memory_mib": 183359,
+    "driver_version": "620.70.06",
+    "nvidia_smi_version": "620.70.06",
+    "driver_max_cuda_version": "13.5",
+    "kernel": "4.19.0-gvisor",
+    "wsl2": false,
+    "docker_version": "not applicable (Modal managed container runtime)",
+    "docker_engine": "n/a",
+    "docker_host_os": "Modal",
+    "container_toolkit": "Modal managed",
+    "cpu": "unknown"
+  },
+  "benchmark": {
+    "kind": "gromacs_benchmark",
+    "mode": "gpu",
+    "threads": 8,
+    "quick": 0,
+    "gromacs": "2026.4",
+    "gpu_lines": "GPU support: CUDA;CUDA driver: 13.50;CUDA runtime: 12.90",
+    "results": [
+      {
+        "system": "S",
+        "atoms": 2652,
+        "variant": "A",
+        "flags": "-nb gpu -pme gpu -update gpu",
+        "steps": 20000,
+        "gpu_memory_peak_mib": 644,
+        "ns_per_day_runs": [
+          3436.72,
+          3434.605,
+          3370.122
+        ],
+        "ns_per_day_median": 3434.61,
+        "min": 3370.12,
+        "max": 3436.72,
+        "spread_percent": 1.9
+      },
+      {
+        "system": "S",
+        "atoms": 2652,
+        "variant": "B",
+        "flags": "-nb gpu -pme gpu",
+        "steps": 20000,
+        "gpu_memory_peak_mib": 644,
+        "ns_per_day_runs": [
+          3408.325,
+          3355.85,
+          3453.388
+        ],
+        "ns_per_day_median": 3408.32,
+        "min": 3355.85,
+        "max": 3453.39,
+        "spread_percent": 2.9
+      },
+      {
+        "system": "S",
+        "atoms": 2652,
+        "variant": "C",
+        "flags": "-nb gpu -pme gpu -update gpu -nstlist 100",
+        "steps": 20000,
+        "gpu_memory_peak_mib": 644,
+        "ns_per_day_runs": [
+          3294.208,
+          3365.742,
+          3355.145
+        ],
+        "ns_per_day_median": 3355.14,
+        "min": 3294.21,
+        "max": 3365.74,
+        "spread_percent": 2.1
+      },
+      {
+        "system": "M",
+        "atoms": 21087,
+        "variant": "A",
+        "flags": "-nb gpu -pme gpu -update gpu",
+        "steps": 10000,
+        "gpu_memory_peak_mib": 654,
+        "ns_per_day_runs": [
+          1432.263,
+          1430.371,
+          1413.57
+        ],
+        "ns_per_day_median": 1430.37,
+        "min": 1413.57,
+        "max": 1432.26,
+        "spread_percent": 1.3
+      },
+      {
+        "system": "M",
+        "atoms": 21087,
+        "variant": "B",
+        "flags": "-nb gpu -pme gpu",
+        "steps": 10000,
+        "gpu_memory_peak_mib": 654,
+        "ns_per_day_runs": [
+          1328.38,
+          1412.165,
+          1413.919
+        ],
+        "ns_per_day_median": 1412.16,
+        "min": 1328.38,
+        "max": 1413.92,
+        "spread_percent": 6.1
+      },
+      {
+        "system": "M",
+        "atoms": 21087,
+        "variant": "C",
+        "flags": "-nb gpu -pme gpu -update gpu -nstlist 100",
+        "steps": 10000,
+        "gpu_memory_peak_mib": 654,
+        "ns_per_day_runs": [
+          1438.123,
+          1436.548,
+          1434.684
+        ],
+        "ns_per_day_median": 1436.55,
+        "min": 1434.68,
+        "max": 1438.12,
+        "spread_percent": 0.2
+      },
+      {
+        "system": "L",
+        "atoms": 98319,
+        "variant": "A",
+        "flags": "-nb gpu -pme gpu -update gpu",
+        "steps": 5000,
+        "gpu_memory_peak_mib": 688,
+        "ns_per_day_runs": [
+          597.3,
+          622.517,
+          609.913
+        ],
+        "ns_per_day_median": 609.91,
+        "min": 597.3,
+        "max": 622.52,
+        "spread_percent": 4.1
+      },
+      {
+        "system": "L",
+        "atoms": 98319,
+        "variant": "B",
+        "flags": "-nb gpu -pme gpu",
+        "steps": 5000,
+        "gpu_memory_peak_mib": 688,
+        "ns_per_day_runs": [
+          620.905,
+          614.856,
+          604.598
+        ],
+        "ns_per_day_median": 614.86,
+        "min": 604.6,
+        "max": 620.9,
+        "spread_percent": 2.7
+      },
+      {
+        "system": "L",
+        "atoms": 98319,
+        "variant": "C",
+        "flags": "-nb gpu -pme gpu -update gpu -nstlist 100",
+        "steps": 5000,
+        "gpu_memory_peak_mib": 688,
+        "ns_per_day_runs": [
+          597.997,
+          608.946,
+          597.176
+        ],
+        "ns_per_day_median": 598.0,
+        "min": 597.18,
+        "max": 608.95,
+        "spread_percent": 2.0
+      },
+      {
+        "system": "XL",
+        "atoms": 325995,
+        "variant": "A",
+        "flags": "-nb gpu -pme gpu -update gpu",
+        "steps": 2000,
+        "gpu_memory_peak_mib": 786,
+        "ns_per_day_runs": [
+          209.311,
+          210.845,
+          202.52
+        ],
+        "ns_per_day_median": 209.31,
+        "min": 202.52,
+        "max": 210.84,
+        "spread_percent": 4.0
+      },
+      {
+        "system": "XL",
+        "atoms": 325995,
+        "variant": "B",
+        "flags": "-nb gpu -pme gpu",
+        "steps": 2000,
+        "gpu_memory_peak_mib": 786,
+        "ns_per_day_runs": [
+          213.347,
+          208.544,
+          207.422
+        ],
+        "ns_per_day_median": 208.54,
+        "min": 207.42,
+        "max": 213.35,
+        "spread_percent": 2.8
+      },
+      {
+        "system": "XL",
+        "atoms": 325995,
+        "variant": "C",
+        "flags": "-nb gpu -pme gpu -update gpu -nstlist 100",
+        "steps": 2000,
+        "gpu_memory_peak_mib": 786,
+        "ns_per_day_runs": [
+          210.576,
+          210.25,
+          213.427
+        ],
+        "ns_per_day_median": 210.58,
+        "min": 210.25,
+        "max": 213.43,
+        "spread_percent": 1.5
+      },
+      {
+        "system": "P",
+        "atoms": 36931,
+        "variant": "A",
+        "flags": "-nb gpu -pme gpu -bonded gpu -update gpu",
+        "steps": 10000,
+        "gpu_memory_peak_mib": 662,
+        "ns_per_day_runs": [
+          1181.619,
+          1166.723,
+          1229.092
+        ],
+        "ns_per_day_median": 1181.62,
+        "min": 1166.72,
+        "max": 1229.09,
+        "spread_percent": 5.3
+      },
+      {
+        "system": "P",
+        "atoms": 36931,
+        "variant": "B",
+        "flags": "-nb gpu -pme gpu",
+        "steps": 10000,
+        "gpu_memory_peak_mib": 662,
+        "ns_per_day_runs": [
+          1035.067,
+          1183.131,
+          1065.421
+        ],
+        "ns_per_day_median": 1065.42,
+        "min": 1035.07,
+        "max": 1183.13,
+        "spread_percent": 13.9
+      },
+      {
+        "system": "P",
+        "atoms": 36931,
+        "variant": "C",
+        "flags": "-nb gpu -pme gpu -bonded gpu -update gpu -nstlist 100",
+        "steps": 10000,
+        "gpu_memory_peak_mib": 662,
+        "ns_per_day_runs": [
+          1194.801,
+          1147.751,
+          1224.355
+        ],
+        "ns_per_day_median": 1194.8,
+        "min": 1147.75,
+        "max": 1224.36,
+        "spread_percent": 6.4
+      }
+    ]
+  },
+  "statement": "Short runs on public systems for orientation; ns/day depends on system, settings, CPU, driver and host (shared or virtualised hosts are noisier)."
+}

@@ -1,0 +1,89 @@
+{
+  "schema": "gpu-benchmark/1",
+  "line": "gromacs-cpu",
+  "repository": "firesimulations/gromacs",
+  "tag": "2026.4-auto-r1",
+  "registry_digest_linux_amd64": "sha256:684bc573826010c38d39b4dd3beef884986b2756af05aca0dea9d6f4c88cee47",
+  "collected": "2026-12-04T08:33:17+06:00",
+  "provider": {
+    "name": "modal",
+    "runtime": "Modal container (CPU only; 8 vCPUs requested)"
+  },
+  "host": {
+    "gpu_name": "none (CPU only)",
+    "compute_capability": "",
+    "memory_mib": 0,
+    "driver_version": "",
+    "nvidia_smi_version": "",
+    "driver_max_cuda_version": "",
+    "kernel": "4.19.0-gvisor",
+    "wsl2": false,
+    "docker_version": "not applicable (Modal managed container runtime)",
+    "docker_engine": "n/a",
+    "docker_host_os": "Modal",
+    "container_toolkit": "Modal managed",
+    "cpu": "unknown"
+  },
+  "benchmark": {
+    "kind": "gromacs_benchmark",
+    "mode": "cpu",
+    "threads": 8,
+    "quick": 0,
+    "gromacs": "2026.4",
+    "gpu_lines": "GPU support: disabled",
+    "results": [
+      {
+        "system": "S",
+        "atoms": 2652,
+        "variant": "cpu",
+        "flags": "-nb cpu -pme cpu",
+        "steps": 2000,
+        "gpu_memory_peak_mib": 0,
+        "ns_per_day_runs": [
+          326.626,
+          400.072,
+          328.329
+        ],
+        "ns_per_day_median": 328.33,
+        "min": 326.63,
+        "max": 400.07,
+        "spread_percent": 22.4
+      },
+      {
+        "system": "M",
+        "atoms": 21087,
+        "variant": "cpu",
+        "flags": "-nb cpu -pme cpu",
+        "steps": 2000,
+        "gpu_memory_peak_mib": 0,
+        "ns_per_day_runs": [
+          72.487,
+          65.034,
+          60.962
+        ],
+        "ns_per_day_median": 65.03,
+        "min": 60.96,
+        "max": 72.49,
+        "spread_percent": 17.7
+      },
+      {
+        "system": "P",
+        "atoms": 36931,
+        "variant": "cpu",
+        "flags": "-nb cpu -pme cpu",
+        "steps": 2000,
+        "gpu_memory_peak_mib": 0,
+        "ns_per_day_runs": [
+          36.351,
+          39.566,
+          41.169
+        ],
+        "ns_per_day_median": 39.57,
+        "min": 36.35,
+        "max": 41.17,
+        "spread_percent": 12.2
+      }
+    ]
+  },
+  "statement": "Short runs on public systems for orientation; ns/day depends on system, settings, CPU, driver and host (shared or virtualised hosts are noisier)."
+}
