@@ -1,0 +1,135 @@
+{
+  "schema": "gpu-benchmark/1",
+  "line": "gromacs-cuda",
+  "repository": "firesimulations/gromacs",
+  "tag": "2026.4-cuda12.9.1-auto-r1",
+  "registry_digest_linux_amd64": "sha256:f0753ed09ec9b8f9ec05698449e24b2192512e8e18de39020c296bfa4c310332",
+  "collected": "2026-12-04T19:03:06+06:00",
+  "provider": {
+    "name": "local",
+    "runtime": "Docker Desktop with WSL2"
+  },
+  "host": {
+    "gpu_name": "NVIDIA GeForce RTX 3060",
+    "compute_capability": "8.6",
+    "memory_mib": 12288,
+    "driver_version": "621.24",
+    "nvidia_smi_version": "620.73.02",
+    "driver_max_cuda_version": "13.5",
+    "kernel": "6.18.33.2-microsoft-standard-WSL2",
+    "wsl2": true,
+    "docker_version": "Docker version 29.3.1, build c2be9cc",
+    "docker_engine": "29.3.1",
+    "docker_host_os": "Docker Desktop",
+    "container_toolkit": "Docker Desktop built-in GPU support (no nvidia-ctk in the WSL distribution)",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13700"
+  },
+  "benchmark": {
+    "kind": "gromacs_parallel",
+    "mps": false,
+    "threads_per_run": 4,
+    "repeats": 3,
+    "quick": 0,
+    "gromacs": "2026.4",
+    "gpu_lines": "GPU support: CUDA;CUDA driver: 13.50;CUDA runtime: 12.90",
+    "results": [
+      {
+        "system": "S",
+        "atoms": 2652,
+        "concurrent": 1,
+        "steps": 20000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          983.589,
+          909.644,
+          932.041
+        ],
+        "aggregate_ns_per_day": 941.76,
+        "per_run_ns_per_day": 941.76,
+        "slowest_run_ns_per_day": 909.64,
+        "fastest_run_ns_per_day": 983.59
+      },
+      {
+        "system": "S",
+        "atoms": 2652,
+        "concurrent": 4,
+        "steps": 20000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          628.737,
+          541.102,
+          601.249
+        ],
+        "aggregate_ns_per_day": 590.36,
+        "per_run_ns_per_day": 147.59,
+        "slowest_run_ns_per_day": 120.68,
+        "fastest_run_ns_per_day": 184.42
+      },
+      {
+        "system": "M",
+        "atoms": 21087,
+        "concurrent": 1,
+        "steps": 10000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          429.898,
+          440.943,
+          419.972
+        ],
+        "aggregate_ns_per_day": 430.27,
+        "per_run_ns_per_day": 430.27,
+        "slowest_run_ns_per_day": 419.97,
+        "fastest_run_ns_per_day": 440.94
+      },
+      {
+        "system": "M",
+        "atoms": 21087,
+        "concurrent": 4,
+        "steps": 10000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          311.852,
+          335.953,
+          339.609
+        ],
+        "aggregate_ns_per_day": 329.14,
+        "per_run_ns_per_day": 82.28,
+        "slowest_run_ns_per_day": 76.99,
+        "fastest_run_ns_per_day": 89.66
+      },
+      {
+        "system": "P",
+        "atoms": 36931,
+        "concurrent": 1,
+        "steps": 10000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          210.756,
+          293.154,
+          294.098
+        ],
+        "aggregate_ns_per_day": 266.0,
+        "per_run_ns_per_day": 266.0,
+        "slowest_run_ns_per_day": 210.76,
+        "fastest_run_ns_per_day": 294.1
+      },
+      {
+        "system": "P",
+        "atoms": 36931,
+        "concurrent": 4,
+        "steps": 10000,
+        "all_runs_finished": true,
+        "aggregate_ns_per_day_repeats": [
+          272.058,
+          274.579,
+          267.117
+        ],
+        "aggregate_ns_per_day": 271.25,
+        "per_run_ns_per_day": 67.81,
+        "slowest_run_ns_per_day": 62.42,
+        "fastest_run_ns_per_day": 74.17
+      }
+    ]
+  },
+  "statement": "Short runs on public systems for orientation; ns/day depends on system, settings, CPU, driver and host (shared or virtualised hosts are noisier)."
+}
