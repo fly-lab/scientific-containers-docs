@@ -22,6 +22,51 @@ Variants (water boxes use A, B and C; the protein system also uses bonded intera
 - **B**: nonbonded and PME on the GPU, update on the CPU.
 - **C**: as A with `-nstlist 100` (fewer pair-list rebuilds).
 
+## Summary
+
+Average ns/day over the three variants A, B and C (they differ by a few percent only), and the speed relative to the Tesla T4. GPUs are ordered from the slowest to the fastest.
+
+| GPU | S | M | L | XL | P | Mean speed relative to T4 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Tesla T4 | 2135 | 414 | 103 | 30 | 263 | 1.0x |
+| RTX 3060 | 1046 | 455 | 153 | 47 | 314 | 1.1x |
+| L4 | 2145 | 741 | 225 | 66 | 468 | 1.7x |
+| A100-SXM4-40GB | 2011 | 836 | 350 | 107 | 616 | 2.2x |
+| H100 80GB HBM3 | 2687 | 1109 | 470 | 160 | 884 | 3.1x |
+| B200 | 3399 | 1426 | 608 | 209 | 1147 | 4.0x |
+
+Mean speed relative to T4 is the geometric mean over the five systems; it summarises these systems only.
+
+### Time to simulate 100 ns
+
+Wall-clock time that the average speed above corresponds to (100 ns divided by ns/day, times 24). It shows what the differences mean in practice; the real time of a production run also depends on output, analysis and the host.
+
+| GPU | S | M | L | XL | P |
+| --- | --- | --- | --- | --- | --- |
+| Tesla T4 | 1.1 h | 5.8 h | 23.2 h | 80.3 h | 9.1 h |
+| RTX 3060 | 2.3 h | 5.3 h | 15.7 h | 50.8 h | 7.6 h |
+| L4 | 1.1 h | 3.2 h | 10.7 h | 36.4 h | 5.1 h |
+| A100-SXM4-40GB | 1.2 h | 2.9 h | 6.9 h | 22.4 h | 3.9 h |
+| H100 80GB HBM3 | 0.9 h | 2.2 h | 5.1 h | 15.0 h | 2.7 h |
+| B200 | 0.7 h | 1.7 h | 4.0 h | 11.5 h | 2.1 h |
+
+### Time the benchmark itself took
+
+Timed mdrun time summed over all runs on that host (the second half of each run, after `-resethway`), derived from the steps and the measured ns/day. Start-up, system preparation and container start are not included.
+
+| Host | Timed mdrun time (minutes) |
+| --- | --- |
+| Tesla T4 | 2.4 |
+| RTX 3060 | 2.0 |
+| L4 | 1.3 |
+| A100-SXM4-40GB | 0.9 |
+| H100 80GB HBM3 | 0.7 |
+| B200 | 0.5 |
+| CPU image on local | 0.3 |
+| CPU image on modal | 0.4 |
+
+Billed time on Modal for the whole job per GPU (container start, image load and preparation included) was 1.5 to 2.7 minutes, about 0.02 to 0.42 USD at list prices.
+
 ## Results
 
 ### All GPUs and systems
@@ -35,11 +80,6 @@ Median ns/day of 3 runs; `*` marks more than 5 percent spread between the runs (
 | Tesla T4 (7.5) | L | 104 | 103 | 103 | 164 |
 | Tesla T4 (7.5) | XL | 30 | 30 | 30 | 262 |
 | Tesla T4 (7.5) | P | 260 | 268 | 261 | 140 |
-| A100-SXM4-40GB (8.0) | S | 2022* | 2017 | 1994* | 439 |
-| A100-SXM4-40GB (8.0) | M | 842 | 835 | 829 | 449 |
-| A100-SXM4-40GB (8.0) | L | 348 | 350 | 353 | 483 |
-| A100-SXM4-40GB (8.0) | XL | 107 | 107 | 108 | 581 |
-| A100-SXM4-40GB (8.0) | P | 627 | 613 | 607* | 457 |
 | RTX 3060 (8.6) | S | 1085* | 1035* | 1017 | 3090 |
 | RTX 3060 (8.6) | M | 448* | 442* | 475* | 3109 |
 | RTX 3060 (8.6) | L | 155 | 150* | 154 | 3156 |
@@ -50,6 +90,11 @@ Median ns/day of 3 runs; `*` marks more than 5 percent spread between the runs (
 | L4 (8.9) | L | 225 | 225 | 224 | 253 |
 | L4 (8.9) | XL | 66 | 66 | 66 | 351 |
 | L4 (8.9) | P | 464 | 478 | 462 | 227 |
+| A100-SXM4-40GB (8.0) | S | 2022* | 2017 | 1994* | 439 |
+| A100-SXM4-40GB (8.0) | M | 842 | 835 | 829 | 449 |
+| A100-SXM4-40GB (8.0) | L | 348 | 350 | 353 | 483 |
+| A100-SXM4-40GB (8.0) | XL | 107 | 107 | 108 | 581 |
+| A100-SXM4-40GB (8.0) | P | 627 | 613 | 607* | 457 |
 | H100 80GB HBM3 (9.0) | S | 2680* | 2687 | 2695* | 665 |
 | H100 80GB HBM3 (9.0) | M | 1100 | 1116 | 1112* | 675 |
 | H100 80GB HBM3 (9.0) | L | 458* | 478 | 473 | 709 |

@@ -21,10 +21,19 @@ def results(line_id: str) -> list[dict]:
     return sorted(rs, key=lambda r: (float(r["host"]["compute_capability"]), r["host"]["gpu_name"]))
 
 
+ORDER = ["T4", "RTX 3060", "L4", "A100", "H100", "B200"]  # ascending by speed, used for all benchmark tables and plots
+
+
+def _rank(r: dict) -> tuple:
+    n = short_gpu(r)
+    cpu = r["host"]["gpu_name"].startswith("none")
+    return (cpu, next((i for i, k in enumerate(ORDER) if k in n), 99), n)
+
+
 def bench_results(line_id: str) -> list[dict]:
     d = CATALOG / "gpu-benchmark" / line_id
     rs = [json.loads(f.read_text()) for f in sorted(d.glob("*.json"))] if d.is_dir() else []
-    return sorted(rs, key=lambda r: (r["host"]["gpu_name"] == "none (CPU only)", float(r["host"]["compute_capability"] or 0), r["host"]["gpu_name"]))
+    return sorted(rs, key=_rank)
 
 
 def short_gpu(r: dict) -> str:
@@ -302,8 +311,35 @@ def bench_page() -> str:
     out += ["", "Variants (water boxes use A, B and C; the protein system also uses bonded interactions on the GPU in A and C):", "",
             "- **A**: nonbonded, PME and coordinate update on the GPU (GPU-resident step).",
             "- **B**: nonbonded and PME on the GPU, update on the CPU.",
-            "- **C**: as A with `-nstlist 100` (fewer pair-list rebuilds).", "",
-            "## Results", "", "### All GPUs and systems", "", "Median ns/day of 3 runs; `*` marks more than 5 percent spread between the runs (see the [spread plot](#repeat-spread)).", "",
+            "- **C**: as A with `-nstlist 100` (fewer pair-list rebuilds).", ""]
+    def avg(r, sname):
+        v = [x["ns_per_day_median"] for x in r["benchmark"]["results"] if x["system"] == sname]
+        return sum(v) / len(v)
+    out += ["## Summary", "",
+            "Average ns/day over the three variants A, B and C (they differ by a few percent only), and the speed relative to the Tesla T4. GPUs are ordered from the slowest to the fastest.", "",
+            "| GPU | S | M | L | XL | P | Mean speed relative to T4 |", "| --- | --- | --- | --- | --- | --- | --- |"]
+    base = gpu[0]
+    for r in gpu:
+        gm = 1.0
+        for k in ("S", "M", "L", "XL", "P"):
+            gm *= avg(r, k) / avg(base, k)
+        gm **= 1 / 5
+        out.append(f"| {short_gpu(r)} | " + " | ".join(f"{avg(r, k):.0f}" for k in ("S", "M", "L", "XL", "P")) + f" | {gm:.1f}x |")
+    out += ["", "Mean speed relative to T4 is the geometric mean over the five systems; it summarises these systems only.", "",
+            "### Time to simulate 100 ns", "",
+            "Wall-clock time that the average speed above corresponds to (100 ns divided by ns/day, times 24). It shows what the differences mean in practice; the real time of a production run also depends on output, analysis and the host.", "",
+            "| GPU | S | M | L | XL | P |", "| --- | --- | --- | --- | --- | --- |"]
+    fh = lambda h: f"{h:.1f} h" if h < 100 else f"{h:.0f} h"
+    for r in gpu:
+        out.append(f"| {short_gpu(r)} | " + " | ".join(fh(100 / avg(r, k) * 24) for k in ("S", "M", "L", "XL", "P")) + " |")
+    out += ["", "### Time the benchmark itself took", "",
+            "Timed mdrun time summed over all runs on that host (the second half of each run, after `-resethway`), derived from the steps and the measured ns/day. Start-up, system preparation and container start are not included.", "",
+            "| Host | Timed mdrun time (minutes) |", "| --- | --- |"]
+    for r in gpu + cpu:
+        sec = sum(x["steps"] * 0.002 / 1000 / v * 86400 for x in r["benchmark"]["results"] for v in x["ns_per_day_runs"] if v) / 2
+        out.append(f"| {short_gpu(r) if r in gpu else 'CPU image on ' + r['provider']['name']} | {sec / 60:.1f} |")
+    out += ["", "Billed time on Modal for the whole job per GPU (container start, image load and preparation included) was 1.5 to 2.7 minutes, about 0.02 to 0.42 USD at list prices.", ""]
+    out += [            "## Results", "", "### All GPUs and systems", "", "Median ns/day of 3 runs; `*` marks more than 5 percent spread between the runs (see the [spread plot](#repeat-spread)).", "",
             "| GPU | System | A | B | C | GPU memory peak (MiB) |", "| --- | --- | --- | --- | --- | --- |"]
     for r in gpu:
         for s in ("S", "M", "L", "XL", "P"):
