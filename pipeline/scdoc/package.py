@@ -92,7 +92,9 @@ def package_static(line: dict, resolved: dict, report: dict, project: dict, rdir
         (rdir / "gpu-benchmark.json").write_text(json.dumps({"schema": "gpu-benchmark/1", "image": f"{line['repository']}:{line['tag']}",
                                                               "note": "Short GROMACS runs for orientation (ns/day, median of 3). Not a ranking; see the GPU validation page for conditions.",
                                                               "hosts": bres,
-                                                              "simultaneous_runs": [json.loads(f.read_text()) for f in sorted((ROOT / "catalog" / "gpu-benchmark" / (line["id"] + "-parallel")).glob("*.json"))] if (ROOT / "catalog" / "gpu-benchmark" / (line["id"] + "-parallel")).is_dir() else []}, indent=2) + "\n")
+                                                              "simultaneous_runs": [json.loads(f.read_text()) for f in sorted((ROOT / "catalog" / "gpu-benchmark" / (line["id"] + "-parallel")).glob("*.json"))] if (ROOT / "catalog" / "gpu-benchmark" / (line["id"] + "-parallel")).is_dir() else [],
+                                                              "other_series": {d.name[len(line["id"]) + 1:]: [json.loads(f.read_text()) for f in sorted(d.glob("*.json"))] for d in sorted((ROOT / "catalog" / "gpu-benchmark").glob(line["id"] + "-*")) if d.name != line["id"] + "-parallel"},
+                                                              "mps_validation": [json.loads(f.read_text()) for f in sorted((ROOT / "catalog" / "gpu-validation" / (line["id"] + "-mps")).glob("*.json"))] if (ROOT / "catalog" / "gpu-validation" / (line["id"] + "-mps")).is_dir() else []}, indent=2) + "\n")
     sm = report["smoke"]
     lines = [f"Smoke test report for {line['repository']}:{line['tag']}", f"date: {dt.date.today().isoformat()}", f"gpu used: {sm['gpu_used']}", ""]
     for k in ("image_user", "uid4242_readonly"):
