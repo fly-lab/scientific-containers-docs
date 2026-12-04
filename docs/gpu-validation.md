@@ -151,27 +151,9 @@ One protein-ligand complex (PDB 3PTB). Broader generalisation needs more complex
 
 Raw results (JSON): [nvidia-a100-sxm4-40gb-modal](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-validation/gnina/nvidia-a100-sxm4-40gb-modal.json), [nvidia-b200-modal](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-validation/gnina/nvidia-b200-modal.json), [nvidia-geforce-rtx-3060-local](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-validation/gnina/nvidia-geforce-rtx-3060-local.json), [nvidia-h100-80gb-hbm3-modal](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-validation/gnina/nvidia-h100-80gb-hbm3-modal.json), [nvidia-l4-modal](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-validation/gnina/nvidia-l4-modal.json), [tesla-t4-modal](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-validation/gnina/tesla-t4-modal.json)
 
-## GROMACS speed (ns/day) on the tested hosts
+## GROMACS speed
 
-Short runs on public systems, for orientation: median of 3 runs of a few thousand steps (2 fs), `-resethway`, PME tuning off, 8 OpenMP threads, no output except the log. Variant A: nonbonded, PME, bonded (protein only) and update on the GPU; B: nonbonded and PME on the GPU, update on the CPU; C: as A with `nstlist 100`. Spread above 5 percent between the 3 runs is marked with `*`.
-
-| GPU (compute capability) | S 3 nm water (2 k atoms) | M 6 nm water (21 k atoms) | L 10 nm water (98 k atoms) | XL 15 nm water (325 k atoms) | P trypsin 3PTB (36 k atoms) |
-| --- | --- | --- | --- | --- | --- |
-| Tesla T4 (7.5; modal) | A 2146 / B 2134 / C 2125 | A 417 / B 414 / C 412 | A 104 / B 103 / C 103 | A 30 / B 30 / C 30 | A 260 / B 268 / C 261 |
-| A100-SXM4-40GB (8.0; modal) | A 2022* / B 2017 / C 1994* | A 842 / B 835 / C 829 | A 348 / B 350 / C 353 | A 107 / B 107 / C 108 | A 627 / B 613 / C 607* |
-| RTX 3060 (8.6; local) | A 113* / B 127* / C 129* | A 81* / B 102 / C 103* | A 57* / B 57* / C 58* | A 18* / B 19* / C 19* | A 108* / B 111 / C 84* |
-| L4 (8.9; modal) | A 2239 / B 2166* / C 2030* | A 744 / B 738 / C 740 | A 225 / B 225 / C 224 | A 66 / B 66 / C 66 | A 464 / B 478 / C 462 |
-| H100 80GB HBM3 (9.0; modal) | A 2680* / B 2687 / C 2695* | A 1100 / B 1116 / C 1112* | A 458* / B 478 / C 473 | A 161 / B 161 / C 158* | A 920* / B 786* / C 945* |
-| B200 (10.0; modal) | A 3435 / B 3408 / C 3355 | A 1430 / B 1412* / C 1437 | A 610 / B 615 / C 598 | A 209 / B 209 / C 211 | A 1182* / B 1065* / C 1195* |
-
-CPU baseline (the CPU image, `-ntomp 8`, 2000 steps; CPU only):
-
-| Host | S | M | P |
-| --- | --- | --- | --- |
-| local (Docker Desktop with WSL2; 13th Gen Intel(R) Core(TM) i7-13700) | 409* | 68* | 38* |
-| modal (Modal container (CPU only; 8 vCPUs requested); model hidden by the sandbox; 8 vCPUs and 16 GiB requested) | 328* | 65* | 40* |
-
-Notes: speeds depend on system size, settings, CPU, driver and host; Modal containers are shared and sandboxed and the local run is a WSL2 virtual machine, where kernel launch overhead is higher, so small systems are slower than on a bare-metal host. The RTX 3060 was shared with another running GPU job during the measurement (and also drives the display), so its numbers are lower bounds, not a clean measurement. Small systems cannot fill large GPUs, so large GPUs look no faster there. GPU memory in use during the runs (sampled once per second, includes other processes on the GPU) peaked at 5731 MiB. Raw results: [`catalog/gpu-benchmark/`](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-benchmark/). These numbers are not a ranking or a purchase recommendation.
+Short ns/day benchmarks of the GPU image on the same GPUs and of the CPU image are on the [GROMACS benchmark](gpu-benchmark.md) page.
 
 ## Scripts and inputs
 
@@ -185,12 +167,13 @@ The probes and comparison scripts are public: [`catalog/gpu/`](https://github.co
 
 ## Add your GPU
 
-Results from other GPUs are welcome. On a machine with an NVIDIA GPU, Docker with GPU support, `git` and [`uv`](https://docs.astral.sh/uv/):
+Results from other GPUs are welcome. You need an NVIDIA GPU with a current driver, Docker with GPU support (NVIDIA Container Toolkit, or Docker Desktop with WSL2), `git` and [`uv`](https://docs.astral.sh/uv/). No virtual environment and no `pip install` are needed: `uv run` creates the environment from `pipeline/pyproject.toml` on the first call and downloads a suitable Python if one is missing. The first run also pulls the image from Docker Hub (several GB).
 
 ```bash
 git clone https://github.com/fly-lab/scientific-containers-docs
 cd scientific-containers-docs
-uv run --project pipeline scdoc gpu esm --provider community      # or gromacs-cuda, free-energy, ml-qsar, gnina
+# pick one line: esm, gromacs-cuda, free-energy, ml-qsar or gnina
+uv run --project pipeline scdoc gpu esm --provider community
 ```
 
 The command writes a JSON file under `catalog/gpu-validation/`. Open an issue in the repository and attach it; results are added with their provenance.
