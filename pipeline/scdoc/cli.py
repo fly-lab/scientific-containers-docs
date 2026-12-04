@@ -36,6 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     ex = sub.add_parser("export", help="write export/containers.json and containers.md: every image, tag, link, DOI and citation in one file")
     ex.add_argument("--out", help="output folder (default: export/ in the repository, not committed)")
     sub.add_parser("errata", help="write docs/errata.md from the ledger (documentation revisions)")
+    sub.add_parser("gpu-bench-plots", help="draw the benchmark plots (needs the plots extra: uv run --project pipeline --extra plots ...)")
     sub.add_parser("gpu-docs", help="write docs/gpu-validation.md and the GPU block of the five GPU manuals from catalog/gpu-validation")
     bn = sub.add_parser("gpu-bench", help="GROMACS ns/day benchmark: local (GPU image with the GPU, CPU image without) or on Modal GPUs / a Modal CPU-only container")
     bn.add_argument("--local", action="store_true", help="run on this machine: GPU image with the local GPU and the CPU image without GPU")
@@ -81,6 +82,9 @@ def main(argv: list[str] | None = None) -> int:
             from .modalrun import run_bench_cmd
             return run_bench_cmd(args.modal, args.budget_usd)
         return 0
+    if args.cmd == "gpu-bench-plots":
+        from . import benchplots
+        return benchplots.run()
     if args.cmd == "gpu-docs":
         from .gpudocs import run as gdrun
         return gdrun()
