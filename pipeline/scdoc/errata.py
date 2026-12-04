@@ -21,9 +21,9 @@ def run() -> int:
         if 3 in d and 4 in d:
             rows4.append(f"| {l['id']} | `{l['tag']}` | {link(d[3]['zenodo']['version_doi'])} | {link(d[4]['zenodo']['version_doi'])} |")
         if l["id"] == "gromacs-cpu" and 2 in d and 3 in d:
-            rows5.append(f"| {l['id']} | `{l['tag']}` | {link(d[2]['zenodo']['version_doi'])} | {link(d[3]['zenodo']['version_doi'])} |")
+            rows5.append(f"| {l['id']} | `{l['tag']}` | {link(d[2]['zenodo']['version_doi'])} | {link(d[max(d)]['zenodo']['version_doi'])} |")
         elif 4 in d and 5 in d:
-            rows5.append(f"| {l['id']} | `{l['tag']}` | {link(d[4]['zenodo']['version_doi'])} | {link(d[5]['zenodo']['version_doi'])} |")
+            rows5.append(f"| {l['id']} | `{l['tag']}` | {link(d[4]['zenodo']['version_doi'])} | {link(d[max(d)]['zenodo']['version_doi'])} |")
         if 2 in d and 3 in d and l["id"] != "gromacs-cpu":
             rows3.append(f"| {l['id']} | `{l['tag']}` | {link(d[2]['zenodo']['version_doi'])} | {link(d[3]['zenodo']['version_doi'])} |")
     text = """# Errata
@@ -64,7 +64,7 @@ The `gpu-environment.json` of the five GPU images was extended from one tested G
         text += """
 ## GROMACS speed benchmark and extended validation (documentation revision 5, 4 December 2026)
 
-`gromacs-cuda` received ns/day benchmarks on six GPUs, `gromacs-cpu` a CPU baseline, and `esm` the SHA-256 checksums of the ESM-2 weights used (see the [GPU validation page](gpu-validation.md)). Same images and digests; use the newest version DOI:
+`gromacs-cuda` received ns/day benchmarks on six GPUs, `gromacs-cpu` a CPU baseline, and `esm` the SHA-256 checksums of the ESM-2 weights used (see the [GPU validation page](gpu-validation.md)). Same images and digests. `gromacs-cuda` (revision 6) and `gromacs-cpu` (revision 4) were re-measured on an idle local GPU the same day; use the newest version DOI:
 
 | Image line | Tag | Previous version DOI (superseded) | Newest version DOI |
 | --- | --- | --- | --- |
