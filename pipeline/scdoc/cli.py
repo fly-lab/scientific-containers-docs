@@ -40,6 +40,7 @@ def main(argv: list[str] | None = None) -> int:
     gp = sub.add_parser("gpu", help="collect the GPU environment and run the CPU-vs-GPU comparison for GPU image lines (needs a GPU host)")
     gp.add_argument("lines", nargs="*", help="gromacs-cuda free-energy ml-qsar esm gnina (default: all)")
     gp.add_argument("--provider", default="local", help="where the GPU is: local, modal, community, ...")
+    gp.add_argument("--modal-gpu", action="append", help="with --provider modal: Modal GPU type (T4, L4, A10G, A100-40GB, L40S, H100, B200); repeat for several")
     args = ap.parse_args(argv)
     if args.cmd == "release":
         from .release import run as rrun
@@ -70,6 +71,9 @@ def main(argv: list[str] | None = None) -> int:
         return gdrun()
     if args.cmd == "gpu":
         from .gpuenv import run_cmd as grun
+        if args.provider == "modal":
+            from .modalrun import run_cmd as mrun
+            return mrun(args.lines, args.modal_gpu or ["T4"])
         return grun(args.lines, args.provider)
     if args.cmd == "doctor":
         from .doctor import run
