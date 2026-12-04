@@ -144,6 +144,10 @@
       "frozen_sha256": "cd55e832f2b9898af702add6c4ecb9e53e2f7ca8a70e89c1544eaefb228b8682",
       "release_note_sha256": "2a351775ed37a92967e4421bd5544e86488daf27a8e1b09011dc59dced32844e"
     },
+    "catalog/ledger/ml-qsar/1.0-cuda12.8-r1+doc4.yaml": {
+      "frozen_sha256": "acd6103412ab0016aa876b4729d20d2cfc9406bc763fd1c1b0a42be72784ff42",
+      "release_note_sha256": "b153ef511ed977684ce139ea96569d9b3c6ef583ddc722b0aec3daeccdbca3a3"
+    },
     "catalog/ledger/ml-qsar/1.0-cuda12.8-r1.yaml": {
       "frozen_sha256": "6ef5999702ff9ef83e67f3d65a76056b44697b9f794c91967c614c9015e73a1b",
       "release_note_sha256": "4b7f2f5690cba36bca0a42c7ba04f021f0f75c8d7310b64b80ed54b515e772a5"
