@@ -2,8 +2,7 @@
 
 A container image fixes the software, including the CUDA runtime inside it. It does **not** fix the NVIDIA driver, the GPU architecture or the host system, which can change numerical behaviour. This page lists, for every GPU image, what is compiled into it, which hosts it was tested on, and how CPU and GPU results compare.
 
-!!! note "Scope of the claims"
-    Results on a CPU and a GPU are compared within stated tolerances. Bitwise identical results are **not** claimed, and molecular dynamics trajectories are chaotic: only statistics of observables are comparable. Only the hosts in the table below were tested; all Modal GPUs share one driver version, so driver effects are only partly separated.
+**Scope of the claims.** Results on a CPU and a GPU are compared within stated tolerances. Bitwise identical results are **not** claimed, and molecular dynamics trajectories are chaotic: only statistics of observables are comparable. Only the hosts in the table below were tested; all Modal GPUs share one driver version, so driver effects are only partly separated.
 
 ## Tested hosts
 

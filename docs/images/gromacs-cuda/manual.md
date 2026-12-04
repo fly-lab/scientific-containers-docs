@@ -148,13 +148,13 @@ Speed (ns/day, median, higher is faster) on the tested hosts; see the GPU valida
 | --- | --- | --- | --- | --- | --- |
 | Tesla T4 (7.5; modal) | A 2146 / B 2134 / C 2125 | A 417 / B 414 / C 412 | A 104 / B 103 / C 103 | A 30 / B 30 / C 30 | A 260 / B 268 / C 261 |
 | A100-SXM4-40GB (8.0; modal) | A 2022* / B 2017 / C 1994* | A 842 / B 835 / C 829 | A 348 / B 350 / C 353 | A 107 / B 107 / C 108 | A 627 / B 613 / C 607* |
-| RTX 3060 (8.6; local) | A 113* / B 127* / C 129* | A 81* / B 102 / C 103* | A 57* / B 57* / C 58* | A 18* / B 19* / C 19* | A 108* / B 111 / C 84* |
+| RTX 3060 (8.6; local) | A 1085* / B 1035* / C 1017 | A 448* / B 442* / C 475* | A 155 / B 150* / C 154 | A 48* / B 46* / C 48 | A 314* / B 313* / C 315 |
 | L4 (8.9; modal) | A 2239 / B 2166* / C 2030* | A 744 / B 738 / C 740 | A 225 / B 225 / C 224 | A 66 / B 66 / C 66 | A 464 / B 478 / C 462 |
 | H100 80GB HBM3 (9.0; modal) | A 2680* / B 2687 / C 2695* | A 1100 / B 1116 / C 1112* | A 458* / B 478 / C 473 | A 161 / B 161 / C 158* | A 920* / B 786* / C 945* |
 | B200 (10.0; modal) | A 3435 / B 3408 / C 3355 | A 1430 / B 1412* / C 1437 | A 610 / B 615 / C 598 | A 209 / B 209 / C 211 | A 1182* / B 1065* / C 1195* |
 | Host | S | M | P |
 | --- | --- | --- | --- |
-| local (Docker Desktop with WSL2; 13th Gen Intel(R) Core(TM) i7-13700) | 409* | 68* | 38* |
+| local (Docker Desktop with WSL2; 13th Gen Intel(R) Core(TM) i7-13700) | 571* | 85* | 46 |
 | modal (Modal container (CPU only; 8 vCPUs requested); model hidden by the sandbox; 8 vCPUs and 16 GiB requested) | 328* | 65* | 40* |
 <!-- END gpu -->
 

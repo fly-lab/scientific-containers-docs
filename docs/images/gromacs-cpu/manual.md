@@ -119,7 +119,7 @@ Short runs for orientation (2000 steps, 2 fs, `-ntomp 8`, median of 3 runs; `*` 
 
 | Host | S | M | P |
 | --- | --- | --- | --- |
-| local (13th Gen Intel(R) Core(TM) i7-13700) | 409* | 68* | 38* |
+| local (13th Gen Intel(R) Core(TM) i7-13700) | 571* | 85* | 46 |
 | modal (model hidden by the sandbox; 8 vCPUs and 16 GiB requested) | 328* | 65* | 40* |
 
 Speeds depend on the CPU, thread count and host. Raw results: [`catalog/gpu-benchmark/gromacs-cpu/`](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-benchmark/gromacs-cpu/).

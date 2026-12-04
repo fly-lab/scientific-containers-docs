@@ -175,7 +175,7 @@ def bench_block(line_id: str = "gromacs-cuda") -> list[str]:
             vs = {x["system"]: x for x in r["benchmark"]["results"]}
             out.append(f"| {r['provider']['name']} ({r['provider']['runtime']}; {cpu_text(r)}) | " + " | ".join((f"{vs[s]['ns_per_day_median']:.0f}{'*' if vs[s]['spread_percent'] > 5 else ''}" if s in vs else "n/a") for s in ("S", "M", "P")) + " |")
     peak = max((x["gpu_memory_peak_mib"] for r in gpu for x in r["benchmark"]["results"]), default=0)
-    out += ["", f"Notes: speeds depend on system size, settings, CPU, driver and host; Modal containers are shared and sandboxed and the local run is a WSL2 virtual machine, where kernel launch overhead is higher, so small systems are slower than on a bare-metal host. The RTX 3060 was shared with another running GPU job during the measurement (and also drives the display), so its numbers are lower bounds, not a clean measurement. Small systems cannot fill large GPUs, so large GPUs look no faster there. GPU memory in use during the runs (sampled once per second, includes other processes on the GPU) peaked at {peak} MiB. Raw results: [`catalog/gpu-benchmark/`]({RAW}/gpu-benchmark/). These numbers are not a ranking or a purchase recommendation."]
+    out += ["", f"Notes: speeds depend on system size, settings, CPU, driver and host; Modal containers are shared and sandboxed and the local run is a WSL2 virtual machine, where kernel launch overhead is higher than on a bare-metal host. Small systems cannot fill large GPUs, so large GPUs look no faster there. GPU memory in use during the runs (sampled once per second, includes other processes on the GPU) peaked at {peak} MiB. Raw results: [`catalog/gpu-benchmark/`]({RAW}/gpu-benchmark/). These numbers are not a ranking or a purchase recommendation."]
     return out
 
 
@@ -240,7 +240,7 @@ def page() -> str:
     ls = {l["id"]: l for l in lines()}
     out = ["# GPU validation and reproducibility\n",
            "A container image fixes the software, including the CUDA runtime inside it. It does **not** fix the NVIDIA driver, the GPU architecture or the host system, which can change numerical behaviour. This page lists, for every GPU image, what is compiled into it, which hosts it was tested on, and how CPU and GPU results compare.\n",
-           "!!! note \"Scope of the claims\"\n    Results on a CPU and a GPU are compared within stated tolerances. Bitwise identical results are **not** claimed, and molecular dynamics trajectories are chaotic: only statistics of observables are comparable. Only the hosts in the table below were tested; all Modal GPUs share one driver version, so driver effects are only partly separated.\n",
+           "**Scope of the claims.** Results on a CPU and a GPU are compared within stated tolerances. Bitwise identical results are **not** claimed, and molecular dynamics trajectories are chaotic: only statistics of observables are comparable. Only the hosts in the table below were tested; all Modal GPUs share one driver version, so driver effects are only partly separated.\n",
            "## Tested hosts\n", "| GPU | Compute capability | Memory | Driver | Max CUDA of driver | Runtime | CPU | Docker engine | Provider, date |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     seen = set()
     for lid in LINES:
@@ -291,7 +291,7 @@ def bench_page() -> str:
     A = "assets/benchmark/"
     out = ["# GROMACS benchmark: ns/day on GPUs and CPU\n",
            "How fast does the GROMACS image run on different NVIDIA GPUs, and how much does a GPU gain over the CPU image? This page answers with short, reproducible measurements. They are for orientation: they are **not a ranking, not a purchase recommendation and not a statement about production runs**.\n",
-           "!!! warning \"Read before comparing\"\n    The RTX 3060 was measured locally in Docker Desktop with WSL2 while another GPU job was running on it (and it drives the display), so its numbers are lower bounds. The other five GPUs ran in Modal containers (gVisor sandbox, shared hosts, one driver version for all five). A different host, CPU, driver or system can change the numbers by tens of percent.\n",
+           "The RTX 3060 was measured locally in Docker Desktop with WSL2 (the same GPU drives the display); the other five GPUs ran in Modal containers (gVisor sandbox, one driver version). A different host, CPU, driver or system can change the numbers by tens of percent.\n",
            "## What was measured\n",
            f"Image `{gpu[0]['repository']}:{gpu[0]['tag']}` (GROMACS {gpu[0]['benchmark']['gromacs']}, CUDA runtime in the image) for the GPUs and `gromacs-cpu` for the CPU baseline. Single GPU, one thread-MPI rank, 8 OpenMP threads (`-ntmpi 1 -ntomp 8`), 2 fs time step, `-resethway -noconfout -notunepme` (timings start half-way, no trajectory output, no PME tuning), median of 3 runs. Systems:\n",
            "| System | Content | Atoms | Steps (GPU / CPU) |", "| --- | --- | --- | --- |"]
@@ -324,9 +324,9 @@ def bench_page() -> str:
             "### Throughput", "", f"![throughput]({A}throughput-saturation.svg)", "",
             "Atom-steps per second rise with system size until the GPU is full. Large GPUs need large systems: the B200 and H100 are far from full at 2.6 k atoms. A curve that is still rising at 326 k atoms means that the GPU could take a larger system.", "",
             "### GPU against CPU image", "", f"![speed-up over the CPU image]({A}speedup-over-cpu.svg)", "",
-            "Speed-up over the CPU image on the local CPU (8 threads). The local RTX 3060 numbers are lower bounds (shared GPU, WSL2).", "",
+            "Speed-up over the CPU image on the local CPU (8 threads).", "",
             "### Effect of the mdrun settings", "", f"![variants]({A}variants.svg)", "",
-            "Moving the update to the CPU (B) or rebuilding the pair list less often (C) does not give a consistent gain on any GPU. Differences of a few percent are within the run-to-run noise (see below); larger single deviations (for example the RTX 3060, which was shared) were not reproduced across GPUs and should not be read as an effect of the setting.", "",
+            "Moving the update to the CPU (B) or rebuilding the pair list less often (C) does not give a consistent gain on any GPU. Differences of a few percent are within the run-to-run noise (see below); larger single deviations were not reproduced across GPUs and should not be read as an effect of the setting.", "",
             "### Cost per nanosecond", "", f"![ns per dollar]({A}ns-per-dollar.svg)", "",
             "Modal list prices per GPU hour at the time of the runs (T4 0.59, L4 0.80, A100-40GB 2.10, H100 3.95, B200 6.25 USD); GPU time only, ignoring container start, CPU and memory charges and any idle time. Prices change; use this as a method, not as a quote.", "",
             "### Repeat spread", "", f"![spread of the repeats]({A}repeat-spread.svg)", "",

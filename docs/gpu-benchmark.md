@@ -2,8 +2,7 @@
 
 How fast does the GROMACS image run on different NVIDIA GPUs, and how much does a GPU gain over the CPU image? This page answers with short, reproducible measurements. They are for orientation: they are **not a ranking, not a purchase recommendation and not a statement about production runs**.
 
-!!! warning "Read before comparing"
-    The RTX 3060 was measured locally in Docker Desktop with WSL2 while another GPU job was running on it (and it drives the display), so its numbers are lower bounds. The other five GPUs ran in Modal containers (gVisor sandbox, shared hosts, one driver version for all five). A different host, CPU, driver or system can change the numbers by tens of percent.
+The RTX 3060 was measured locally in Docker Desktop with WSL2 (the same GPU drives the display); the other five GPUs ran in Modal containers (gVisor sandbox, one driver version). A different host, CPU, driver or system can change the numbers by tens of percent.
 
 ## What was measured
 
@@ -41,11 +40,11 @@ Median ns/day of 3 runs; `*` marks more than 5 percent spread between the runs (
 | A100-SXM4-40GB (8.0) | L | 348 | 350 | 353 | 483 |
 | A100-SXM4-40GB (8.0) | XL | 107 | 107 | 108 | 581 |
 | A100-SXM4-40GB (8.0) | P | 627 | 613 | 607* | 457 |
-| RTX 3060 (8.6) | S | 113* | 127* | 129* | 5731 |
-| RTX 3060 (8.6) | M | 81* | 102 | 103* | 4925 |
-| RTX 3060 (8.6) | L | 57* | 57* | 58* | 4961 |
-| RTX 3060 (8.6) | XL | 18* | 19* | 19* | 4924 |
-| RTX 3060 (8.6) | P | 108* | 111 | 84* | 4800 |
+| RTX 3060 (8.6) | S | 1085* | 1035* | 1017 | 3090 |
+| RTX 3060 (8.6) | M | 448* | 442* | 475* | 3109 |
+| RTX 3060 (8.6) | L | 155 | 150* | 154 | 3156 |
+| RTX 3060 (8.6) | XL | 48* | 46* | 48 | 3302 |
+| RTX 3060 (8.6) | P | 314* | 313* | 315 | 3018 |
 | L4 (8.9) | S | 2239 | 2166* | 2030* | 209 |
 | L4 (8.9) | M | 744 | 738 | 740 | 219 |
 | L4 (8.9) | L | 225 | 225 | 224 | 253 |
@@ -68,7 +67,7 @@ Median ns/day of 3 runs; `*` marks more than 5 percent spread between the runs (
 
 | Host | CPU | S | M | P |
 | --- | --- | --- | --- | --- |
-| local (Docker Desktop with WSL2) | 13th Gen Intel(R) Core(TM) i7-13700 | 409* | 68* | 38* |
+| local (Docker Desktop with WSL2) | 13th Gen Intel(R) Core(TM) i7-13700 | 571* | 85* | 46 |
 | modal (Modal container (CPU only; 8 vCPUs requested)) | model hidden by the sandbox; 8 vCPUs and 16 GiB requested | 328* | 65* | 40* |
 
 ## Plots
@@ -95,13 +94,13 @@ Atom-steps per second rise with system size until the GPU is full. Large GPUs ne
 
 ![speed-up over the CPU image](assets/benchmark/speedup-over-cpu.svg)
 
-Speed-up over the CPU image on the local CPU (8 threads). The local RTX 3060 numbers are lower bounds (shared GPU, WSL2).
+Speed-up over the CPU image on the local CPU (8 threads).
 
 ### Effect of the mdrun settings
 
 ![variants](assets/benchmark/variants.svg)
 
-Moving the update to the CPU (B) or rebuilding the pair list less often (C) does not give a consistent gain on any GPU. Differences of a few percent are within the run-to-run noise (see below); larger single deviations (for example the RTX 3060, which was shared) were not reproduced across GPUs and should not be read as an effect of the setting.
+Moving the update to the CPU (B) or rebuilding the pair list less often (C) does not give a consistent gain on any GPU. Differences of a few percent are within the run-to-run noise (see below); larger single deviations were not reproduced across GPUs and should not be read as an effect of the setting.
 
 ### Cost per nanosecond
 
