@@ -1,4 +1,4 @@
-"""GPU validation page and the GPU block of the five GPU manuals, generated from catalog/gpu-validation/*/*.json."""
+"""GPU validation page and the GPU block of the five GPU manuals, generated from catalog/gpu-validation/*/*.json and catalog/gpu-benchmark/*/*.json."""
 from __future__ import annotations
 
 import json
@@ -8,6 +8,8 @@ from .common import CATALOG, DOCS, ROOT, lines, load_yaml
 
 BEGIN, END = "<!-- BEGIN gpu -->", "<!-- END gpu -->"
 LINES = ["gromacs-cuda", "free-energy", "ml-qsar", "esm", "gnina"]
+REPO = "https://github.com/fly-lab/scientific-containers-docs"
+RAW = f"{REPO}/blob/main/catalog"
 
 
 def g(x, n=3):
@@ -19,58 +21,162 @@ def results(line_id: str) -> list[dict]:
     return sorted(rs, key=lambda r: (float(r["host"]["compute_capability"]), r["host"]["gpu_name"]))
 
 
+def bench_results(line_id: str) -> list[dict]:
+    d = CATALOG / "gpu-benchmark" / line_id
+    rs = [json.loads(f.read_text()) for f in sorted(d.glob("*.json"))] if d.is_dir() else []
+    return sorted(rs, key=lambda r: (r["host"]["gpu_name"] == "none (CPU only)", float(r["host"]["compute_capability"] or 0), r["host"]["gpu_name"]))
+
+
+def short_gpu(r: dict) -> str:
+    return r["host"]["gpu_name"].replace("NVIDIA ", "").replace("GeForce ", "")
+
+
+def cpu_text(r: dict) -> str:
+    c = r["host"].get("cpu") or ""
+    if r["provider"]["name"] == "modal":
+        return "model hidden by the sandbox; 8 vCPUs and 16 GiB requested"
+    return c or "not recorded"
+
+
 def host_row(r: dict) -> str:
     h = r["host"]
-    return (f"| {h['gpu_name']} | {h['compute_capability']} | {h['memory_mib'] // 1024} GB | {h['driver_version']} | {h['driver_max_cuda_version']} | {r['provider']['runtime']} (kernel {h['kernel']}) "
-            f"| {h['docker_engine']} | {h['container_toolkit']} | {r['provider']['name']}, {r['collected'][:10]} |")
+    return (f"| {h['gpu_name']} | {h['compute_capability']} | {h['memory_mib'] // 1024} GB | {h['driver_version']} | {h['driver_max_cuda_version']} | {r['provider']['runtime']} | {cpu_text(r)} | {h['docker_engine']} | {r['provider']['name']}, {r['collected'][:10]} |")
 
 
-def image_lines(r: dict) -> list[str]:
+def probe_common(rs: list[dict]) -> list[str]:
+    """Image facts that are the same on every host (shown once)."""
+    r = rs[0]
     p = {x["kind"]: x for x in r["image_probe"]}
     out = []
     if "gromacs" in p:
         x = p["gromacs"]
-        out += [f"CUDA runtime {x['cuda_runtime']}, compiler {x['cuda_compiler'].split('(')[-1].rstrip(')')}, CUDA driver reported by GROMACS {x['cuda_driver']} (the host's), GPU FFT {x['gpu_fft_library']}, precision {x['precision']}, compiled architectures {x['cuda_targets']}"]
+        out += [f"CUDA runtime {x['cuda_runtime']}, compiler {x['cuda_compiler'].split('(')[-1].rstrip(')')}, GPU FFT library {x['gpu_fft_library']}, precision {x['precision']}",
+                f"Compiled GPU architectures: {x['cuda_targets']}"]
     if "torch" in p:
         x = p["torch"]
-        cd = str(x["cudnn"])
-        out += [f"PyTorch {x['torch']} (CUDA build {x['cuda_build']}, cuDNN {int(cd) // 10000}.{(int(cd) // 100) % 100}.{int(cd) % 100}), compiled architectures {', '.join(x['arch_list'])}"]
+        cd = int(x["cudnn"])
+        out += [f"PyTorch {x['torch']} (CUDA build {x['cuda_build']}, cuDNN {cd // 10000}.{(cd // 100) % 100}.{cd % 100})", f"Compiled GPU architectures of PyTorch: {', '.join(x['arch_list'])}"]
     if "openmm" in p:
         x = p["openmm"]
-        out += [f"OpenMM {x['openmm']}, platforms {', '.join(x['platforms'])}, CUDA default precision {x['cuda_properties'].get('Precision', '?')}"]
+        out += [f"OpenMM {x['openmm']}, platforms {', '.join(x['platforms'])}, CUDA default precision {x['cuda_properties'].get('Precision', '?')} (modes tested: single, mixed, double)"]
     if "gnina" in p:
-        out += [p["gnina"]["gnina"].split("Built")[0].strip() + " (CUDA 12.8 executable)"]
+        out += [p["gnina"]["gnina"].split("Built")[0].strip() + " (CUDA 12.8 executable; CUDA libraries from the PyTorch wheels)"]
+    if "esm_weights" in p:
+        for model, d in p["esm_weights"].items():
+            if model == "kind":
+                continue
+            out += [f"{model} revision `{d['revision']}`, `model.safetensors` SHA-256 `{d['sha256']['model.safetensors']}`"]
     return out
 
 
-def validation_text(r: dict) -> list[str]:
+def compare_cell(r: dict) -> str:
     v = r["validation"]
     k = v["kind"]
     if k == "gromacs_cpu_vs_gpu":
-        s, a, rp = v["single_frame"], v["average_potential_5000_steps_3_seeds"], v["gpu_repeat_same_tpr_final_potential"]
-        return [f"{v['system']}.",
-                f"One frame (same coordinates, `-rerun`): potential energy CPU {g(s['potential_cpu_kj_mol'], 7)} and GPU {g(s['potential_gpu_kj_mol'], 7)} kJ/mol (relative difference {s['potential_rel_diff']:.1e}); force RMS difference {g(s['force_rms_diff_rel'])} of the force RMS ({g(s['force_rms'])} kJ/mol/nm).",
-                f"Average potential over 5000 steps, 3 seeds each: CPU {a['cpu_mean']:.0f} ± {a['cpu_sem']:.0f} kJ/mol, GPU {a['gpu_mean']:.0f} ± {a['gpu_sem']:.0f} kJ/mol (standard errors); difference of means {a['difference_of_means']:.0f} kJ/mol.",
-                f"GPU run-to-run: the same input run three times on the GPU ended with potential energies spread over {rp['spread']:.0f} kJ/mol: GPU trajectories are not bitwise reproducible, only their statistics are comparable."]
+        s, a = v["single_frame"], v["average_potential_5000_steps_3_seeds"]
+        return f"force RMS diff {g(s['force_rms_diff_rel'], 2)}; energy diff {s['potential_rel_diff']:.1e}; mean potential CPU {a['cpu_mean']:.0f} ± {a['cpu_sem']:.0f}, GPU {a['gpu_mean']:.0f} ± {a['gpu_sem']:.0f} kJ/mol"
     if k == "openmm_platforms":
         rows = v["platforms_vs_reference"]
-        t = ", ".join(f"{n} {g(x['force_rms_diff_rel'])}" for n, x in rows.items())
-        return [f"{v['system']}; energy {g(v['reference_energy_kj_mol'], 7)} kJ/mol on the Reference platform.",
-                f"Force RMS difference relative to Reference (RMS force {g(v['reference_force_rms'])} kJ/mol/nm): {t}.",
-                f"Energy relative difference to Reference: " + ", ".join(f"{n} {x['energy_rel_diff']:.1e}" for n, x in rows.items()) + ".",
-                f"CUDA mixed precision repeated on the same input: energy differs by {g(v['cuda_mixed_repeat_energy_diff'])} kJ/mol, largest force component by {g(v['cuda_mixed_repeat_force_max_diff'])} kJ/mol/nm."]
+        return "force RMS diff vs Reference: " + ", ".join(f"{n.replace('CUDA_', 'CUDA ')} {g(x['force_rms_diff_rel'], 2)}" for n, x in rows.items())
     if k == "esm2_cpu_vs_gpu":
-        t = "; ".join(f"{n}: max absolute difference {g(x['max_abs_diff'])} (embedding values up to {g(x['max_abs_value'], 2)}), minimum cosine similarity per token {x['min_cosine_token']:.7f}" for n, x in v["models"].items())
-        return [f"ESM-2 last-layer embeddings in {v['dtype']} (TF32 off), {v['n_sequences']} sequences, CPU vs GPU: {t}."]
+        return "; ".join(f"{n.split('_')[1]}: max diff {g(x['max_abs_diff'], 2)}, min cosine {x['min_cosine_token']:.7f}" for n, x in v["models"].items())
     if k == "admet_ai_cpu_vs_gpu":
-        return [f"ADMET-AI predictions for {v['n_molecules']} molecules and {v['n_endpoints']} endpoints, CPU ({v['cpu_device']}) vs GPU ({v['gpu_device']}): maximum absolute difference {g(v['max_abs_diff'])}, mean {g(v['mean_abs_diff'])}."]
+        return f"max abs diff {g(v['max_abs_diff'], 2)}, mean {g(v['mean_abs_diff'], 2)} ({v['n_molecules']} molecules, {v['n_endpoints']} endpoints)"
     if k == "gnina_cpu_vs_gpu":
         s, d = v["score_only_crystal_pose"], v["docking_seed1_top3"]
         f = lambda x: float(x.split()[0])
-        return [f"{v['system']}.",
-                f"Scoring the crystal pose: CNN score GPU {f(s['gpu']['CNNscore']):.6f} vs CPU {f(s['cpu']['CNNscore']):.6f}; CNN affinity GPU {f(s['gpu']['CNNaffinity']):.5f} vs CPU {f(s['cpu']['CNNaffinity']):.5f}; minimised affinity GPU {f(s['gpu']['minimizedAffinity'])} vs CPU {f(s['cpu']['minimizedAffinity'])}.",
-                f"Docking with seed 1 (top 3 poses): minimised affinities GPU {d['gpu_run1']['minimizedAffinity'].strip()} and CPU {d['cpu']['minimizedAffinity'].strip()}; CNN scores GPU {d['gpu_run1']['CNNscore'].strip()} vs CPU {d['cpu']['CNNscore'].strip()}; two GPU runs with the same seed gave {'identical' if d['gpu_run1'] == d['gpu_run2'] else 'different'} results."]
+        same = "identical" if d["gpu_run1"] == d["gpu_run2"] else "different"
+        eq = "same" if d["gpu_run1"]["minimizedAffinity"] == d["cpu"]["minimizedAffinity"] else "different"
+        return f"CNN score GPU {f(s['gpu']['CNNscore']):.6f} vs CPU {f(s['cpu']['CNNscore']):.6f}; docking (seed 1) GPU runs {same}, minimised affinities GPU vs CPU {eq}"
+    return ""
+
+
+def interpretation(line_id: str, rs: list[dict]) -> list[str]:
+    v0 = rs[0]["validation"]["kind"]
+    if v0 == "gromacs_cpu_vs_gpu":
+        out = ["One frame (same coordinates, `-rerun`) and 5000-step runs with 3 seeds per side on the CPU and on the GPU; the same input run three times on the GPU does not give identical trajectories (they are chaotic and GPU summation order varies), so only statistics are compared. The size of the single-frame differences is similar on all GPUs; it depends on the frame and is **not an accuracy ranking of the GPUs**."]
+        long = [r for r in rs if r.get("validation_long")]
+        if long:
+            out += ["", "Longer statistical check (100 ps NVT water box, 5 seeds per side, mean potential energy after discarding 20 percent; difference in units of the combined standard error):", "",
+                    "| GPU | CPU mean ± SEM (kJ/mol) | GPU mean ± SEM (kJ/mol) | Difference | Difference / combined SEM |", "| --- | --- | --- | --- | --- |"]
+            out += [f"| {short_gpu(r)} | {r['validation_long']['cpu_mean']:.0f} ± {r['validation_long']['cpu_sem']:.0f} | {r['validation_long']['gpu_mean']:.0f} ± {r['validation_long']['gpu_sem']:.0f} | {r['validation_long']['difference_of_means']:.0f} | {r['validation_long']['difference_in_combined_sem']:.2f} |" for r in long]
+        return out
+    if v0 == "openmm_platforms":
+        return ["Single water box with PME, forces and energy against the Reference platform in double precision. This validates the OpenMM numerical backend, **not a complete free-energy calculation**."]
+    if v0 == "esm2_cpu_vs_gpu":
+        return ["Last-layer embeddings of 5 fixed sequences in float32 with TF32 off. Cosine similarity is per token; embedding values are of order 1 to 10."]
+    if v0 == "admet_ai_cpu_vs_gpu":
+        return ["Local ADMET-AI predictions for 10 fixed molecules (41 endpoints); the same model on the CPU (`CUDA_VISIBLE_DEVICES` empty) and on the GPU."]
+    if v0 == "gnina_cpu_vs_gpu":
+        return ["One protein-ligand complex (PDB 3PTB). Broader generalisation needs more complexes."]
     return []
+
+
+TOLERANCES = [
+    ("gromacs-cuda", "single frame: force RMS difference and potential energy relative difference", "< 1e-4", lambda r: max(r["validation"]["single_frame"]["force_rms_diff_rel"], r["validation"]["single_frame"]["potential_rel_diff"])),
+    ("gromacs-cuda", "average potential over runs: difference of means", "< 3 combined standard errors", lambda r: abs(r["validation"]["average_potential_5000_steps_3_seeds"]["difference_of_means"]) / ((r["validation"]["average_potential_5000_steps_3_seeds"]["cpu_sem"] ** 2 + r["validation"]["average_potential_5000_steps_3_seeds"]["gpu_sem"] ** 2) ** 0.5)),
+    ("free-energy", "OpenMM force RMS difference vs Reference (single, mixed, double)", "< 1e-4", lambda r: max(x["force_rms_diff_rel"] for x in r["validation"]["platforms_vs_reference"].values())),
+    ("esm", "ESM-2 minimum cosine similarity per token (1 - value)", "< 1e-4", lambda r: max(1 - x["min_cosine_token"] for x in r["validation"]["models"].values())),
+    ("ml-qsar", "ADMET-AI maximum absolute difference", "< 1e-3", lambda r: r["validation"]["max_abs_diff"]),
+]
+
+
+def tolerance_table() -> list[str]:
+    out = ["| Check | Tolerance (engineering, set after the first results) | Largest observed over all tested GPUs | Within? |", "| --- | --- | --- | --- |"]
+    for lid, label, tol, fn in TOLERANCES:
+        vals = [fn(r) for r in results(lid)]
+        if not vals:
+            continue
+        limit = float(re.search(r"([0-9.]+(?:e-?\d+)?)", tol.replace("< ", "")).group(1))
+        out.append(f"| {label} ({lid}) | {tol} | {g(max(vals), 3)} | {'yes' if max(vals) < limit else 'no'} |")
+    return out
+
+
+DRIVERS = [
+    ("CUDA 12.x (`gromacs-cuda` 12.9.1, `ml-qsar`, `esm`, `gnina` 12.8)", "525.60.13 or newer", "527.41 or newer (NVIDIA's compatibility PDF) or 528.33 (toolkit release notes)"),
+    ("CUDA 11.x (`free-energy` 11.8)", "450.80.02 or newer", "452.39 or newer"),
+]
+
+
+def driver_table() -> list[str]:
+    out = ["Minimum drivers are defined by NVIDIA for each CUDA major version ([CUDA minor version compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/minor-version-compatibility.html), checked 4 Dec 2026). A driver at or above the minimum runs images built with a toolkit of that major version with a limited feature set; GPUs of newer generations than the toolkit knows need a driver that supports them (the B200 was tested with driver 620.70.06).", "",
+           "| Toolkit family | Linux x86_64 | Windows (where NVIDIA's own pages differ, both are given) |", "| --- | --- | --- |"]
+    out += [f"| {a} | {b} | {c} |" for a, b, c in DRIVERS]
+    return out
+
+
+def bench_block(line_id: str = "gromacs-cuda") -> list[str]:
+    gpu = bench_results("gromacs-cuda")
+    cpu = bench_results("gromacs-cpu")
+    if not gpu:
+        return []
+    systems = {"S": "S 3 nm water", "M": "M 6 nm water", "L": "L 10 nm water", "XL": "XL 15 nm water", "P": "P trypsin 3PTB"}
+    atoms = {}
+    for r in gpu:
+        for x in r["benchmark"]["results"]:
+            atoms[x["system"]] = x["atoms"]
+    out = ["## GROMACS speed (ns/day) on the tested hosts", "",
+           "Short runs on public systems, for orientation: median of 3 runs of a few thousand steps (2 fs), `-resethway`, PME tuning off, 8 OpenMP threads, no output except the log. Variant A: nonbonded, PME, bonded (protein only) and update on the GPU; B: nonbonded and PME on the GPU, update on the CPU; C: as A with `nstlist 100`. Spread above 5 percent between the 3 runs is marked with `*`.", "",
+           "| GPU (compute capability) | " + " | ".join(f"{systems[s]} ({atoms[s] // 1000} k atoms)" for s in systems if s in atoms) + " |", "| --- | " + " | ".join("---" for s in systems if s in atoms) + " |"]
+    for r in gpu:
+        cells = []
+        for s in systems:
+            if s not in atoms:
+                continue
+            vs = {x["variant"]: x for x in r["benchmark"]["results"] if x["system"] == s}
+            def f(v):
+                x = vs.get(v)
+                return "n/a" if not x or not x["ns_per_day_median"] else f"{x['ns_per_day_median']:.0f}{'*' if x['spread_percent'] > 5 else ''}"
+            cells.append(f"A {f('A')} / B {f('B')} / C {f('C')}")
+        out.append(f"| {short_gpu(r)} ({r['host']['compute_capability']}; {r['provider']['name']}) | " + " | ".join(cells) + " |")
+    if cpu:
+        out += ["", "CPU baseline (the CPU image, `-ntomp 8`, 2000 steps; CPU only):", "", "| Host | S | M | P |", "| --- | --- | --- | --- |"]
+        for r in cpu:
+            vs = {x["system"]: x for x in r["benchmark"]["results"]}
+            out.append(f"| {r['provider']['name']} ({r['provider']['runtime']}; {cpu_text(r)}) | " + " | ".join((f"{vs[s]['ns_per_day_median']:.0f}{'*' if vs[s]['spread_percent'] > 5 else ''}" if s in vs else "n/a") for s in ("S", "M", "P")) + " |")
+    peak = max((x["gpu_memory_peak_mib"] for r in gpu for x in r["benchmark"]["results"]), default=0)
+    out += ["", f"Notes: speeds depend on system size, settings, CPU, driver and host; Modal containers are shared and sandboxed and the local run is a WSL2 virtual machine, where kernel launch overhead is higher, so small systems are slower than on a bare-metal host. The RTX 3060 was shared with another running GPU job during the measurement (and also drives the display), so its numbers are lower bounds, not a clean measurement. Small systems cannot fill large GPUs, so large GPUs look no faster there. GPU memory in use during the runs (sampled once per second, includes other processes on the GPU) peaked at {peak} MiB. Raw results: [`catalog/gpu-benchmark/`]({RAW}/gpu-benchmark/). These numbers are not a ranking or a purchase recommendation."]
+    return out
 
 
 def block(line_id: str) -> str:
@@ -78,13 +184,17 @@ def block(line_id: str) -> str:
     if not rs:
         return "_No GPU validation result recorded yet._"
     out = ["### GPU environment and CPU-vs-GPU comparison", "",
-           "The CUDA runtime is inside the image; the **NVIDIA driver and the GPU are outside it** and are listed here for the tests that were actually run. Full matrix: [GPU validation and reproducibility](../../gpu-validation.md).", ""]
-    for r in rs:
-        h = r["host"]
-        out += [f"**Tested host** ({r['collected'][:10]}): {h['gpu_name']} (compute capability {h['compute_capability']}, {h['memory_mib'] // 1024} GB), driver {h['driver_version']} (maximum CUDA supported by the driver: {h['driver_max_cuda_version']}), {r['provider']['runtime']}, Docker engine {h['docker_engine']}.", ""]
-        out += [f"- Image: {t}" for t in image_lines(r)]
-        out += [f"- Comparison: {t}" for t in validation_text(r)]
-        out += ["", "Only the host above was tested. Other GPU architectures and driver versions are not tested; the minimum driver follows from the CUDA runtime of the image ([NVIDIA CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/)). Results on a CPU and a GPU agree within the differences above, they are not bitwise identical."]
+           "The CUDA runtime is inside the image; the **NVIDIA driver and the GPU are outside it**. Common facts of the image:", ""]
+    out += [f"- {t}" for t in probe_common(rs)]
+    out += ["", f"Tested on {len(rs)} GPUs (compute capability {rs[0]['host']['compute_capability']} to {rs[-1]['host']['compute_capability']}); drivers {', '.join(sorted({r['host']['driver_version'] for r in rs}))}. Results on a CPU and a GPU agree within the differences below; they are not bitwise identical. Full matrix, tolerances and minimum drivers: [GPU validation and reproducibility](../../gpu-validation.md).", "",
+            "| GPU | Compute capability | Driver | Result (CPU vs GPU) |", "| --- | --- | --- | --- |"]
+    out += [f"| {short_gpu(r)} | {r['host']['compute_capability']} | {r['host']['driver_version']} | {compare_cell(r)} |" for r in rs]
+    if line_id == "gromacs-cuda":
+        b = bench_block()
+        if b:
+            out += ["", "Speed (ns/day, median, higher is faster) on the tested hosts; see the GPU validation page for the conditions."]
+            for l in b[4:]:
+                out.append(l) if l.startswith("|") else None
     return "\n".join(out)
 
 
@@ -107,9 +217,9 @@ def update_manuals() -> int:
 def page() -> str:
     ls = {l["id"]: l for l in lines()}
     out = ["# GPU validation and reproducibility\n",
-           "A container image fixes the software, including the CUDA runtime inside it. It does **not** fix the NVIDIA driver, the GPU architecture or the host system, which can change numerical behaviour. This page lists, for every GPU image, what is compiled into it, which host it was tested on, and how CPU and GPU results compare.\n",
-           "!!! note \"Scope of the claims\"\n    Results on a CPU and a GPU are compared within stated differences. Bitwise identical results are **not** claimed, and molecular dynamics trajectories are chaotic: only statistics of observables are comparable. Only the GPUs listed in the tables were tested.\n",
-           "## Tested hosts\n", "| GPU | Compute capability | Memory | Driver | Max CUDA of driver | Runtime | Docker engine | Container GPU support | Provider, date |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+           "A container image fixes the software, including the CUDA runtime inside it. It does **not** fix the NVIDIA driver, the GPU architecture or the host system, which can change numerical behaviour. This page lists, for every GPU image, what is compiled into it, which hosts it was tested on, and how CPU and GPU results compare.\n",
+           "!!! note \"Scope of the claims\"\n    Results on a CPU and a GPU are compared within stated tolerances. Bitwise identical results are **not** claimed, and molecular dynamics trajectories are chaotic: only statistics of observables are comparable. Only the hosts in the table below were tested; all Modal GPUs share one driver version, so driver effects are only partly separated.\n",
+           "## Tested hosts\n", "| GPU | Compute capability | Memory | Driver | Max CUDA of driver | Runtime | CPU | Docker engine | Provider, date |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     seen = set()
     for lid in LINES:
         for r in results(lid):
@@ -117,23 +227,39 @@ def page() -> str:
             if row not in seen:
                 out.append(row)
                 seen.add(row)
+    out += ["", "## Tolerances", "",
+            "The tolerances were fixed after the first results, so they are engineering tolerances for these checks, not hypothesis tests; the observed values are shown next to them.", ""] + tolerance_table()
+    out += ["", "## Minimum NVIDIA driver", ""] + driver_table()
     out += ["", "## Images", ""]
     for lid in LINES:
+        rs = results(lid)
+        if not rs:
+            continue
         l = ls[lid]
-        out += [f"### {l['title']}", "", f"`{l['repository']}:{l['tag']}` · [manual](images/{lid}/manual.md)", ""]
-        for r in results(lid):
-            out += [f"- Registry digest (linux/amd64): `{r['registry_digest_linux_amd64']}`"] + [f"- {t}" for t in image_lines(r)] + [f"- Host: {r['host']['gpu_name']}, driver {r['host']['driver_version']} ({r['provider']['name']}, {r['collected'][:10]})"]
-            out += [f"- **CPU vs GPU:** {t}" for t in validation_text(r)] + [""]
-    out += ["## What is not covered", "",
-            "- GPU architectures and driver versions other than the tested hosts above.",
-            "- The minimum driver per CUDA version and operating system: it is defined by NVIDIA, see [CUDA compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/).",
-            "- Multi-GPU runs and long production simulations.", "",
+        out += [f"### {l['title']}", "", f"`{l['repository']}:{l['tag']}` · registry digest (linux/amd64) `{rs[0]['registry_digest_linux_amd64']}` · [manual](images/{lid}/manual.md)", ""]
+        out += [f"- {t}" for t in probe_common(rs)] + [""]
+        out += ["| GPU | Compute capability | Driver | CPU vs GPU |", "| --- | --- | --- | --- |"]
+        out += [f"| {short_gpu(r)} | {r['host']['compute_capability']} | {r['host']['driver_version']} | {compare_cell(r)} |" for r in rs]
+        out += [""] + interpretation(lid, rs) + ["", "Raw results: " + ", ".join(f"[{short_gpu(r)}]({RAW}/gpu-validation/{lid}/{f.name})" for r, f in zip(rs, sorted(rs_files(lid), key=lambda f: 0))) if False else "Raw results (JSON): " + ", ".join(f"[{f.stem}]({RAW}/gpu-validation/{lid}/{f.name})" for f in sorted((CATALOG / 'gpu-validation' / lid).glob('*.json'))), ""]
+    bb = bench_block()
+    if bb:
+        out += bb + [""]
+    out += ["## Scripts and inputs", "",
+            f"The probes and comparison scripts are public: [`catalog/gpu/`]({REPO}/tree/main/catalog/gpu) (GROMACS, OpenMM, ESM-2, ADMET-AI and GNINA comparisons, the benchmark; test input PDB 3PTB is a public structure). The same JSON results are inside the Zenodo record of every GPU image as `gpu-environment.json` (and `gpu-benchmark.json` for GROMACS).", "",
+            "## What is not covered", "",
+            "- GPU architectures and driver versions other than the tested hosts above (the Modal GPUs share driver 620.70.06; the local RTX 3060 uses 621.24). Maxwell and Pascal GPUs are not in the PyTorch builds.",
+            "- A plain Linux Docker host: the Modal runs are sandboxed (gVisor) and the local run is Docker Desktop with WSL2.",
+            "- Multi-GPU runs and long production simulations (the longest statistical check is 100 ps).", "",
             "## Add your GPU", "",
             "Results from other GPUs are welcome. On a machine with an NVIDIA GPU, Docker with GPU support, `git` and [`uv`](https://docs.astral.sh/uv/):", "",
-            "```bash", "git clone https://github.com/fly-lab/scientific-containers-docs", "cd scientific-containers-docs",
+            "```bash", f"git clone {REPO}", "cd scientific-containers-docs",
             "uv run --project pipeline scdoc gpu esm --provider community      # or gromacs-cuda, free-energy, ml-qsar, gnina", "```", "",
             "The command writes a JSON file under `catalog/gpu-validation/`. Open an issue in the repository and attach it; results are added with their provenance.", ""]
     return "\n".join(out)
+
+
+def rs_files(lid):
+    return []
 
 
 def run() -> int:
