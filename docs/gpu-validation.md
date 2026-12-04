@@ -9,6 +9,7 @@ A container image fixes the software, including the CUDA runtime inside it. It d
 | GPU | Compute capability | Memory | Driver | Max CUDA of driver | Runtime | CPU | Docker engine | Provider, date |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Tesla T4 | 7.5 | 15 GB | 620.70.06 | 13.5 | Modal container (GPU type T4) | model hidden by the sandbox; 8 vCPUs and 16 GiB requested | n/a | modal, 2026-12-04 |
+| NVIDIA A100 80GB PCIe | 8.0 | 80 GB | 620.70.06 | 13.5 | Modal container (GPU type A100-40GB) | model hidden by the sandbox; 8 vCPUs and 16 GiB requested | n/a | modal, 2026-12-04 |
 | NVIDIA A100-SXM4-40GB | 8.0 | 40 GB | 620.70.06 | 13.5 | Modal container (GPU type A100-40GB) | model hidden by the sandbox; 8 vCPUs and 16 GiB requested | n/a | modal, 2026-12-04 |
 | NVIDIA GeForce RTX 3060 | 8.6 | 12 GB | 621.24 | 13.5 | Docker Desktop with WSL2 | 13th Gen Intel(R) Core(TM) i7-13700 | 29.3.1 | local, 2026-12-04 |
 | NVIDIA L4 | 8.9 | 22 GB | 620.70.06 | 13.5 | Modal container (GPU type L4) | model hidden by the sandbox; 8 vCPUs and 16 GiB requested | n/a | modal, 2026-12-04 |
@@ -22,7 +23,7 @@ The tolerances were fixed after the first results, so they are engineering toler
 | Check | Tolerance (engineering, set after the first results) | Largest observed over all tested GPUs | Within? |
 | --- | --- | --- | --- |
 | single frame: force RMS difference and potential energy relative difference (gromacs-cuda) | < 1e-4 | 5.09e-06 | yes |
-| average potential over runs: difference of means (gromacs-cuda) | < 3 combined standard errors | 1.97 | yes |
+| average potential over runs: difference of means (gromacs-cuda) | < 3 combined standard errors | 2.52 | yes |
 | OpenMM force RMS difference vs Reference (single, mixed, double) (free-energy) | < 1e-4 | 6.97e-06 | yes |
 | ESM-2 minimum cosine similarity per token (1 - value) (esm) | < 1e-4 | 5.36e-07 | yes |
 | ADMET-AI maximum absolute difference (ml-qsar) | < 1e-3 | 3.05e-05 | yes |
@@ -48,6 +49,7 @@ Minimum drivers are defined by NVIDIA for each CUDA major version ([CUDA minor v
 | GPU | Compute capability | Driver | CPU vs GPU |
 | --- | --- | --- | --- |
 | Tesla T4 | 7.5 | 620.70.06 | force RMS diff 2.2e-06; energy diff 8.9e-07; mean potential CPU -35003 ± 31, GPU -35065 ± 10 kJ/mol |
+| A100 80GB PCIe | 8.0 | 620.70.06 | force RMS diff 2.4e-06; energy diff 1.1e-06; mean potential CPU -34988 ± 13, GPU -35062 ± 26 kJ/mol |
 | A100-SXM4-40GB | 8.0 | 620.70.06 | force RMS diff 2.4e-06; energy diff 2.2e-06; mean potential CPU -35018 ± 37, GPU -35044 ± 58 kJ/mol |
 | RTX 3060 | 8.6 | 621.24 | force RMS diff 1.9e-06; energy diff 5.1e-06; mean potential CPU -35000 ± 19, GPU -35012 ± 20 kJ/mol |
 | L4 | 8.9 | 620.70.06 | force RMS diff 2.2e-06; energy diff 3.0e-06; mean potential CPU -35059 ± 44, GPU -35045 ± 63 kJ/mol |
@@ -61,12 +63,13 @@ Longer statistical check (100 ps NVT water box, 5 seeds per side, mean potential
 | GPU | CPU mean ± SEM (kJ/mol) | GPU mean ± SEM (kJ/mol) | Difference | Difference / combined SEM |
 | --- | --- | --- | --- | --- |
 | Tesla T4 | -35029 ± 9 | -35038 ± 11 | -9 | 0.59 |
+| A100 80GB PCIe | -35024 ± 9 | -35033 ± 1 | -9 | 1.05 |
 | RTX 3060 | -35020 ± 4 | -35018 ± 9 | 2 | 0.16 |
 | L4 | -35030 ± 12 | -35039 ± 10 | -9 | 0.55 |
 | H100 80GB HBM3 | -35038 ± 9 | -35030 ± 7 | 8 | 0.71 |
 | B200 | -35025 ± 11 | -35029 ± 7 | -4 | 0.26 |
 
-Raw results (JSON): [nvidia-a100-sxm4-40gb-modal](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-validation/gromacs-cuda/nvidia-a100-sxm4-40gb-modal.json), [nvidia-b200-modal](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-validation/gromacs-cuda/nvidia-b200-modal.json), [nvidia-geforce-rtx-3060-local](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-validation/gromacs-cuda/nvidia-geforce-rtx-3060-local.json), [nvidia-h100-80gb-hbm3-modal](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-validation/gromacs-cuda/nvidia-h100-80gb-hbm3-modal.json), [nvidia-l4-modal](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-validation/gromacs-cuda/nvidia-l4-modal.json), [tesla-t4-modal](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-validation/gromacs-cuda/tesla-t4-modal.json)
+Raw results (JSON): [nvidia-a100-80gb-pcie-modal](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-validation/gromacs-cuda/nvidia-a100-80gb-pcie-modal.json), [nvidia-a100-sxm4-40gb-modal](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-validation/gromacs-cuda/nvidia-a100-sxm4-40gb-modal.json), [nvidia-b200-modal](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-validation/gromacs-cuda/nvidia-b200-modal.json), [nvidia-geforce-rtx-3060-local](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-validation/gromacs-cuda/nvidia-geforce-rtx-3060-local.json), [nvidia-h100-80gb-hbm3-modal](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-validation/gromacs-cuda/nvidia-h100-80gb-hbm3-modal.json), [nvidia-l4-modal](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-validation/gromacs-cuda/nvidia-l4-modal.json), [tesla-t4-modal](https://github.com/fly-lab/scientific-containers-docs/blob/main/catalog/gpu-validation/gromacs-cuda/tesla-t4-modal.json)
 
 ### OpenFE 1.13.0 free-energy container image (CUDA 11.8)
 

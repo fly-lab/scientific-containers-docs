@@ -132,11 +132,12 @@ The CUDA runtime is inside the image; the **NVIDIA driver and the GPU are outsid
 - CUDA runtime 12.90, compiler NVIDIA 12.9.86, GPU FFT library cuFFT, precision mixed
 - Compiled GPU architectures: 50;60;70;75;80;86;89;90;100;120;120-virtual
 
-Tested on 6 GPUs (compute capability 7.5 to 10.0); drivers 620.70.06, 621.24. Results on a CPU and a GPU agree within the differences below; they are not bitwise identical. Full matrix, tolerances and minimum drivers: [GPU validation and reproducibility](../../gpu-validation.md).
+Tested on 7 GPUs (compute capability 7.5 to 10.0); drivers 620.70.06, 621.24. Results on a CPU and a GPU agree within the differences below; they are not bitwise identical. Full matrix, tolerances and minimum drivers: [GPU validation and reproducibility](../../gpu-validation.md).
 
 | GPU | Compute capability | Driver | Result (CPU vs GPU) |
 | --- | --- | --- | --- |
 | Tesla T4 | 7.5 | 620.70.06 | force RMS diff 2.2e-06; energy diff 8.9e-07; mean potential CPU -35003 ± 31, GPU -35065 ± 10 kJ/mol |
+| A100 80GB PCIe | 8.0 | 620.70.06 | force RMS diff 2.4e-06; energy diff 1.1e-06; mean potential CPU -34988 ± 13, GPU -35062 ± 26 kJ/mol |
 | A100-SXM4-40GB | 8.0 | 620.70.06 | force RMS diff 2.4e-06; energy diff 2.2e-06; mean potential CPU -35018 ± 37, GPU -35044 ± 58 kJ/mol |
 | RTX 3060 | 8.6 | 621.24 | force RMS diff 1.9e-06; energy diff 5.1e-06; mean potential CPU -35000 ± 19, GPU -35012 ± 20 kJ/mol |
 | L4 | 8.9 | 620.70.06 | force RMS diff 2.2e-06; energy diff 3.0e-06; mean potential CPU -35059 ± 44, GPU -35045 ± 63 kJ/mol |
